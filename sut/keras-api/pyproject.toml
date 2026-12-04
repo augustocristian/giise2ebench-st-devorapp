@@ -12,13 +12,13 @@ description = "Recommendation model API (Keras/TensorFlow)"
 requires-python = ">=3.11,<3.13"
 dependencies = [
     "fastapi[standard]>=0.165.0",
-    "tensorflow-cpu>=2.21.0",
+    "tensorflow-cpu>=2.22.0",
     "python-dotenv>=1.2.4",
-    "pandas>=3.1.1",
+    "pandas>=3.1.2",
     "requests>=2.34.2",
     "sqlalchemy>=2.1.9",
     "psycopg2-binary>=2.9.13",
-    "httpx>=0.28.1",
+    "httpx>=0.29.0",
     "aiofiles>=25.1.0",
 ]
 
