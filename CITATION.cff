@@ -1,0 +1,68 @@
+# CITATION.cff for the E2E benchmark of DevorApp (this repository, NOT the SUT).
+# The SUT has its own citation file in sut/CITATION.cff.
+# TODO: populate (final title, authors, abstract) and the article fields in preferred-citation once the article is published.
+# type must be software|dataset in CFF; the article reference goes in preferred-citation (shown by GitHub's "Cite this repository").
+cff-version: 1.2.0
+message: "If you use this benchmark, please cite it as below."
+title: "giise2ebench-st-devorapp"
+abstract: >-
+  E2E test benchmark for the DevorApp system under test (TODO: complete).
+type: software
+authors:
+  - given-names: Cristian
+    family-names: Augusto
+    affiliation: "Universidad de Oviedo"
+  # TODO: replace the 6 placeholder authors below with the real ones (and their affiliations).
+  - given-names: "TODO author 2 (given names)"
+    family-names: "TODO author 2 (family names)"
+    affiliation: "TODO"
+  - given-names: "TODO author 3 (given names)"
+    family-names: "TODO author 3 (family names)"
+    affiliation: "TODO"
+  - given-names: "TODO author 4 (given names)"
+    family-names: "TODO author 4 (family names)"
+    affiliation: "TODO"
+  - given-names: "TODO author 5 (given names)"
+    family-names: "TODO author 5 (family names)"
+    affiliation: "TODO"
+  - given-names: "TODO author 6 (given names)"
+    family-names: "TODO author 6 (family names)"
+    affiliation: "TODO"
+  - given-names: "TODO author 7 (given names)"
+    family-names: "TODO author 7 (family names)"
+    affiliation: "TODO"
+repository-code: "https://github.com/augustocristian/giise2ebench-st-devorapp"
+url: "https://github.com/augustocristian/giise2ebench-st-devorapp"
+preferred-citation:
+  type: article
+  title: "TODO: article title"
+  authors:
+    - given-names: Cristian
+      family-names: Augusto
+      affiliation: "Universidad de Oviedo"
+    # TODO: replace the 6 placeholder authors below with the real ones (and their affiliations).
+    - given-names: "TODO author 2 (given names)"
+      family-names: "TODO author 2 (family names)"
+      affiliation: "TODO"
+    - given-names: "TODO author 3 (given names)"
+      family-names: "TODO author 3 (family names)"
+      affiliation: "TODO"
+    - given-names: "TODO author 4 (given names)"
+      family-names: "TODO author 4 (family names)"
+      affiliation: "TODO"
+    - given-names: "TODO author 5 (given names)"
+      family-names: "TODO author 5 (family names)"
+      affiliation: "TODO"
+    - given-names: "TODO author 6 (given names)"
+      family-names: "TODO author 6 (family names)"
+      affiliation: "TODO"
+    - given-names: "TODO author 7 (given names)"
+      family-names: "TODO author 7 (family names)"
+      affiliation: "TODO"
+  journal: "TODO: journal"
+  year: TODO
+  volume: "TODO"
+  issue: "TODO"
+  start: "TODO"
+  end: "TODO"
+  doi: "TODO"

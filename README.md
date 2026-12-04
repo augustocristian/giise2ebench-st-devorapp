@@ -210,6 +210,46 @@ Each system-test job writes a **test summary** (totals, per-class table and fail
 
 ---
 
+## Cite us
+
+### E2E benchmark
+
+If you use this benchmark, please cite it as below (the same metadata is in [`CITATION.cff`](CITATION.cff)):
+
+> Augusto, C., et al. (TODO: year). *TODO: article title*. TODO: journal, TODO: volume(TODO: issue), TODO: pages. https://doi.org/TODO
+
+```bibtex
+@article{TODO_AugustoE2EBenchmark,
+  author  = {Augusto, Cristian and TODO},
+  title   = {TODO},
+  journal = {TODO},
+  year    = {TODO},
+  volume  = {TODO},
+  number  = {TODO},
+  pages   = {TODO},
+  doi     = {TODO}
+}
+```
+
+> TODO: placeholder until the article is published; replace every `TODO` field (authors, title, venue, year, DOI).
+
+### System under test (DevorApp)
+
+The SUT is cited as defined in [`sut/CITATION.cff`](sut/CITATION.cff):
+
+> Torre Llorente, A., Augusto, C., Rodríguez Fernández, A., & García Ullán, P. (2026). *DevorApp* (version 1.0.0) [Computer software]. https://github.com/UO294431/EPI-DevorApp
+
+```bibtex
+@software{TorreLlorente2026DevorApp,
+  author  = {Torre Llorente, Alejandro and Augusto, Cristian and Rodríguez Fernández, Ana and García Ullán, Pablo},
+  title   = {{DevorApp}},
+  version = {1.0.0},
+  year    = {2026},
+  url     = {https://github.com/UO294431/EPI-DevorApp},
+  license = {MIT}
+}
+```
+
 ---
 
 <p align="center">
