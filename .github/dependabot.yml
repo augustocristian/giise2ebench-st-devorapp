@@ -278,9 +278,9 @@ updates:
       - dependency-name: "postgres"
         update-types: ["version-update:semver-major"]
 
-  # ─── Test suite · selenium-java (Maven) ────────────────────────────────────
+  # ─── Test suite · testselenium-java (Maven) ────────────────────────────────────
   - package-ecosystem: maven
-    directory: "/selenium-java"
+    directory: "/testselenium-java"
     schedule:
       interval: weekly
       day: "friday"
@@ -295,7 +295,7 @@ updates:
       - "selenium"
       - "java"
     commit-message:
-      prefix: "deps(selenium-java)"
+      prefix: "deps(testselenium-java)"
     rebase-strategy: "disabled"
     open-pull-requests-limit: 20
     groups:
@@ -338,9 +338,9 @@ updates:
       - dependency-name: "org.seleniumhq.selenium:*"
         update-types: ["version-update:semver-major"]
 
-  # ─── Test suite · cypress-js (npm) ─────────────────────────────────────────
+  # ─── Test suite · testcypress-js (npm) ─────────────────────────────────────────
   - package-ecosystem: npm
-    directory: "/cypress-js"
+    directory: "/testcypress-js"
     schedule:
       interval: weekly
       day: "friday"
@@ -355,19 +355,19 @@ updates:
       - "cypress"
       - "javascript"
     commit-message:
-      prefix: "deps(cypress-js)"
+      prefix: "deps(testcypress-js)"
     versioning-strategy: "increase"
     rebase-strategy: "auto"
     open-pull-requests-limit: 20
     groups:
       # One group per lock file (see header).
-      cypress-js:
+      testcypress-js:
         patterns:
           - "*"
 
-  # ─── Test suite · playwright-csharp (NuGet) ────────────────────────────────
+  # ─── Test suite · testplaywright-csharp (NuGet) ────────────────────────────────
   - package-ecosystem: nuget
-    directory: "/playwright-csharp"
+    directory: "/testplaywright-csharp"
     schedule:
       interval: weekly
       day: "friday"
@@ -382,7 +382,7 @@ updates:
       - "playwright"
       - "csharp"
     commit-message:
-      prefix: "deps(playwright-csharp)"
+      prefix: "deps(testplaywright-csharp)"
     rebase-strategy: "disabled"
     open-pull-requests-limit: 20
     groups:
@@ -404,9 +404,9 @@ updates:
       - dependency-name: "NUnit"
         update-types: ["version-update:semver-major"]
 
-  # ─── Test suite · puppeteer-python (pip) ───────────────────────────────────
+  # ─── Test suite · testpuppeteer-python (pip) ───────────────────────────────────
   - package-ecosystem: pip
-    directory: "/puppeteer-python"
+    directory: "/testpuppeteer-python"
     schedule:
       interval: weekly
       day: "friday"
@@ -421,7 +421,7 @@ updates:
       - "puppeteer"
       - "python"
     commit-message:
-      prefix: "deps(puppeteer-python)"
+      prefix: "deps(testpuppeteer-python)"
     rebase-strategy: "disabled"
     open-pull-requests-limit: 20
     groups:
@@ -434,10 +434,10 @@ updates:
         patterns:
           - "*"
 
-  # ─── Test suite · puppeteer-python Node bridge (npm) ───────────────────────
+  # ─── Test suite · testpuppeteer-python Node bridge (npm) ───────────────────────
   # The Python suite drives Chrome through bridge/server.mjs (Puppeteer).
   - package-ecosystem: npm
-    directory: "/puppeteer-python/bridge"
+    directory: "/testpuppeteer-python/bridge"
     schedule:
       interval: weekly
       day: "friday"

@@ -509,18 +509,18 @@ capacitor-cordova-android-plugins
 /sut/frontend/android/app/build/*
 !/sut/frontend/android/app/build/.npmkeep
 
-### selenium-java ###
+### testselenium-java ###
 target
-/selenium-java/reports
+/testselenium-java/reports
 pom.xml.versionsBackup
 TESTS-TestSuites.xml
-/selenium-java/**/*.db
-/selenium-java/*/dat/out
-/selenium-java/local.env
+/testselenium-java/**/*.db
+/testselenium-java/*/dat/out
+/testselenium-java/local.env
 # to allow each developer customize sonarlint
 org.sonarlint.eclipse.core.prefs
 # Cloned sut
-/selenium-java/devorapp
+/testselenium-java/devorapp
 
 ### Tooling ###
 /.github/modernize/java-upgrade/

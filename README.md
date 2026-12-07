@@ -9,8 +9,8 @@
 | Folder | Contents |
 |---|---|
 | [`sut/`](sut) | The DevorApp application (frontend, backend, keras-api) and the services that replace external ones in development: `gplaces-mock` and `firebase-emulator` |
-| [`selenium-java/`](selenium-java) | E2E and API suite with Java + JUnit 5 + Selenium |
-| [`cypress-js/`](cypress-js) | The same suite with JavaScript + Cypress |
+| [`testselenium-java/`](testselenium-java) | E2E and API suite with Java + JUnit 5 + Selenium |
+| [`testcypress-js/`](testcypress-js) | The same suite with JavaScript + Cypress |
 
 Both suites cover the same scenarios and run against the system deployed in **dev** mode. The frontend also has its own network-mocked Playwright specs (see [Component tests](#component-tests)), which run in CI alongside them.
 
@@ -146,21 +146,21 @@ The system tests run against the running **dev** stack (started as explained abo
 Requirements: JDK 17 and Maven; Chrome for the browser tests.
 
 ```bash
-cd selenium-java
+cd testselenium-java
 mvn test -Dheadless=true                                     # everything: 56 API tests + 22 browser tests
 mvn test -Dtest='TestApi*'                                   # API only
 mvn test -Dheadless=true -Dtest='TestLogin,TestRatingView'   # specific classes
 mvn test -DSUT_URL=http://other-host:8000                    # another backend
 ```
 
-Reports are written to `selenium-java/target/**/surefire-reports/`.
+Reports are written to `testselenium-java/target/**/surefire-reports/`.
 
 ### Cypress + JavaScript
 
 Requirements: Node.js 22 and Google Chrome (the scripts run Cypress with `--browser chrome`, because Cypress 16 deprecates Electron).
 
 ```bash
-cd cypress-js
+cd testcypress-js
 npm ci
 npm test               # waits for the SUT to respond and runs everything: 78 browser tests + 65 API tests
 npm run test:api       # API only
@@ -169,14 +169,14 @@ npm run cypress:open   # interactive mode
 CYPRESS_BASE_URL=http://other-host CYPRESS_apiUrl=http://other-host:8000 npm test   # another SUT
 ```
 
-Screenshots are saved in `cypress-js/cypress/screenshots`. If Cypress fails on startup with `bad option` from a VS Code terminal, first run `unset ELECTRON_RUN_AS_NODE` (PowerShell: `Remove-Item Env:ELECTRON_RUN_AS_NODE`).
+Screenshots are saved in `testcypress-js/cypress/screenshots`. If Cypress fails on startup with `bad option` from a VS Code terminal, first run `unset ELECTRON_RUN_AS_NODE` (PowerShell: `Remove-Item Env:ELECTRON_RUN_AS_NODE`).
 
 ### Playwright + C#
 
 Requirements: .NET SDK 8 and PowerShell 7 (`pwsh`).
 
 ```bash
-cd playwright-csharp
+cd testplaywright-csharp
 dotnet build
 pwsh bin/Debug/net8.0/playwright.ps1 install chromium     # once, downloads the browser
 dotnet test                                               # everything: 56 API tests + 22 browser tests
@@ -184,7 +184,7 @@ dotnet test --filter "FullyQualifiedName~Tests.Api"       # API only
 HEADED=1 dotnet test --filter "FullyQualifiedName~TestLogin"   # watch the browser
 ```
 
-Results: `dotnet test --logger "trx;LogFileName=results.trx" --results-directory target/ci`. More details in [`playwright-csharp/README.md`](playwright-csharp/README.md).
+Results: `dotnet test --logger "trx;LogFileName=results.trx" --results-directory target/ci`. More details in [`testplaywright-csharp/README.md`](testplaywright-csharp/README.md).
 
 ### Component tests
 

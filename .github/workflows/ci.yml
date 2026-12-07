@@ -454,19 +454,19 @@ jobs:
           cache: 'maven'
 
       - name: Run E2E & API tests (headless)
-        working-directory: selenium-java
+        working-directory: testselenium-java
         run: mvn -B test -Dheadless=true
 
       - name: Test summary
         if: always()
-        run: python3 .github/scripts/test_summary.py --title "Selenium + Java" --format junit 'selenium-java/target/**/surefire-reports/TEST-*.xml'
+        run: python3 .github/scripts/test_summary.py --title "Selenium + Java" --format junit 'testselenium-java/target/**/surefire-reports/TEST-*.xml'
 
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: selenium-java-reports
-          path: selenium-java/target/**/surefire-reports/
+          path: testselenium-java/target/**/surefire-reports/
 
   e2e-cypress-javascript:
     name: "E2E: Cypress + JavaScript"
@@ -481,15 +481,15 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: cypress-js/package-lock.json
+          cache-dependency-path: testcypress-js/package-lock.json
 
       - name: Install dependencies
-        working-directory: cypress-js
+        working-directory: testcypress-js
         run: npm ci
 
       # Lint first: a style failure should not wait for the SUT to start.
       - name: Lint and format check
-        working-directory: cypress-js
+        working-directory: testcypress-js
         run: |
           npm run lint
           npm run format:check
@@ -498,25 +498,25 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/Cypress
-          key: cypress-${{ runner.os }}-${{ hashFiles('cypress-js/package-lock.json') }}
+          key: cypress-${{ runner.os }}-${{ hashFiles('testcypress-js/package-lock.json') }}
 
       # npm >= 11 does not run the Cypress postinstall; verify/download the binary explicitly.
       - name: Install Cypress binary
-        working-directory: cypress-js
+        working-directory: testcypress-js
         run: npm run cypress:install
 
       - name: Start DevorApp (own SUT instance)
         uses: ./.github/actions/start-sut
 
       - name: Run E2E & API specs
-        working-directory: cypress-js
+        working-directory: testcypress-js
         shell: bash   # pipefail keeps npm test's exit code through the filter below
         # Electron logs a harmless D-Bus/NetworkManager error per page: runners have no NetworkManager.
         run: npm test 2>&1 | sed '/object_proxy.cc/d'
 
       - name: Test summary
         if: always()
-        run: python3 .github/scripts/test_summary.py --title "Cypress + JavaScript" --format junit 'cypress-js/results/*.xml'
+        run: python3 .github/scripts/test_summary.py --title "Cypress + JavaScript" --format junit 'testcypress-js/results/*.xml'
 
       - name: Upload screenshots and JUnit results
         if: always()
@@ -524,8 +524,8 @@ jobs:
         with:
           name: cypress-js-reports
           path: |
-            cypress-js/cypress/screenshots/
-            cypress-js/results/
+            testcypress-js/cypress/screenshots/
+            testcypress-js/results/
           if-no-files-found: ignore
 
   e2e-playwright-csharp:
@@ -543,33 +543,33 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Build
-        working-directory: playwright-csharp
+        working-directory: testplaywright-csharp
         run: dotnet build
 
       - name: Cache Playwright browsers
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-dotnet-${{ runner.os }}-${{ hashFiles('playwright-csharp/DevorApp.E2ETests.csproj') }}
+          key: playwright-dotnet-${{ runner.os }}-${{ hashFiles('testplaywright-csharp/DevorApp.E2ETests.csproj') }}
 
       - name: Install Playwright browsers
-        working-directory: playwright-csharp
+        working-directory: testplaywright-csharp
         run: pwsh bin/Debug/net8.0/playwright.ps1 install --with-deps chromium
 
       - name: Run E2E & API tests
-        working-directory: playwright-csharp
+        working-directory: testplaywright-csharp
         run: dotnet test --no-build --logger "trx;LogFileName=results.trx" --results-directory target/ci
 
       - name: Test summary
         if: always()
-        run: python3 .github/scripts/test_summary.py --title "Playwright + C#" --format trx 'playwright-csharp/target/ci/*.trx'
+        run: python3 .github/scripts/test_summary.py --title "Playwright + C#" --format trx 'testplaywright-csharp/target/ci/*.trx'
 
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: playwright-csharp-reports
-          path: playwright-csharp/target/ci/
+          path: testplaywright-csharp/target/ci/
           if-no-files-found: ignore
 
   # ─── Not wired yet ──────────────────────────────────────────────────────────
@@ -587,10 +587,10 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: 'pip'
-          cache-dependency-path: puppeteer-python/pyproject.toml
+          cache-dependency-path: testpuppeteer-python/pyproject.toml
 
       - name: Install Python dependencies
-        working-directory: puppeteer-python
+        working-directory: testpuppeteer-python
         run: pip install .
 
       # Puppeteer drives the Chrome preinstalled on the runner (channel "chrome"): no browser download.
@@ -598,21 +598,21 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: puppeteer-python/bridge/package-lock.json
+          cache-dependency-path: testpuppeteer-python/bridge/package-lock.json
 
       - name: Install the Puppeteer bridge
-        working-directory: puppeteer-python/bridge
+        working-directory: testpuppeteer-python/bridge
         env:
           PUPPETEER_SKIP_DOWNLOAD: "true"
         run: npm ci
 
       - name: Run E2E & API tests
-        working-directory: puppeteer-python
+        working-directory: testpuppeteer-python
         run: python -m pytest tests --junitxml=results/junit.xml
 
       - name: Test summary
         if: always()
-        run: python3 .github/scripts/test_summary.py --title "Puppeteer + Python" --format junit 'puppeteer-python/results/*.xml'
+        run: python3 .github/scripts/test_summary.py --title "Puppeteer + Python" --format junit 'testpuppeteer-python/results/*.xml'
 
       - name: Upload test results
         if: always()
@@ -620,6 +620,6 @@ jobs:
         with:
           name: puppeteer-python-reports
           path: |
-            puppeteer-python/results/
-            puppeteer-python/logs/
+            testpuppeteer-python/results/
+            testpuppeteer-python/logs/
           if-no-files-found: ignore

@@ -5,7 +5,7 @@ Reads JUnit XML (Selenium/Surefire, Cypress/mocha-junit) or TRX (Playwright for 
 and appends totals, a per-class table and the failing tests to $GITHUB_STEP_SUMMARY
 (or prints to stdout when the variable is not set).
 
-Usage: test_summary.py --title "Selenium + Java" --format junit 'selenium-java/target/**/TEST-*.xml'
+Usage: test_summary.py --title "Selenium + Java" --format junit 'testselenium-java/target/**/TEST-*.xml'
 """
 import argparse
 import glob
