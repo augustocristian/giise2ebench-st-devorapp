@@ -101,7 +101,7 @@ class TestRatingView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("RT-01 Save a rating with all aspects at maximum and a comment (BASE)")
+    @DisplayName("Save a rating with all aspects at maximum and a comment (BASE)")
     void testSaveFullRatingBase() throws Exception {
         HistoryPage page = loginAndGoToHistory();
         openRatingModal(page);
@@ -111,7 +111,7 @@ class TestRatingView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("RT-02 Submit is disabled with 0 stars in any aspect (S2, S5, S8, S11) and an empty comment is accepted (S14)")
+    @DisplayName("Submit is disabled with 0 stars in any aspect (S2, S5, S8, S11) and an empty comment is accepted (S14)")
     void testZeroStarsDisableSubmitAndEmptyCommentAccepted() throws Exception {
         // S2: quality = 0
         HistoryPage page = loginAndGoToHistory();
@@ -146,7 +146,7 @@ class TestRatingView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("RT-03 Save ratings with varying quality, price, hygiene and service (S3, S4, S6, S7, S9, S10, S12, S13)")
+    @DisplayName("Save ratings with varying quality, price, hygiene and service (S3, S4, S6, S7, S9, S10, S12, S13)")
     void testVariableRatings() throws Exception {
         // S3 & S7: quality = 1, price = 3 (rest at base = 5)
         HistoryPage page = loginAndGoToHistory();

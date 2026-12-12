@@ -49,7 +49,7 @@ public class TestRegisterView : BaseLoggedClass
     }
 
     [Test]
-    [Description("RG-01 Registers with valid data and shows the verify-email screen (BASE)")]
+    [Description("Registers with valid data and shows the verify-email screen (BASE)")]
     public async Task TestSuccessfulRegistrationBase()
     {
         await Page.GotoAsync($"{SutUrl}/register");
@@ -77,7 +77,7 @@ public class TestRegisterView : BaseLoggedClass
     }
 
     [Test]
-    [Description("RG-02 Validates all required fields in step 1 (S2-S10)")]
+    [Description("Validates all required fields in step 1 (S2-S10)")]
     public async Task TestStep1Validations()
     {
         var ts = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -166,7 +166,7 @@ public class TestRegisterView : BaseLoggedClass
     }
 
     [Test]
-    [Description("RG-03 Validates location (S15, S16), backend password policy (S12, S13) and registers with a long password (S11)")]
+    [Description("Validates location (S15, S16), backend password policy (S12, S13) and registers with a long password (S11)")]
     public async Task TestStep2ValidationsAndLongPassword()
     {
         var ts = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();

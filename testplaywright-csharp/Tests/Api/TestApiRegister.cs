@@ -21,7 +21,7 @@ public class TestApiRegister : BaseApiClass
 
 
     [Test]
-    [Description("AG-01 BASE — valid registration returns HTTP 201 with user object")]
+    [Description("BASE — valid registration returns HTTP 201 with user object")]
     public async Task TestBase_SuccessfulRegistration()
     {
         var ts = Unique();
@@ -33,7 +33,7 @@ public class TestApiRegister : BaseApiClass
 
 
     [Test]
-    [Description("AG-02 S3 — registering with a duplicate email returns HTTP 409")]
+    [Description("S3 — registering with a duplicate email returns HTTP 409")]
     public async Task TestS3_DuplicateEmail()
     {
         var ts = Unique();
@@ -53,7 +53,7 @@ public class TestApiRegister : BaseApiClass
 
 
     [Test]
-    [Description("AG-03 users/availability — email free returns email_taken=false; after registration email_taken=true")]
+    [Description("users/availability — email free returns email_taken=false; after registration email_taken=true")]
     public async Task TestCheckAvailabilityEmail()
     {
         var ts = Unique();
@@ -71,7 +71,7 @@ public class TestApiRegister : BaseApiClass
 
 
     [Test]
-    [Description("AG-04 users/availability — username free returns username_taken=false; after registration username_taken=true")]
+    [Description("users/availability — username free returns username_taken=false; after registration username_taken=true")]
     public async Task TestCheckAvailabilityUsername()
     {
         var ts = Unique();
@@ -89,7 +89,7 @@ public class TestApiRegister : BaseApiClass
 
 
     [Test]
-    [Description("AG-05 S7 — login with correct credentials returns HTTP 201")]
+    [Description("S7 — login with correct credentials returns HTTP 201")]
     public async Task TestS7_CorrectLogin()
     {
         var ts = Unique();
@@ -104,7 +104,7 @@ public class TestApiRegister : BaseApiClass
 
 
     [Test]
-    [Description("AG-06 S8 — login with wrong password returns HTTP 401")]
+    [Description("S8 — login with wrong password returns HTTP 401")]
     public async Task TestS8_LoginWrongPassword()
     {
         var ts = Unique();

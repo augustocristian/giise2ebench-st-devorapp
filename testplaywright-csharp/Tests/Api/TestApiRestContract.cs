@@ -27,7 +27,7 @@ public class TestApiRestContract : BaseApiClass
 
 
     [Test]
-    [Description("AC-01 POST /favorites/lists returns 201 with a Location header pointing to the new list")]
+    [Description("POST /favorites/lists returns 201 with a Location header pointing to the new list")]
     public async Task TestCreateListLocation()
     {
         var result = await SendAsync(HttpMethod.Post, FavoritesUrl("/lists"), ListPayload($"Loc{Unique()}"));
@@ -38,7 +38,7 @@ public class TestApiRestContract : BaseApiClass
     }
 
     [Test]
-    [Description("AC-02 POST /favorites/lists with an existing name returns 409; with an empty name returns 422")]
+    [Description("POST /favorites/lists with an existing name returns 409; with an empty name returns 422")]
     public async Task TestCreateListConflictAndInvalid()
     {
         var name = $"Dup{Unique()}";
@@ -52,7 +52,7 @@ public class TestApiRestContract : BaseApiClass
     }
 
     [Test]
-    [Description("AC-03 POST /favorites/lists/{id}/restaurants returns 201 + Location; duplicate returns 409; DELETE under the list returns 204 then 404")]
+    [Description("POST /favorites/lists/{id}/restaurants returns 201 + Location; duplicate returns 409; DELETE under the list returns 204 then 404")]
     public async Task TestFavoriteLifecycleUnderList()
     {
         var listId = await CreateListAsync($"Fav{Unique()}");
@@ -73,7 +73,7 @@ public class TestApiRestContract : BaseApiClass
 
 
     [Test]
-    [Description("AC-04 POST /history returns 201 with a Location header and GET /history/{id} returns that entry")]
+    [Description("POST /history returns 201 with a Location header and GET /history/{id} returns that entry")]
     public async Task TestHistoryLocationAndGetById()
     {
         var result = await SendAsync(HttpMethod.Post, HistoryUrl(""), PlacePayload(PlaceA));
@@ -88,7 +88,7 @@ public class TestApiRestContract : BaseApiClass
     }
 
     [Test]
-    [Description("AC-05 GET /history/{id} with an unknown id returns HTTP 404")]
+    [Description("GET /history/{id} with an unknown id returns HTTP 404")]
     public async Task TestHistoryUnknownId()
     {
         var status = await GetStatusAsync(HistoryUrl("/999999999"));
@@ -96,7 +96,7 @@ public class TestApiRestContract : BaseApiClass
     }
 
     [Test]
-    [Description("AC-11 GET /history returns the {items,total,limit,offset} envelope and honors limit/offset")]
+    [Description("GET /history returns the {items,total,limit,offset} envelope and honors limit/offset")]
     public async Task TestHistoryPagination()
     {
         await AddHistoryAsync(PlaceA);
@@ -114,7 +114,7 @@ public class TestApiRestContract : BaseApiClass
     }
 
     [Test]
-    [Description("AC-12 GET /history with limit out of range returns HTTP 422")]
+    [Description("GET /history with limit out of range returns HTTP 422")]
     public async Task TestHistoryLimitOutOfRange()
     {
         Assert.That(await GetStatusAsync(HistoryUrl("?limit=0")), Is.EqualTo(422), "limit=0 must return HTTP 422");
@@ -122,7 +122,7 @@ public class TestApiRestContract : BaseApiClass
     }
 
     [Test]
-    [Description("AC-13 GET /history/popular returns HTTP 200 with a plain JSON array")]
+    [Description("GET /history/popular returns HTTP 200 with a plain JSON array")]
     public async Task TestHistoryPopularIsArray()
     {
         var result = await SendAsync(HttpMethod.Get, HistoryUrl("/popular?limit=3"));
@@ -132,7 +132,7 @@ public class TestApiRestContract : BaseApiClass
 
 
     [Test]
-    [Description("AC-10 POST /saved-for-later twice: first 201 + Location, second 200 with already_saved true and no Location")]
+    [Description("POST /saved-for-later twice: first 201 + Location, second 200 with already_saved true and no Location")]
     public async Task TestSavedForLaterDuplicate()
     {
         var placeId = $"test_place_{Unique()}";
@@ -150,7 +150,7 @@ public class TestApiRestContract : BaseApiClass
 
 
     [Test]
-    [Description("AC-08 PUT /restaurants/{id}/rating returns 201 + Location when created, 200 when replaced; GET returns the own rating")]
+    [Description("PUT /restaurants/{id}/rating returns 201 + Location when created, 200 when replaced; GET returns the own rating")]
     public async Task TestRatingUpsert()
     {
         var placeId = $"bc_put_{Unique()}";
@@ -168,7 +168,7 @@ public class TestApiRestContract : BaseApiClass
     }
 
     [Test]
-    [Description("AC-09 GET /restaurants/{id}/ratings returns the paginated envelope")]
+    [Description("GET /restaurants/{id}/ratings returns the paginated envelope")]
     public async Task TestRestaurantRatingsEnvelope()
     {
         var placeId = $"bc_env_{Unique()}";
@@ -181,7 +181,7 @@ public class TestApiRestContract : BaseApiClass
     }
 
     [Test]
-    [Description("AC-14 POST/DELETE /ratings/{id}/likes by another user are idempotent (200/200, 204/204)")]
+    [Description("POST/DELETE /ratings/{id}/likes by another user are idempotent (200/200, 204/204)")]
     public async Task TestLikesIdempotent()
     {
         var placeId = $"bc_like_{Unique()}";
@@ -212,7 +212,7 @@ public class TestApiRestContract : BaseApiClass
 
 
     [Test]
-    [Description("AC-06 POST /users with a duplicate username returns 409")]
+    [Description("POST /users with a duplicate username returns 409")]
     public async Task TestRegisterDuplicateUsername()
     {
         var ts = Unique() + 2;
@@ -232,7 +232,7 @@ public class TestApiRestContract : BaseApiClass
     }
 
     [Test]
-    [Description("AC-07 POST /users with an invalid email or a weak password returns 422")]
+    [Description("POST /users with an invalid email or a weak password returns 422")]
     public async Task TestRegisterValidationFailures()
     {
         var ts = Unique() + 3;

@@ -43,7 +43,7 @@ public class TestProfileView : BaseLoggedClass
     }
 
     [Test]
-    [Description("PF-01 BASE, S2, S3, S4 - profile loads and personal info and location can be managed")]
+    [Description("BASE, S2, S3, S4 - profile loads and personal info and location can be managed")]
     public async Task TestLoadAndManagePersonalInfoAndLocation()
     {
         // Register a dedicated user to avoid cross-test pollution when mutating profile data
@@ -103,7 +103,7 @@ public class TestProfileView : BaseLoggedClass
     }
 
     [Test]
-    [Description("PF-02 S5 to S16 - email and password change validation and happy paths")]
+    [Description("S5 to S16 - email and password change validation and happy paths")]
     public async Task TestManageEmailAndPassword()
     {
         var ts = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -212,7 +212,7 @@ public class TestProfileView : BaseLoggedClass
     }
 
     [Test]
-    [Description("PF-03 S17 - account deletion after the confirmation check")]
+    [Description("S17 - account deletion after the confirmation check")]
     public async Task TestDeleteAccount()
     {
         var ts = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();

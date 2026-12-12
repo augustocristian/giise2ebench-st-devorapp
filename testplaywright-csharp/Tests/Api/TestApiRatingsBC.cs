@@ -31,7 +31,7 @@ public class TestApiRatingsBC : BaseApiClass
 
 
     [Test]
-    [Description("AT-01 BASE — full rating with all aspects at max stored and retrieved correctly")]
+    [Description("BASE — full rating with all aspects at max stored and retrieved correctly")]
     public async Task TestBase_FullRating()
     {
         var placeId = $"bc_base_{Unique()}";
@@ -48,7 +48,7 @@ public class TestApiRatingsBC : BaseApiClass
 
 
     [Test]
-    [Description("AT-02 S3 — quality=1, price=3, hygiene=5, service=5 stored correctly")]
+    [Description("S3 — quality=1, price=3, hygiene=5, service=5 stored correctly")]
     public async Task TestS3_LowQualityMidPrice()
     {
         var placeId = $"bc_s3_{Unique()}";
@@ -62,7 +62,7 @@ public class TestApiRatingsBC : BaseApiClass
 
 
     [Test]
-    [Description("AT-03 S4 — quality=3, price=1, hygiene=5, service=5 stored correctly")]
+    [Description("S4 — quality=3, price=1, hygiene=5, service=5 stored correctly")]
     public async Task TestS4_MidQualityLowPrice()
     {
         var placeId = $"bc_s4_{Unique()}";
@@ -74,7 +74,7 @@ public class TestApiRatingsBC : BaseApiClass
 
 
     [Test]
-    [Description("AT-04 S9 — quality=5, price=5, hygiene=1, service=3 stored correctly")]
+    [Description("S9 — quality=5, price=5, hygiene=1, service=3 stored correctly")]
     public async Task TestS9_LowHygieneMidService()
     {
         var placeId = $"bc_s9_{Unique()}";
@@ -86,7 +86,7 @@ public class TestApiRatingsBC : BaseApiClass
 
 
     [Test]
-    [Description("AT-05 S10 — quality=5, price=5, hygiene=3, service=1 stored correctly")]
+    [Description("S10 — quality=5, price=5, hygiene=3, service=1 stored correctly")]
     public async Task TestS10_MidHygieneLowService()
     {
         var placeId = $"bc_s10_{Unique()}";
@@ -98,7 +98,7 @@ public class TestApiRatingsBC : BaseApiClass
 
 
     [Test]
-    [Description("AT-06 S14 — rating with empty comment is accepted (HTTP 201)")]
+    [Description("S14 — rating with empty comment is accepted (HTTP 201)")]
     public async Task TestS14_EmptyComment()
     {
         var placeId = $"bc_s14_{Unique()}";
@@ -109,7 +109,7 @@ public class TestApiRatingsBC : BaseApiClass
 
 
     [Test]
-    [Description("AT-07 Deleting a rating removes it from GET /api/v1/ratings")]
+    [Description("Deleting a rating removes it from GET /api/v1/ratings")]
     public async Task TestDeleteRating()
     {
         var placeId = $"bc_del_{Unique()}";

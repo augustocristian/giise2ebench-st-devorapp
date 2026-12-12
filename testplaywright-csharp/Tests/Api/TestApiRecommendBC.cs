@@ -34,7 +34,7 @@ public class TestApiRecommendBC : BaseApiClass
 
 
     [Test]
-    [Description("AR-01 BASE — search with categories, prices and location returns HTTP 200 with results array")]
+    [Description("BASE — search with categories, prices and location returns HTTP 200 with results array")]
     public async Task TestBase_SearchWithBaseFilters()
     {
         var body = SearchPayload(
@@ -50,7 +50,7 @@ public class TestApiRecommendBC : BaseApiClass
 
 
     [Test]
-    [Description("AR-02 S2 — empty categories list is accepted and returns HTTP 200")]
+    [Description("S2 — empty categories list is accepted and returns HTTP 200")]
     public async Task TestS2_EmptyCategories()
     {
         var body = SearchPayload(Array.Empty<string>(), new[] { "PRICE_LEVEL_MODERATE" }, true, LocationPref, 5);
@@ -61,7 +61,7 @@ public class TestApiRecommendBC : BaseApiClass
 
 
     [Test]
-    [Description("AR-03 S4 — empty prices list is accepted and returns HTTP 200")]
+    [Description("S4 — empty prices list is accepted and returns HTTP 200")]
     public async Task TestS4_EmptyPrices()
     {
         var body = SearchPayload(new[] { "mexican_restaurant" }, Array.Empty<string>(), true, LocationPref, 5);
@@ -72,7 +72,7 @@ public class TestApiRecommendBC : BaseApiClass
 
 
     [Test]
-    [Description("AR-04 S6 — include_unconfirmed_price=false returns HTTP 200")]
+    [Description("S6 — include_unconfirmed_price=false returns HTTP 200")]
     public async Task TestS6_NoUnconfirmedPrice()
     {
         var body = SearchPayload(
@@ -87,7 +87,7 @@ public class TestApiRecommendBC : BaseApiClass
 
 
     [Test]
-    [Description("AR-05 S7 — open_now=false is accepted and returns HTTP 200")]
+    [Description("S7 — open_now=false is accepted and returns HTTP 200")]
     public async Task TestS7_NotOpenNow()
     {
         var body = SearchPayload(new[] { "mexican_restaurant" }, new[] { "PRICE_LEVEL_MODERATE" }, true,
@@ -99,7 +99,7 @@ public class TestApiRecommendBC : BaseApiClass
 
 
     [Test]
-    [Description("AR-06 S8 — alternative location is accepted and returns HTTP 200")]
+    [Description("S8 — alternative location is accepted and returns HTTP 200")]
     public async Task TestS8_AlternativeLocation()
     {
         var body = SearchPayload(
@@ -113,7 +113,7 @@ public class TestApiRecommendBC : BaseApiClass
 
 
     [Test]
-    [Description("AR-07 S10 — search returning 0 results returns HTTP 200 with empty results array")]
+    [Description("S10 — search returning 0 results returns HTTP 200 with empty results array")]
     public async Task TestS10_EmptyResults()
     {
         var body = SearchPayload(new[] { "some_very_obscure_cuisine_type_xyz" }, Array.Empty<string>(), false,

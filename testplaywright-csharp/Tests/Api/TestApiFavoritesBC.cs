@@ -39,7 +39,7 @@ public class TestApiFavoritesBC : BaseApiClass
 
 
     [Test]
-    [Description("AF-01 BASE — adding 3 restaurants to a list returns all 3 in the detail endpoint")]
+    [Description("BASE — adding 3 restaurants to a list returns all 3 in the detail endpoint")]
     public async Task TestBase_SeveralRestaurants()
     {
         await PostAsync(FavoritesUrl($"/lists/{_listId}/restaurants"), PlacePayload(PlaceA));
@@ -55,7 +55,7 @@ public class TestApiFavoritesBC : BaseApiClass
 
 
     [Test]
-    [Description("AF-02 Case 2 — a new list has an empty restaurants array")]
+    [Description("Case 2 — a new list has an empty restaurants array")]
     public async Task TestCase2_EmptyList()
     {
         var detail = await GetJsonObjectAsync(FavoritesUrl($"/lists/{_listId}"));
@@ -66,7 +66,7 @@ public class TestApiFavoritesBC : BaseApiClass
 
 
     [Test]
-    [Description("AF-03 Case 3 — adding 1 restaurant returns a restaurants array of size 1")]
+    [Description("Case 3 — adding 1 restaurant returns a restaurants array of size 1")]
     public async Task TestCase3_OneRestaurant()
     {
         await PostAsync(FavoritesUrl($"/lists/{_listId}/restaurants"), PlacePayload(PlaceA));
@@ -81,7 +81,7 @@ public class TestApiFavoritesBC : BaseApiClass
 
 
     [Test]
-    [Description("AF-04 Case 4 — GET /api/v1/favorites/lists returns a non-empty array with the created list")]
+    [Description("Case 4 — GET /api/v1/favorites/lists returns a non-empty array with the created list")]
     public async Task TestCase4_GetLists()
     {
         var lists = await GetJsonArrayAsync(FavoritesUrl("/lists"));
@@ -93,7 +93,7 @@ public class TestApiFavoritesBC : BaseApiClass
 
 
     [Test]
-    [Description("AF-05 Case 5 — deleting a restaurant removes it from the list detail")]
+    [Description("Case 5 — deleting a restaurant removes it from the list detail")]
     public async Task TestCase5_DeleteRestaurant()
     {
         var favIdA = await AddFavoriteAsync(_listId, PlaceA);
@@ -112,7 +112,7 @@ public class TestApiFavoritesBC : BaseApiClass
 
 
     [Test]
-    [Description("AF-06 Case 6 — deleting a list removes it from GET /api/v1/favorites/lists")]
+    [Description("Case 6 — deleting a list removes it from GET /api/v1/favorites/lists")]
     public async Task TestCase6_DeleteList()
     {
         var status = await DeleteAsync(FavoritesUrl($"/lists/{_listId}"));

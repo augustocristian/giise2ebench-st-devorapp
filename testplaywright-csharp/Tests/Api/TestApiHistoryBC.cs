@@ -35,7 +35,7 @@ public class TestApiHistoryBC : BaseApiClass
 
 
     [Test]
-    [Description("AH-01 BASE — adding 3 history entries returns all 3 via GET /api/v1/history")]
+    [Description("BASE — adding 3 history entries returns all 3 via GET /api/v1/history")]
     public async Task TestBase_MultipleEntries()
     {
         await AddHistoryAsync(PlaceA);
@@ -49,7 +49,7 @@ public class TestApiHistoryBC : BaseApiClass
 
 
     [Test]
-    [Description("AH-02 Case 2 — fresh user with no history gets an empty array")]
+    [Description("Case 2 — fresh user with no history gets an empty array")]
     public async Task TestCase2_EmptyHistory()
     {
         var ts = Unique();
@@ -72,7 +72,7 @@ public class TestApiHistoryBC : BaseApiClass
 
 
     [Test]
-    [Description("AH-03 Case 5 — adding 1 history entry returns it with id, place_id and accessed_at")]
+    [Description("Case 5 — adding 1 history entry returns it with id, place_id and accessed_at")]
     public async Task TestCase5_SingleEntry()
     {
         var entry = await PostJsonObjectAsync(HistoryUrl(""), PlacePayload(PlaceA));
@@ -84,7 +84,7 @@ public class TestApiHistoryBC : BaseApiClass
 
 
     [Test]
-    [Description("AH-04 Case 6 — deleting a history entry removes it from GET /api/v1/history")]
+    [Description("Case 6 — deleting a history entry removes it from GET /api/v1/history")]
     public async Task TestCase6_DeleteEntry()
     {
         var entryId = await AddHistoryAsync(PlaceA);
@@ -99,7 +99,7 @@ public class TestApiHistoryBC : BaseApiClass
 
 
     [Test]
-    [Description("AH-05 Case 3 — each history entry has a non-null accessed_at field")]
+    [Description("Case 3 — each history entry has a non-null accessed_at field")]
     public async Task TestCase3_AccessDate()
     {
         await AddHistoryAsync(PlaceB);

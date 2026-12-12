@@ -54,7 +54,7 @@ class TestProfileView(BaseLoggedClass):
         return profile
 
     async def test_load_and_manage_personal_info_and_location(self):
-        """PF-01 BASE, S2, S3, S4 - profile loads; personal info and location can be managed."""
+        """BASE, S2, S3, S4 - profile loads; personal info and location can be managed."""
         # A dedicated user avoids cross-test pollution when mutating profile data.
         ts = _now_ms()
         email = f"personalui{ts}@devorapp.test"
@@ -111,7 +111,7 @@ class TestProfileView(BaseLoggedClass):
             lambda: _card_contains(profile, "location", "Barcelona, España"), "the new location in its card")
 
     async def test_manage_email_and_password(self):
-        """PF-02 S5-S16 - email and password change validations and happy paths."""
+        """S5-S16 - email and password change validations and happy paths."""
         ts = _now_ms()
 
         # Email section
@@ -211,7 +211,7 @@ class TestProfileView(BaseLoggedClass):
         assert await profile.has_success_toast(), "S14: success toast must appear"
 
     async def test_delete_account(self):
-        """PF-03 S17 - account deletion after the confirmation check."""
+        """S17 - account deletion after the confirmation check."""
         ts = _now_ms()
         email = f"delui{ts}@devorapp.test"
         password = "Delete1234!"

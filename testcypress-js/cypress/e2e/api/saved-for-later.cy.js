@@ -12,7 +12,7 @@ describe("API - Saved For Later", () => {
     placeId = `test_place_${Date.now()}`;
   });
 
-  it("AS-01 POST returns 201 with id, place_id and already_saved false", () => {
+  it("POST returns 201 with id, place_id and already_saved false", () => {
     api.savedForLater.add(placeId).then((res) => {
       expect(res.status, "Adding to saved-for-later must return HTTP 201").to.eq(201);
       expect(res.body.id, "Entry id must be positive").to.be.above(0);
@@ -21,7 +21,7 @@ describe("API - Saved For Later", () => {
     });
   });
 
-  it("AS-02 POST twice for the same place returns already_saved true on the second call", () => {
+  it("POST twice for the same place returns already_saved true on the second call", () => {
     api.savedForLater.add(placeId);
     api.savedForLater.add(placeId).then((res) => {
       expect(res.status, "Re-saving an existing entry must return 200").to.eq(200);
@@ -29,13 +29,13 @@ describe("API - Saved For Later", () => {
     });
   });
 
-  it("AS-03 DELETE an entry returns 204", () => {
+  it("DELETE an entry returns 204", () => {
     api.savedForLater.add(placeId).then((added) => {
       api.savedForLater.remove(added.body.id).its("status").should("eq", 204);
     });
   });
 
-  it("AS-04 GET returns 200 with the pagination envelope", () => {
+  it("GET returns 200 with the pagination envelope", () => {
     api.savedForLater.list().then((res) => {
       expect(res.status, "Listing saved-for-later must return HTTP 200").to.eq(200);
       expect(res.body.items, "Response must carry an items array").to.be.an("array");

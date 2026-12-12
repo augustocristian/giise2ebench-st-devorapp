@@ -28,7 +28,7 @@ public class TestApiSavedForLater : BaseApiClass
     public async Task AuthTeardown() => await DeleteTestUserAsync();
 
     [Test]
-    [Description("AS-01 POST /api/v1/saved-for-later returns HTTP 201 with id, place_id and already_saved false")]
+    [Description("POST /api/v1/saved-for-later returns HTTP 201 with id, place_id and already_saved false")]
     public async Task TestAddToSaved()
     {
         var placeId = $"test_place_{Unique()}";
@@ -42,7 +42,7 @@ public class TestApiSavedForLater : BaseApiClass
     }
 
     [Test]
-    [Description("AS-02 POST /api/v1/saved-for-later twice for the same place returns already_saved true on second call")]
+    [Description("POST /api/v1/saved-for-later twice for the same place returns already_saved true on second call")]
     public async Task TestAddSameRestaurantTwice()
     {
         var placeId = $"test_place_{Unique()}";
@@ -56,7 +56,7 @@ public class TestApiSavedForLater : BaseApiClass
     }
 
     [Test]
-    [Description("AS-03 DELETE /api/v1/saved-for-later/{entry_id} returns HTTP 204")]
+    [Description("DELETE /api/v1/saved-for-later/{entry_id} returns HTTP 204")]
     public async Task TestDeleteFromSaved()
     {
         var entryId = await AddSavedForLaterAsync($"test_place_{Unique()}");
@@ -66,7 +66,7 @@ public class TestApiSavedForLater : BaseApiClass
     }
 
     [Test]
-    [Description("AS-04 GET /api/v1/saved-for-later returns HTTP 200 with a paginated envelope")]
+    [Description("GET /api/v1/saved-for-later returns HTTP 200 with a paginated envelope")]
     public async Task TestGetSaved()
     {
         var status = await GetStatusAsync(SavedForLaterUrl(""));

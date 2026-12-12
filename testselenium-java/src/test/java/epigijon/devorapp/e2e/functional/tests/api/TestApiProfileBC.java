@@ -37,7 +37,7 @@ class TestApiProfileBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AP-01 BASE — GET /api/v1/me returns the authenticated user's username and email")
+    @DisplayName("BASE — GET /api/v1/me returns the authenticated user's username and email")
     void testBase_GetMe() throws IOException {
         JsonObject me = getJsonObject(authUrl("/me"));
 
@@ -50,7 +50,7 @@ class TestApiProfileBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AP-02 S2+S3 — PATCH /api/v1/profile updates first_name and last_name; GET /api/v1/me reflects them")
+    @DisplayName("S2+S3 — PATCH /api/v1/profile updates first_name and last_name; GET /api/v1/me reflects them")
     void testS2S3_UpdateNameAndSurname() throws IOException {
         String newFirstName    = "NewFirstName" + unique();
         String newLastName = "NewLastName";
@@ -69,7 +69,7 @@ class TestApiProfileBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AP-03 S8 — PATCH /api/v1/profile/email with wrong password returns HTTP 401")
+    @DisplayName("S8 — PATCH /api/v1/profile/email with wrong password returns HTTP 401")
     void testS8_WrongPasswordForEmail() throws IOException {
         JsonObject payload = new JsonObject();
         payload.addProperty("new_email", "nuevo" + unique() + "@devorapp.test");
@@ -81,7 +81,7 @@ class TestApiProfileBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AP-04 S10 — PATCH /api/v1/profile/password with wrong current password is rejected with HTTP 400 or 401")
+    @DisplayName("S10 — PATCH /api/v1/profile/password with wrong current password is rejected with HTTP 400 or 401")
     void testS10_WrongCurrentPassword() throws IOException {
         JsonObject payload = new JsonObject();
         payload.addProperty("old_password", "WrongCurrent99!");
@@ -93,7 +93,7 @@ class TestApiProfileBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AP-05 S13 — PATCH /api/v1/profile/password with new password < 8 chars returns HTTP 422")
+    @DisplayName("S13 — PATCH /api/v1/profile/password with new password < 8 chars returns HTTP 422")
     void testS13_NewPasswordTooShort() throws IOException {
         JsonObject payload = new JsonObject();
         payload.addProperty("old_password", testPassword);
@@ -105,7 +105,7 @@ class TestApiProfileBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AP-06 S14 — PATCH /api/v1/profile/password with valid credentials returns HTTP 200")
+    @DisplayName("S14 — PATCH /api/v1/profile/password with valid credentials returns HTTP 200")
     void testS14_PasswordChangeOk() throws IOException {
         String newPass = "NuevaPassword1234!";
         JsonObject payload = new JsonObject();
@@ -124,7 +124,7 @@ class TestApiProfileBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AP-07 S17 — DELETE /api/v1/profile removes the account; subsequent GET /api/v1/me returns 401")
+    @DisplayName("S17 — DELETE /api/v1/profile removes the account; subsequent GET /api/v1/me returns 401")
     void testS17_DeleteAccount() throws IOException {
         // Create and login a separate user dedicated to deletion
         long ts = unique();

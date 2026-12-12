@@ -21,7 +21,7 @@ class TestApiRegister(BaseApiClass):
     # BASE: successful registration
 
     def test_base_successful_registration(self):
-        """AG-01 BASE - valid registration returns HTTP 201."""
+        """BASE - valid registration returns HTTP 201."""
         ts = self.unique()
         status = self.register(self.unique_username(ts), self.unique_email(ts), "Ana", "García")
 
@@ -30,7 +30,7 @@ class TestApiRegister(BaseApiClass):
     # S3: duplicated email
 
     def test_s3_duplicate_email(self):
-        """AG-02 S3 - registering with a duplicate email returns HTTP 409."""
+        """S3 - registering with a duplicate email returns HTTP 409."""
         ts = self.unique()
         email = self.unique_email(ts)
         self.register(self.unique_username(ts), email, "Ana", "García")
@@ -42,7 +42,7 @@ class TestApiRegister(BaseApiClass):
     # Availability: email
 
     def test_check_availability_email(self):
-        """AG-03 users/availability - email_taken is false before registration and true after."""
+        """users/availability - email_taken is false before registration and true after."""
         ts = self.unique()
         email = self.unique_email(ts)
 
@@ -57,7 +57,7 @@ class TestApiRegister(BaseApiClass):
     # Availability: username
 
     def test_check_availability_username(self):
-        """AG-04 users/availability - username_taken is false before registration and true after."""
+        """users/availability - username_taken is false before registration and true after."""
         ts = self.unique()
         username = self.unique_username(ts)
 
@@ -72,7 +72,7 @@ class TestApiRegister(BaseApiClass):
     # S7: correct login
 
     def test_s7_correct_login(self):
-        """AG-05 S7 - login with correct credentials returns HTTP 201."""
+        """S7 - login with correct credentials returns HTTP 201."""
         ts = self.unique()
         email = self.unique_email(ts)
         self.register(self.unique_username(ts), email)
@@ -83,7 +83,7 @@ class TestApiRegister(BaseApiClass):
     # S8: wrong password
 
     def test_s8_login_wrong_password(self):
-        """AG-06 S8 - login with wrong password returns HTTP 401."""
+        """S8 - login with wrong password returns HTTP 401."""
         ts = self.unique()
         email = self.unique_email(ts)
         self.register(self.unique_username(ts), email)

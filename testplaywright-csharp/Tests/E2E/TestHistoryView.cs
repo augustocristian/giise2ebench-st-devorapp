@@ -131,7 +131,7 @@ public class TestHistoryView : BaseLoggedClass
     }
 
     [Test]
-    [Description("HV-01 BASE - history page shows several month groups and multiple restaurant cards")]
+    [Description("BASE - history page shows several month groups and multiple restaurant cards")]
     public async Task TestBase_MultipleEntries()
     {
         var page = await LoginGoToHistoryWithMockAsync(MockHistory("2026-05-15T12:00:00Z", "2026-06-15T12:00:00Z"));
@@ -151,7 +151,7 @@ public class TestHistoryView : BaseLoggedClass
     }
 
     [Test]
-    [Description("HV-02 Empty history (S2), 1 restaurant (S5) and 1 month with several (S3)")]
+    [Description("Empty history (S2), 1 restaurant (S5) and 1 month with several (S3)")]
     public async Task TestEmptyAndSingleCases()
     {
         // S2: empty history
@@ -192,7 +192,7 @@ public class TestHistoryView : BaseLoggedClass
     }
 
     [Test]
-    [Description("HV-03 S6 — searching in history filters cards; a non-matching term shows 0 cards")]
+    [Description("S6 — searching in history filters cards; a non-matching term shows 0 cards")]
     public async Task TestSearchFilters()
     {
         var page = await LoginGoToHistoryWithMockAsync(MockHistory("2026-05-15T12:00:00Z", "2026-06-15T12:00:00Z"));

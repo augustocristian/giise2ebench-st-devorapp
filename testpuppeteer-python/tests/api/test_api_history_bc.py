@@ -29,7 +29,7 @@ class TestApiHistoryBC(BaseApiClass):
     # BASE: several entries returned
 
     def test_base_multiple_entries(self):
-        """AH-01 BASE - adding 3 history entries returns all 3 via GET /history."""
+        """BASE - adding 3 history entries returns all 3 via GET /history."""
         for place in (PLACE_A, PLACE_B, PLACE_C):
             self.add_history(place)
 
@@ -39,7 +39,7 @@ class TestApiHistoryBC(BaseApiClass):
     # Case 2: empty history
 
     def test_case2_empty_history(self):
-        """AH-02 Case 2 - a fresh user with no history gets an empty items array."""
+        """Case 2 - a fresh user with no history gets an empty items array."""
         ts = self.unique()
         password = "Test1234!"
 
@@ -52,7 +52,7 @@ class TestApiHistoryBC(BaseApiClass):
     # Case 5: exactly one entry
 
     def test_case5_single_entry(self):
-        """AH-03 Case 5 - adding 1 history entry returns it with id, place_id and accessed_at."""
+        """Case 5 - adding 1 history entry returns it with id, place_id and accessed_at."""
         entry = self.post_json_object(self.history_url(""), self.place_payload(PLACE_A))
 
         assert entry["id"] > 0, "Entry id must be positive"
@@ -62,7 +62,7 @@ class TestApiHistoryBC(BaseApiClass):
     # Case 6: deleting an entry removes it
 
     def test_case6_delete_entry(self):
-        """AH-04 Case 6 - deleting a history entry removes it from GET /history."""
+        """Case 6 - deleting a history entry removes it from GET /history."""
         entry_id = self.add_history(PLACE_A)
 
         delete_status = self.delete(self.history_url(f"/{entry_id}"))
@@ -74,7 +74,7 @@ class TestApiHistoryBC(BaseApiClass):
     # Case 3: accessed_at populated
 
     def test_case3_accessed_at(self):
-        """AH-05 Case 3 - each history entry has a non-null accessed_at field."""
+        """Case 3 - each history entry has a non-null accessed_at field."""
         self.add_history(PLACE_B)
 
         history = self.get_items(self.history_url(""))

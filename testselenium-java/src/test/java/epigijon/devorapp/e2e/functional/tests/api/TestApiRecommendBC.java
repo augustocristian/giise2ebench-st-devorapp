@@ -32,7 +32,7 @@ class TestApiRecommendBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AR-01 BASE — search with categories, prices and location returns HTTP 200 with results array")
+    @DisplayName("BASE — search with categories, prices and location returns HTTP 200 with results array")
     void testBase_SearchWithBaseFilters() throws IOException {
         String body = searchPayload(
                 Arrays.asList("mexican_restaurant", "italian_restaurant"),
@@ -53,7 +53,7 @@ class TestApiRecommendBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AR-02 S2 — empty categories list is accepted and returns HTTP 200")
+    @DisplayName("S2 — empty categories list is accepted and returns HTTP 200")
     void testS2_EmptyCategories() throws IOException {
         String body = searchPayload(
                 Collections.emptyList(),
@@ -70,7 +70,7 @@ class TestApiRecommendBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AR-03 S4 — empty prices list is accepted and returns HTTP 200")
+    @DisplayName("S4 — empty prices list is accepted and returns HTTP 200")
     void testS4_EmptyPrices() throws IOException {
         String body = searchPayload(
                 Arrays.asList("mexican_restaurant"),
@@ -87,7 +87,7 @@ class TestApiRecommendBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AR-04 S6 — include_unconfirmed_price=false returns HTTP 200")
+    @DisplayName("S6 — include_unconfirmed_price=false returns HTTP 200")
     void testS6_NoUnconfirmedPrice() throws IOException {
         String body = searchPayload(
                 Arrays.asList("mexican_restaurant", "italian_restaurant"),
@@ -104,7 +104,7 @@ class TestApiRecommendBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AR-05 S7 — open_now=false is accepted and returns HTTP 200")
+    @DisplayName("S7 — open_now=false is accepted and returns HTTP 200")
     void testS7_NotOpenNow() throws IOException {
         // Build payload with open_now=false
         JsonObject json = new JsonObject();
@@ -128,7 +128,7 @@ class TestApiRecommendBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AR-06 S8 — alternative location is accepted and returns HTTP 200")
+    @DisplayName("S8 — alternative location is accepted and returns HTTP 200")
     void testS8_AlternativeLocation() throws IOException {
         String body = searchPayload(
                 Arrays.asList("mexican_restaurant", "italian_restaurant"),
@@ -145,7 +145,7 @@ class TestApiRecommendBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AR-07 S10 — search returning 0 results returns HTTP 200 with empty results array")
+    @DisplayName("S10 — search returning 0 results returns HTTP 200 with empty results array")
     void testS10_EmptyResults() throws IOException {
         // Search for a very specific niche cuisine that is unlikely to return results
         String body = searchPayload(

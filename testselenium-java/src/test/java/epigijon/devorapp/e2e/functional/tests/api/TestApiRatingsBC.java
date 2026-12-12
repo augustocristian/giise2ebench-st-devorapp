@@ -26,7 +26,7 @@ class TestApiRatingsBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AT-01 BASE — full rating with all aspects at max stored and retrieved correctly")
+    @DisplayName("BASE — full rating with all aspects at max stored and retrieved correctly")
     void testBase_FullRating() throws IOException {
         String placeId = "bc_base_" + unique();
         JsonObject val = createRating(placeId, 5, 5, 5, 5,
@@ -44,7 +44,7 @@ class TestApiRatingsBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AT-02 S3 — quality=1, price=3, hygiene=5, service=5 stored correctly")
+    @DisplayName("S3 — quality=1, price=3, hygiene=5, service=5 stored correctly")
     void testS3_LowQualityMidPrice() throws IOException {
         String placeId = "bc_s3_" + unique();
         JsonObject val = createRating(placeId, 1, 3, 5, 5, "OK");
@@ -58,7 +58,7 @@ class TestApiRatingsBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AT-03 S4 — quality=3, price=1, hygiene=5, service=5 stored correctly")
+    @DisplayName("S4 — quality=3, price=1, hygiene=5, service=5 stored correctly")
     void testS4_MidQualityLowPrice() throws IOException {
         String placeId = "bc_s4_" + unique();
         JsonObject val = createRating(placeId, 3, 1, 5, 5, "OK");
@@ -70,7 +70,7 @@ class TestApiRatingsBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AT-04 S9 — quality=5, price=5, hygiene=1, service=3 stored correctly")
+    @DisplayName("S9 — quality=5, price=5, hygiene=1, service=3 stored correctly")
     void testS9_LowHygieneMidService() throws IOException {
         String placeId = "bc_s9_" + unique();
         JsonObject val = createRating(placeId, 5, 5, 1, 3, "Regular hygiene");
@@ -82,7 +82,7 @@ class TestApiRatingsBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AT-05 S10 — quality=5, price=5, hygiene=3, service=1 stored correctly")
+    @DisplayName("S10 — quality=5, price=5, hygiene=3, service=1 stored correctly")
     void testS10_MidHygieneLowService() throws IOException {
         String placeId = "bc_s10_" + unique();
         JsonObject val = createRating(placeId, 5, 5, 3, 1, "Trato mejorable");
@@ -94,7 +94,7 @@ class TestApiRatingsBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AT-06 S14 — rating with empty comment is accepted (HTTP 201)")
+    @DisplayName("S14 — rating with empty comment is accepted (HTTP 201)")
     void testS14_EmptyComment() throws IOException {
         String placeId = "bc_s14_" + unique();
         int status = put(restaurantUrl(placeId, "/rating"),
@@ -105,7 +105,7 @@ class TestApiRatingsBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AT-07 Deleting a rating removes it from GET /api/v1/ratings")
+    @DisplayName("Deleting a rating removes it from GET /api/v1/ratings")
     void testDeleteRating() throws IOException {
         String placeId = "bc_del_" + unique();
         createRating(placeId, 4, 3, 5, 4, "A delete test");

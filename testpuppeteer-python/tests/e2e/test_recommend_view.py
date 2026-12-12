@@ -72,7 +72,7 @@ class TestRecommendView(BaseLoggedClass):
         return await RecommendPage.create(self.page)
 
     async def test_base_search_with_base_filters_and_alternative_location(self):
-        """RC-01 BASE and S8 - search with base filters, preferred and alternative location."""
+        """BASE and S8 - search with base filters, preferred and alternative location."""
         # BASE: preferred location, several categories and prices
         recommend = await self._login_and_go_to_recommend()
         await recommend.add_category("Mexicano", MEXICAN)
@@ -102,7 +102,7 @@ class TestRecommendView(BaseLoggedClass):
             "S8: search with a custom location and multiple filters must not produce an error"
 
     async def test_optional_filters(self):
-        """RC-02 S2-S7 - optional filters: no categories/prices, one category, one price, booleans off."""
+        """S2-S7 - optional filters: no categories/prices, one category, one price, booleans off."""
         # S2 + S4: no categories, no prices -> no frontend error
         recommend = await self._login_and_go_to_recommend()
         await recommend.select_preferred_location()
@@ -141,7 +141,7 @@ class TestRecommendView(BaseLoggedClass):
             "S5: searching with multiple categories and 1 price must not produce an error"
 
     async def test_empty_other_location_and_mocked_results(self):
-        """RC-03 S9 empty other location, S10 zero results, S11 one result."""
+        """S9 empty other location, S10 zero results, S11 one result."""
         # S9: empty alternative location
         recommend = await self._login_and_go_to_recommend()
         await recommend.add_category("Mexicano", MEXICAN)

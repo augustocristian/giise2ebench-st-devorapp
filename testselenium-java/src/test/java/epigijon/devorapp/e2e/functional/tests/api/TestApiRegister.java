@@ -17,7 +17,7 @@ class TestApiRegister extends BaseApiClass {
     private static final String PASSWORD = "Test1234!";
 
     @Test
-    @DisplayName("AG-01 BASE — valid registration returns HTTP 201 with user object")
+    @DisplayName("BASE — valid registration returns HTTP 201 with user object")
     void testBase_SuccessfulRegistration() throws IOException {
         long ts = unique();
         int status = postStatus(
@@ -29,7 +29,7 @@ class TestApiRegister extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AG-02 S3 — registering with a duplicate email returns HTTP 409")
+    @DisplayName("S3 — registering with a duplicate email returns HTTP 409")
     void testS3_DuplicateEmail() throws IOException {
         long ts = unique();
         String email    = uniqueEmail(ts);
@@ -49,7 +49,7 @@ class TestApiRegister extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AG-03 users/availability — email free returns email_taken=false; after registration email_taken=true")
+    @DisplayName("users/availability — email free returns email_taken=false; after registration email_taken=true")
     void testCheckAvailabilityEmail() throws IOException {
         long ts = unique();
         String email    = uniqueEmail(ts);
@@ -71,7 +71,7 @@ class TestApiRegister extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AG-04 users/availability — username free returns username_taken=false; after registration username_taken=true")
+    @DisplayName("users/availability — username free returns username_taken=false; after registration username_taken=true")
     void testCheckAvailabilityUsername() throws IOException {
         long ts = unique();
         String email    = uniqueEmail(ts);
@@ -90,7 +90,7 @@ class TestApiRegister extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AG-05 S7 — login with correct credentials returns HTTP 201")
+    @DisplayName("S7 — login with correct credentials returns HTTP 201")
     void testS7_CorrectLogin() throws IOException {
         long ts = unique();
         String email    = uniqueEmail(ts);
@@ -105,7 +105,7 @@ class TestApiRegister extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("AG-06 S8 — login with wrong password returns HTTP 401")
+    @DisplayName("S8 — login with wrong password returns HTTP 401")
     void testS8_LoginWrongPassword() throws IOException {
         long ts = unique();
         String email    = uniqueEmail(ts);

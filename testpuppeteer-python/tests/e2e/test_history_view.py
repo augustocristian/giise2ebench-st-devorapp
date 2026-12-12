@@ -95,7 +95,7 @@ class TestHistoryView(BaseLoggedClass):
         return await HistoryPage.create(self.page)
 
     async def test_base_multiple_entries(self):
-        """HV-01 BASE - the history page shows several month groups and multiple restaurant cards."""
+        """BASE - the history page shows several month groups and multiple restaurant cards."""
         history = await self._login_go_to_history_with_mock(
             mock_history("2026-05-15T12:00:00Z", "2026-06-15T12:00:00Z"))
 
@@ -107,7 +107,7 @@ class TestHistoryView(BaseLoggedClass):
         assert await history.card_count() == 2, "2 restaurant cards must be visible"
 
     async def test_empty_and_single_cases(self):
-        """HV-02 S2 empty history, S5 one restaurant, S3 one month with several."""
+        """S2 empty history, S5 one restaurant, S3 one month with several."""
         # S2: empty history
         history = await self._login_go_to_history_with_mock([])
         assert await history.group_count() == 0, "S2: there must be 0 groups"
@@ -125,7 +125,7 @@ class TestHistoryView(BaseLoggedClass):
         assert await history.card_count() == 2, "S3: there must be 2 cards"
 
     async def test_search_filters(self):
-        """HV-03 S6 - searching in the history filters cards; a non-matching term shows 0 cards."""
+        """S6 - searching in the history filters cards; a non-matching term shows 0 cards."""
         history = await self._login_go_to_history_with_mock(
             mock_history("2026-05-15T12:00:00Z", "2026-06-15T12:00:00Z"))
 

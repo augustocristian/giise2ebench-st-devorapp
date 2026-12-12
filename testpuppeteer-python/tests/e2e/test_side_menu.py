@@ -35,7 +35,7 @@ class TestSideMenu(BaseLoggedClass):
         return await menu.open()
 
     async def test_theme_selection(self):
-        """SM-01 BASE and S2 - light sets data-theme='light', dark removes it; font M is active by default."""
+        """BASE and S2 - light sets data-theme='light', dark removes it; font M is active by default."""
         menu = await self._login_and_open_menu()
         await menu.click_theme("light")
 
@@ -51,7 +51,7 @@ class TestSideMenu(BaseLoggedClass):
         assert await menu.html_data_theme() == "", "S2: dark mode must have no data-theme attribute on <html>"
 
     async def test_font_size_selection(self):
-        """SM-02 S3 and S4 - font sizes S and L are applied with the light theme."""
+        """S3 and S4 - font sizes S and L are applied with the light theme."""
         menu = await self._login_and_open_menu()
         await menu.click_theme("light")
 

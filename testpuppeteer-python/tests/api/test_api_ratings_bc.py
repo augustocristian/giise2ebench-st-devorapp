@@ -27,7 +27,7 @@ class TestApiRatingsBC(BaseApiClass):
     # BASE: full rating, all fields stored
 
     def test_base_full_rating(self):
-        """AT-01 BASE - full rating with all aspects at max is stored and returned correctly."""
+        """BASE - full rating with all aspects at max is stored and returned correctly."""
         place_id = f"bc_base_{self.unique()}"
         val = self.create_rating(place_id, 5, 5, 5, 5, "Excelente servicio y comida deliciosa")
 
@@ -41,7 +41,7 @@ class TestApiRatingsBC(BaseApiClass):
     # S3: quality=1, price=3
 
     def test_s3_low_quality_mid_price(self):
-        """AT-02 S3 - quality=1, price=3, hygiene=5, service=5 stored correctly."""
+        """S3 - quality=1, price=3, hygiene=5, service=5 stored correctly."""
         val = self.create_rating(f"bc_s3_{self.unique()}", 1, 3, 5, 5, "OK")
 
         assert val["quality"] == 1, "quality=1"
@@ -52,7 +52,7 @@ class TestApiRatingsBC(BaseApiClass):
     # S4: quality=3, price=1
 
     def test_s4_mid_quality_low_price(self):
-        """AT-03 S4 - quality=3, price=1, hygiene=5, service=5 stored correctly."""
+        """S4 - quality=3, price=1, hygiene=5, service=5 stored correctly."""
         val = self.create_rating(f"bc_s4_{self.unique()}", 3, 1, 5, 5, "OK")
 
         assert val["quality"] == 3, "quality=3"
@@ -61,7 +61,7 @@ class TestApiRatingsBC(BaseApiClass):
     # S9: hygiene=1, service=3
 
     def test_s9_low_hygiene_mid_service(self):
-        """AT-04 S9 - quality=5, price=5, hygiene=1, service=3 stored correctly."""
+        """S9 - quality=5, price=5, hygiene=1, service=3 stored correctly."""
         val = self.create_rating(f"bc_s9_{self.unique()}", 5, 5, 1, 3, "Regular hygiene")
 
         assert val["hygiene"] == 1, "hygiene=1"
@@ -70,7 +70,7 @@ class TestApiRatingsBC(BaseApiClass):
     # S10: hygiene=3, service=1
 
     def test_s10_mid_hygiene_low_service(self):
-        """AT-05 S10 - quality=5, price=5, hygiene=3, service=1 stored correctly."""
+        """S10 - quality=5, price=5, hygiene=3, service=1 stored correctly."""
         val = self.create_rating(f"bc_s10_{self.unique()}", 5, 5, 3, 1, "Service could be better")
 
         assert val["hygiene"] == 3, "hygiene=3"
@@ -79,7 +79,7 @@ class TestApiRatingsBC(BaseApiClass):
     # S14: empty comment accepted
 
     def test_s14_empty_comment(self):
-        """AT-06 S14 - a rating with an empty comment is accepted (HTTP 201)."""
+        """S14 - a rating with an empty comment is accepted (HTTP 201)."""
         status = self.put_rating(f"bc_s14_{self.unique()}", 5, 5, 5, 5, "").status
 
         assert status == 201, "A rating with an empty comment must return HTTP 201"
@@ -87,7 +87,7 @@ class TestApiRatingsBC(BaseApiClass):
     # Deleting a rating removes it from GET /ratings
 
     def test_delete_rating(self):
-        """AT-07 Deleting a rating removes it from GET /ratings."""
+        """Deleting a rating removes it from GET /ratings."""
         place_id = f"bc_del_{self.unique()}"
         self.create_rating(place_id, 4, 3, 5, 4, "A delete test")
 

@@ -19,13 +19,13 @@ describe("Register", () => {
     new RegisterPage().visit().fillStep1(fresh(overrides)).continueToStep2().expectOnStep(1).expectStepError(message);
   }
 
-  it("RG-01 Registers with valid data and shows the verify-email screen (BASE)", () => {
+  it("Registers with valid data and shows the verify-email screen (BASE)", () => {
     const user = fresh({ password: "Segura123" });
     goToStep2(user, { withAutocompleteMock: true }).selectLocation("Madrid, España").submit().expectVerifyEmailShown();
     cy.deleteUser(user);
   });
 
-  it("RG-02 Validates all required fields in step 1 (S2-S10)", () => {
+  it("Validates all required fields in step 1 (S2-S10)", () => {
     // S4: empty email
     expectStep1Error({ email: "" }, "El email es obligatorio");
 
@@ -62,7 +62,7 @@ describe("Register", () => {
     expectStep1Error({ password: "Seg123" }, "al menos 8 caracteres");
   });
 
-  it("RG-03 Validates location (S15, S16), backend password policy (S12, S13) and registers with a long password (S11)", () => {
+  it("Validates location (S15, S16), backend password policy (S12, S13) and registers with a long password (S11)", () => {
     // S16: empty location
     goToStep2(fresh())
       .submit()

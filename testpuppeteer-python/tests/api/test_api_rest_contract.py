@@ -27,7 +27,7 @@ class TestApiRestContract(BaseApiClass):
     # Favorites
 
     def test_create_list_location(self):
-        """AC-01 POST /favorites/lists returns 201 with a Location header pointing to the new list."""
+        """POST /favorites/lists returns 201 with a Location header pointing to the new list."""
         result = self.post(self.favorites_url("/lists"), self.list_payload(f"Loc{self.unique()}"))
 
         assert result.status == 201, "Creating a list must return HTTP 201"
@@ -36,7 +36,7 @@ class TestApiRestContract(BaseApiClass):
         )
 
     def test_create_list_conflict_and_invalid(self):
-        """AC-02 POST /favorites/lists with an existing name returns 409; with an empty name returns 422."""
+        """POST /favorites/lists with an existing name returns 409; with an empty name returns 422."""
         name = f"Dup{self.unique()}"
         self.create_list(name)
 
@@ -47,8 +47,7 @@ class TestApiRestContract(BaseApiClass):
         assert invalid.status == 422, "Empty list name must return HTTP 422"
 
     def test_favorite_lifecycle_under_list(self):
-        """AC-03 POST /favorites/lists/{id}/restaurants returns 201 + Location, duplicate 409; DELETE returns
-        204 then 404."""
+        """POST /favorites/lists/{id}/restaurants returns 201 + Location, duplicate 409; DELETE returns 204 then 404."""
         list_id = self.create_list(f"Fav{self.unique()}")
         url = self.favorites_url(f"/lists/{list_id}/restaurants")
 
@@ -68,7 +67,7 @@ class TestApiRestContract(BaseApiClass):
     # History
 
     def test_history_location_and_get_by_id(self):
-        """AC-04 POST /history returns 201 with a Location header and GET /history/{id} returns that entry."""
+        """POST /history returns 201 with a Location header and GET /history/{id} returns that entry."""
         result = self.post(self.history_url(""), self.place_payload(PLACE_A))
         entry_id = result.json()["id"]
 
@@ -80,11 +79,11 @@ class TestApiRestContract(BaseApiClass):
         assert entry.json()["id"] == entry_id, "The returned entry must match the id"
 
     def test_history_unknown_id(self):
-        """AC-05 GET /history/{id} with an unknown id returns HTTP 404."""
+        """GET /history/{id} with an unknown id returns HTTP 404."""
         assert self.get_status(self.history_url("/999999999")) == 404, "Unknown history entry must return HTTP 404"
 
     def test_history_pagination(self):
-        """AC-11 GET /history returns the {items,total,limit,offset} envelope and honors limit/offset."""
+        """GET /history returns the {items,total,limit,offset} envelope and honors limit/offset."""
         self.add_history(PLACE_A)
         self.add_history(PLACE_B)
 
@@ -99,12 +98,12 @@ class TestApiRestContract(BaseApiClass):
         assert len(following["items"]) == 1, "second page must contain one item"
 
     def test_history_limit_and_offset_out_of_range(self):
-        """AC-12 GET /history with limit 0 or 101, or offset -1, returns HTTP 422."""
+        """GET /history with limit 0 or 101, or offset -1, returns HTTP 422."""
         for query in ("limit=0", "limit=101", "offset=-1"):
             assert self.get_status(self.history_url(f"?{query}")) == 422, f"{query} must return HTTP 422"
 
     def test_history_popular_is_array(self):
-        """AC-13 GET /history/popular returns HTTP 200 with a plain JSON array."""
+        """GET /history/popular returns HTTP 200 with a plain JSON array."""
         result = self.send("GET", self.history_url("/popular?limit=3"))
 
         assert result.status == 200, "GET /history/popular must return HTTP 200"
@@ -113,8 +112,7 @@ class TestApiRestContract(BaseApiClass):
     # Saved for later
 
     def test_saved_for_later_duplicate(self):
-        """AC-10 POST /saved-for-later twice: first 201 + Location, second 200 with already_saved true and no
-        Location."""
+        """POST /saved-for-later twice: first 201 + Location, second 200 with already_saved true and no Location."""
         place_id = f"test_place_{self.unique()}"
 
         first = self.post(self.saved_for_later_url(""), self.place_payload(place_id))
@@ -131,7 +129,7 @@ class TestApiRestContract(BaseApiClass):
     # Ratings
 
     def test_rating_upsert(self):
-        """AC-08 PUT /restaurants/{id}/rating returns 201 + Location when created, 200 when replaced."""
+        """PUT /restaurants/{id}/rating returns 201 + Location when created, 200 when replaced."""
         place_id = f"bc_put_{self.unique()}"
 
         created = self.put_rating(place_id, 4, 4, 4, 4, "first")
@@ -151,14 +149,14 @@ class TestApiRestContract(BaseApiClass):
         assert "limit" in page and "offset" in page, "pagination envelope must be present"
 
     def test_own_rating_empty_when_none(self):
-        """AC-09 GET /restaurants/{id}/rating returns 200 with an empty object when the user has no rating."""
+        """GET /restaurants/{id}/rating returns 200 with an empty object when the user has no rating."""
         result = self.send("GET", self.restaurants_url(f"/bc_none_{self.unique()}/rating"))
 
         assert result.status == 200, "GET own rating must return HTTP 200"
         assert result.json() == {}, "Body must be an empty object when there is no rating"
 
     def test_likes_idempotent(self):
-        """AC-14 POST/DELETE /ratings/{id}/likes by another user are idempotent (200/200, 204/204)."""
+        """POST/DELETE /ratings/{id}/likes by another user are idempotent (200/200, 204/204)."""
         rating_id = self.put_rating(f"bc_like_{self.unique()}", 5, 5, 5, 5, "likeable").json()["id"]
 
         ts = self.unique() + 1
@@ -178,7 +176,7 @@ class TestApiRestContract(BaseApiClass):
     # Registration
 
     def test_register_duplicate_username(self):
-        """AC-06 POST /users with a duplicate username returns 409."""
+        """POST /users with a duplicate username returns 409."""
         ts = self.unique() + 2
         username = self.unique_username(ts)
         first = self.post(self.auth_url("/users"),
@@ -194,7 +192,7 @@ class TestApiRestContract(BaseApiClass):
             self.delete_client_user(cleanup, PASSWORD)
 
     def test_register_validation_failures(self):
-        """AC-07 POST /users with an invalid email or a weak password returns 422."""
+        """POST /users with an invalid email or a weak password returns 422."""
         ts = self.unique() + 3
         bad_email = self.post(self.auth_url("/users"), self.register_payload(
             self.unique_username(ts), "not-an-email", PASSWORD, "Ana", "Perez", ""))

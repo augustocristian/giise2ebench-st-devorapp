@@ -84,7 +84,7 @@ class TestHistoryView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("HV-01 BASE - history page shows several month groups and multiple restaurant cards")
+    @DisplayName("BASE - history page shows several month groups and multiple restaurant cards")
     void testBase_MultipleEntries() throws Exception {
         HistoryPage page = loginGoToHistoryWithMock(getMockHistoryJson("2026-05-15T12:00:00Z", "2026-06-15T12:00:00Z"));
 
@@ -101,7 +101,7 @@ class TestHistoryView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("HV-02 Empty history (S2), 1 restaurant (S5) and 1 month with several (S3)")
+    @DisplayName("Empty history (S2), 1 restaurant (S5) and 1 month with several (S3)")
     void testEmptyAndSingleCases() throws Exception {
         // S2: empty history
         HistoryPage pageEmpty = loginGoToHistoryWithMock("[]");
@@ -133,7 +133,7 @@ class TestHistoryView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("HV-03 S6 - searching in history filters cards; a non-matching term shows 0 cards")
+    @DisplayName("S6 - searching in history filters cards; a non-matching term shows 0 cards")
     void testSearchFilters() throws Exception {
         HistoryPage page = loginGoToHistoryWithMock(getMockHistoryJson("2026-05-15T12:00:00Z", "2026-06-15T12:00:00Z"));
         try {

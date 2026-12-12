@@ -36,7 +36,7 @@ class TestApiFavoritesBC(BaseApiClass):
     # BASE: several restaurants in one list
 
     def test_base_several_restaurants(self):
-        """AF-01 BASE - adding 3 restaurants to a list returns all 3 in the detail endpoint."""
+        """BASE - adding 3 restaurants to a list returns all 3 in the detail endpoint."""
         for place in (PLACE_A, PLACE_B, PLACE_C):
             self.post(self.favorites_url(self.restaurants_path), self.place_payload(place))
 
@@ -47,7 +47,7 @@ class TestApiFavoritesBC(BaseApiClass):
     # Case 2: empty list
 
     def test_case2_empty_list(self):
-        """AF-02 Case 2 - a new list has an empty restaurants array."""
+        """Case 2 - a new list has an empty restaurants array."""
         detail = self.get_json_object(self.favorites_url(f"/lists/{self.list_id}"))
 
         assert len(detail["restaurants"]) == 0, "A brand-new list must have 0 restaurants"
@@ -55,7 +55,7 @@ class TestApiFavoritesBC(BaseApiClass):
     # Case 3: one restaurant
 
     def test_case3_one_restaurant(self):
-        """AF-03 Case 3 - adding 1 restaurant returns a restaurants array of size 1."""
+        """Case 3 - adding 1 restaurant returns a restaurants array of size 1."""
         self.post(self.favorites_url(self.restaurants_path), self.place_payload(PLACE_A))
 
         restaurants = self.get_json_object(self.favorites_url(f"/lists/{self.list_id}"))["restaurants"]
@@ -66,7 +66,7 @@ class TestApiFavoritesBC(BaseApiClass):
     # Case 4: GET /favorites/lists returns the user's lists
 
     def test_case4_get_lists(self):
-        """AF-04 Case 4 - GET /favorites/lists returns the created list."""
+        """Case 4 - GET /favorites/lists returns the created list."""
         lists = self.get_json_array(self.favorites_url("/lists"))
 
         assert len(lists) > 0, "The lists array must not be empty after creating a list"
@@ -77,7 +77,7 @@ class TestApiFavoritesBC(BaseApiClass):
     # Case 5: deleting a restaurant removes it from the detail
 
     def test_case5_delete_restaurant(self):
-        """AF-05 Case 5 - deleting a restaurant removes it from the list detail."""
+        """Case 5 - deleting a restaurant removes it from the list detail."""
         fav_id_a = self.add_favorite(self.list_id, PLACE_A)
         self.post(self.favorites_url(self.restaurants_path), self.place_payload(PLACE_B))
 
@@ -96,7 +96,7 @@ class TestApiFavoritesBC(BaseApiClass):
     # Case 6: deleting a list removes it from the collection
 
     def test_case6_delete_list(self):
-        """AF-06 Case 6 - deleting a list removes it from GET /favorites/lists."""
+        """Case 6 - deleting a list removes it from GET /favorites/lists."""
         status = self.delete(self.favorites_url(f"/lists/{self.list_id}"))
         assert status == 204, "DELETE list must return HTTP 204"
 
