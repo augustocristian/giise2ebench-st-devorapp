@@ -58,17 +58,26 @@ describe("Recommend", () => {
 
     // S6 + S7: uncheck "no price" and "open now"
     reopenRecommend();
-    page.addCuisine(...ITALIAN).setIncludeNoPrice(false).setOpenNow(false);
+    page
+      .addCuisine(...ITALIAN)
+      .setIncludeNoPrice(false)
+      .setOpenNow(false);
     page.selectPreferredLocation().search().expectNoError();
 
     // S3: 1 category, several prices
     reopenRecommend();
-    page.addCuisine(...MEXICAN).selectPrice(1).selectPrice(2);
+    page
+      .addCuisine(...MEXICAN)
+      .selectPrice(1)
+      .selectPrice(2);
     page.selectPreferredLocation().search().expectNoError();
 
     // S5: several categories, 1 price
     reopenRecommend();
-    page.addCuisine(...MEXICAN).addCuisine(...ITALIAN).selectPrice(1);
+    page
+      .addCuisine(...MEXICAN)
+      .addCuisine(...ITALIAN)
+      .selectPrice(1);
     page.selectPreferredLocation().search().expectNoError();
   });
 

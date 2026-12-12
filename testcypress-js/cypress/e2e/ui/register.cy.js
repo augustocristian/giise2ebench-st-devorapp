@@ -64,10 +64,17 @@ describe("Register", () => {
 
   it("Validates location (S15, S16), backend password policy (S12, S13) and registers with a long password (S11)", () => {
     // S16: empty location
-    goToStep2(fresh()).submit().expectOnStep(2).expectMessageError(/ubicación/i);
+    goToStep2(fresh())
+      .submit()
+      .expectOnStep(2)
+      .expectMessageError(/ubicación/i);
 
     // S15: manually typed location, not picked from the list
-    goToStep2(fresh()).typeLocation("Ubicación No Válida").submit().expectOnStep(2).expectMessageError(/ubicación/i);
+    goToStep2(fresh())
+      .typeLocation("Ubicación No Válida")
+      .submit()
+      .expectOnStep(2)
+      .expectMessageError(/ubicación/i);
 
     // S13: password without letters (backend error)
     goToStep2(fresh({ password: "12345678" }), { withAutocompleteMock: true })
