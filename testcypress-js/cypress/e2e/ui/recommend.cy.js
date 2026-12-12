@@ -1,5 +1,6 @@
 // Recommendation search page: filter combinations against the real backend; S10/S11 stub the response.
 // Base-Choice scenarios: BASE, S2-S11.
+// Same three tests as the Selenium, Playwright and Puppeteer suites (TestRecommendView).
 import { useTestUser } from "../../support/commands/users";
 import RecommendPage from "../../support/pages/RecommendPage";
 import { installGoogleAutocompleteMock } from "../../support/commands/mocks";
@@ -11,8 +12,14 @@ describe("Recommend", () => {
   const MEXICAN = ["mexican_restaurant", "Mexicano"];
   const ITALIAN = ["italian_restaurant", "Italiano"];
 
-  function openRecommend(options) {
+  /** Logs in and opens the search page: the first scenario of every test. */
+  function loginAndOpenRecommend(options) {
     cy.loginAs(user);
+    page.visit(options);
+  }
+
+  /** Reloads the search page (already logged in) to start the next scenario from a clean form. */
+  function reopenRecommend(options) {
     page.visit(options);
   }
 
@@ -25,47 +32,15 @@ describe("Recommend", () => {
     cy.intercept({ method: "POST", url: "**/api/v1/recommendations/search", times: 1 }, searchResponseStub(results));
   }
 
-  it("BASE - preferred location, several cuisines and prices", () => {
-    openRecommend();
+  it("BASE and S8 - search with base filters, preferred and alternative location", () => {
+    // BASE: preferred location + several categories + several prices
+    loginAndOpenRecommend();
     page.addCuisine(...MEXICAN).addCuisine(...ITALIAN);
     page.selectPrice(1).selectPrice(2).setIncludeNoPrice(true).setOpenNow(true);
     page.selectPreferredLocation().search().expectNoError();
-  });
 
-  it("S2, S4 - no cuisines and no prices still searches", () => {
-    openRecommend();
-    page.selectPreferredLocation().search().expectNoError();
-  });
-
-  it("S3 - one cuisine, several prices", () => {
-    openRecommend();
-    page
-      .addCuisine(...MEXICAN)
-      .selectPrice(1)
-      .selectPrice(2);
-    page.selectPreferredLocation().search().expectNoError();
-  });
-
-  it("S5 - several cuisines, one price", () => {
-    openRecommend();
-    page
-      .addCuisine(...MEXICAN)
-      .addCuisine(...ITALIAN)
-      .selectPrice(1);
-    page.selectPreferredLocation().search().expectNoError();
-  });
-
-  it("S6, S7 - without 'no price' and 'open now' still searches", () => {
-    openRecommend();
-    page
-      .addCuisine(...ITALIAN)
-      .setIncludeNoPrice(false)
-      .setOpenNow(false);
-    page.selectPreferredLocation().search().expectNoError();
-  });
-
-  it("S8 - another valid location searches without error", () => {
-    openRecommend({ onBeforeLoad: installGoogleAutocompleteMock });
+    // S8: alternative location (needs the autocomplete mock)
+    reopenRecommend({ onBeforeLoad: installGoogleAutocompleteMock });
     page
       .addCuisine(...MEXICAN)
       .addCuisine(...ITALIAN)
@@ -76,21 +51,41 @@ describe("Recommend", () => {
     page.search().expectNoError();
   });
 
-  it("S9 - an empty other location shows an error", () => {
-    openRecommend();
-    page.addCuisine(...MEXICAN).selectOtherLocation("");
-    page.submitWithoutWaiting().expectError(/ubicaci[oó]n|localiz/i);
+  it("S2, S3, S4, S5, S6, S7 - optional filters: no categories/prices, one category, one price, booleans off", () => {
+    // S2 + S4: no categories, no prices
+    loginAndOpenRecommend();
+    page.selectPreferredLocation().search().expectNoError();
+
+    // S6 + S7: uncheck "no price" and "open now"
+    reopenRecommend();
+    page.addCuisine(...ITALIAN).setIncludeNoPrice(false).setOpenNow(false);
+    page.selectPreferredLocation().search().expectNoError();
+
+    // S3: 1 category, several prices
+    reopenRecommend();
+    page.addCuisine(...MEXICAN).selectPrice(1).selectPrice(2);
+    page.selectPreferredLocation().search().expectNoError();
+
+    // S5: several categories, 1 price
+    reopenRecommend();
+    page.addCuisine(...MEXICAN).addCuisine(...ITALIAN).selectPrice(1);
+    page.selectPreferredLocation().search().expectNoError();
   });
 
-  it("S10 - a response with 0 results renders no cards", () => {
-    openRecommend();
+  it("S9, S10, S11 - empty other-location validation (S9), 0 results (S10) and 1 result (S11)", () => {
+    // S9: empty alternative location
+    loginAndOpenRecommend();
+    page.addCuisine(...MEXICAN).selectOtherLocation("");
+    page.submitWithoutWaiting().expectError(/ubicaci[oó]n|localiz/i);
+
+    // S10: 0 results (response stub)
+    reopenRecommend();
     page.addCuisine(...MEXICAN);
     stubNextSearch([]);
     page.selectPreferredLocation().search().expectResultCount(0);
-  });
 
-  it("S11 - a response with 1 result renders one card", () => {
-    openRecommend();
+    // S11: 1 result (response stub)
+    reopenRecommend();
     page.addCuisine(...MEXICAN);
     stubNextSearch([restaurantStub({ id: "test_place_11", name: "Restaurante Once" })]);
     page.selectPreferredLocation().search().expectResultCount(1);

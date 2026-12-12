@@ -1,4 +1,5 @@
 // Registration flow: step 1 validation, step 2 location and backend password policy.
+// Same three tests as the Selenium, Playwright and Puppeteer suites (TestRegisterView).
 import RegisterPage from "../../support/pages/RegisterPage";
 import { newUser } from "../../support/data/users";
 import { useTestUser } from "../../support/commands/users";
@@ -6,94 +7,83 @@ import { useTestUser } from "../../support/commands/users";
 describe("Register", () => {
   const existing = useTestUser("regdup");
 
-  // A valid candidate; each test overrides only the field under test.
+  // A valid candidate; each scenario overrides only the field under test.
   const fresh = (overrides) => newUser("reg", overrides);
 
   function goToStep2(user, options) {
     return new RegisterPage().visit(options).fillStep1(user).continueToStep2().expectOnStep(2);
   }
 
-  describe("Successful registration", () => {
-    [
-      ["BASE", "valid data with a 9-character password", "Segura123"],
-      ["S11", "a 16-character password", "Segura1234567890"],
-    ].forEach(([id, title, password]) => {
-      it(`${id} - ${title} leads to the verify-email screen`, () => {
-        const user = fresh({ password });
-        goToStep2(user, { withAutocompleteMock: true })
-          .selectLocation("Madrid, España")
-          .submit()
-          .expectVerifyEmailShown();
-        cy.deleteUser(user);
-      });
-    });
+  // Step 1 scenario: the user stays on step 1 and an error is shown.
+  function expectStep1Error(overrides, message) {
+    new RegisterPage().visit().fillStep1(fresh(overrides)).continueToStep2().expectOnStep(1).expectStepError(message);
+  }
+
+  it("Registers with valid data and shows the verify-email screen (BASE)", () => {
+    const user = fresh({ password: "Segura123" });
+    goToStep2(user, { withAutocompleteMock: true }).selectLocation("Madrid, España").submit().expectVerifyEmailShown();
+    cy.deleteUser(user);
   });
 
-  describe("Step 1 validation", () => {
-    const cases = [
-      ["S4", "empty email", { email: "" }, "El email es obligatorio"],
-      ["S2", "malformed email", { email: "correosinformato" }, "email válido"],
-      ["S5", "empty username", { username: "" }, "nombre de usuario es obligatorio"],
-      ["S7", "empty first name", { first_name: "" }, "nombre es obligatorio"],
-      ["S8", "empty last name", { last_name: "" }, "apellidos son obligatorios"],
-      ["S9", "empty password", { password: "" }, "contraseña es obligatoria"],
-      ["S10", "6-character password", { password: "Seg123" }, "al menos 8 caracteres"],
-    ];
+  it("Validates all required fields in step 1 (S2-S10)", () => {
+    // S4: empty email
+    expectStep1Error({ email: "" }, "El email es obligatorio");
 
-    cases.forEach(([id, title, overrides, message]) => {
-      it(`${id} - ${title} keeps the user on step 1 with an error`, () => {
-        new RegisterPage()
-          .visit()
-          .fillStep1(fresh(overrides))
-          .continueToStep2()
-          .expectOnStep(1)
-          .expectStepError(message);
-      });
-    });
+    // S2: invalid email
+    expectStep1Error({ email: "correosinformato" }, "email válido");
 
-    it("S3 - an already registered email is rejected", () => {
-      new RegisterPage()
-        .visit()
-        .fillStep1(fresh({ email: existing.email }))
-        .continueToStep2()
-        .expectEmailError("registrado");
-    });
+    // S3: email already in use
+    new RegisterPage()
+      .visit()
+      .fillStep1(fresh({ email: existing.email }))
+      .continueToStep2()
+      .expectEmailError("registrado");
 
-    it("S6 - an already used username is rejected", () => {
-      new RegisterPage()
-        .visit()
-        .fillStep1(fresh({ username: existing.username }))
-        .continueToStep2()
-        .expectUsernameError("uso");
-    });
+    // S5: empty username
+    expectStep1Error({ username: "" }, "nombre de usuario es obligatorio");
+
+    // S6: username already in use
+    new RegisterPage()
+      .visit()
+      .fillStep1(fresh({ username: existing.username }))
+      .continueToStep2()
+      .expectUsernameError("uso");
+
+    // S7: empty first name
+    expectStep1Error({ first_name: "" }, "nombre es obligatorio");
+
+    // S8: empty last name
+    expectStep1Error({ last_name: "" }, "apellidos son obligatorios");
+
+    // S9: empty password
+    expectStep1Error({ password: "" }, "contraseña es obligatoria");
+
+    // S10: short password (6 chars)
+    expectStep1Error({ password: "Seg123" }, "al menos 8 caracteres");
   });
 
-  describe("Step 2 validation", () => {
-    it("S16 - an empty location is rejected", () => {
-      goToStep2(fresh())
-        .submit()
-        .expectOnStep(2)
-        .expectMessageError(/ubicación/i);
-    });
+  it("Validates location (S15, S16), backend password policy (S12, S13) and registers with a long password (S11)", () => {
+    // S16: empty location
+    goToStep2(fresh()).submit().expectOnStep(2).expectMessageError(/ubicación/i);
 
-    it("S15 - a location typed but not picked from the list is rejected", () => {
-      goToStep2(fresh())
-        .typeLocation("Ubicación No Válida")
-        .submit()
-        .expectOnStep(2)
-        .expectMessageError(/ubicación/i);
-    });
+    // S15: manually typed location, not picked from the list
+    goToStep2(fresh()).typeLocation("Ubicación No Válida").submit().expectOnStep(2).expectMessageError(/ubicación/i);
 
-    [
-      ["S13", "a password without letters", "12345678"],
-      ["S12", "a password without numbers", "PasswordNoNum"],
-    ].forEach(([id, title, password]) => {
-      it(`${id} - ${title} is rejected by the backend`, () => {
-        goToStep2(fresh({ password }), { withAutocompleteMock: true })
-          .selectLocation("Gijón, España")
-          .submit()
-          .expectMessageError(/contraseña/i);
-      });
-    });
+    // S13: password without letters (backend error)
+    goToStep2(fresh({ password: "12345678" }), { withAutocompleteMock: true })
+      .selectLocation("Gijón, España")
+      .submit()
+      .expectMessageError(/contraseña/i);
+
+    // S12: password without numbers (backend error)
+    goToStep2(fresh({ password: "PasswordNoNum" }), { withAutocompleteMock: true })
+      .selectLocation("Gijón, España")
+      .submit()
+      .expectMessageError(/contraseña/i);
+
+    // S11: successful registration with a long password (16 chars)
+    const user = fresh({ password: "Segura1234567890" });
+    goToStep2(user, { withAutocompleteMock: true }).selectLocation("Madrid, España").submit().expectVerifyEmailShown();
+    cy.deleteUser(user);
   });
 });

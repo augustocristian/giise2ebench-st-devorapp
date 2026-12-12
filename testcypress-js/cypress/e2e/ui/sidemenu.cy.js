@@ -1,4 +1,5 @@
-// Side menu drawer: theme and font-size toggles.
+// Side menu drawer: theme and font-size toggles (BASE, S2-S4).
+// Same two tests as the Selenium, Playwright and Puppeteer suites (TestSideMenu).
 import { useTestUser } from "../../support/commands/users";
 import SideMenuPage from "../../support/pages/SideMenuPage";
 
@@ -11,24 +12,22 @@ describe("Side Menu", () => {
     menu = new SideMenuPage().open();
   });
 
-  it("BASE - the dark theme removes data-theme from <html>", () => {
-    menu.selectTheme("light").selectTheme("dark").expectDarkTheme();
-  });
-
-  it("S2 - the light theme sets data-theme=light", () => {
+  it("BASE and S2 - light theme sets data-theme='light', dark theme removes it; font M active by default", () => {
+    // BASE: light theme, default font M
     menu.selectTheme("light").expectLightTheme();
-  });
-
-  it("BASE - font size M is active by default", () => {
     menu.expectFontSizeActive("M");
+
+    // S2: dark theme
+    menu.selectTheme("dark").expectDarkTheme();
   });
 
-  [
-    ["S3", "S"],
-    ["S4", "L"],
-  ].forEach(([id, size]) => {
-    it(`${id} - font size ${size} sets data-font-size and becomes active`, () => {
-      menu.selectTheme("light").selectFontSize(size).expectHtmlFontSize(size).expectFontSizeActive(size);
-    });
+  it("S3 and S4 - font sizes S and L are applied with the light theme", () => {
+    menu.selectTheme("light");
+
+    // S3: font S
+    menu.selectFontSize("S").expectHtmlFontSize("S").expectFontSizeActive("S");
+
+    // S4: font L
+    menu.selectFontSize("L").expectHtmlFontSize("L").expectFontSizeActive("L");
   });
 });

@@ -117,6 +117,13 @@ class ProfilePage {
     if (text) cy.tid(TID.shared.toast(type)).should("contain.text", text);
     return this;
   }
+
+  /** Clicking a toast dismisses it, so the next scenario of the same test only sees its own toast. */
+  dismissToast(type) {
+    cy.tid(TID.shared.toast(type)).last().click();
+    cy.tid(TID.shared.toast(type)).should("not.exist");
+    return this;
+  }
 }
 
 export default ProfilePage;
