@@ -35,8 +35,8 @@ class TestLogin(BaseLoggedClass):
         await login.enter_password(password)
         return await login.submit_login_expecting_failure()
 
-    async def test_lg01_successful_login(self):
-        """S7 - valid credentials redirect the user to the home page."""
+    async def test_successful_login(self):
+        """LG-01 S7 - valid credentials redirect the user to the home page."""
         login = await self._open_login()
         await login.enter_identifier(self.test_email)
         await login.enter_password(PASSWORD)
@@ -44,8 +44,8 @@ class TestLogin(BaseLoggedClass):
 
         assert "/home" in await home.current_url(), "After login the URL must contain /home (S7)"
 
-    async def test_lg02_login_validation_errors(self):
-        """BASE, S3-S6, S8 - empty fields and a wrong password are rejected with an error."""
+    async def test_login_validation_errors(self):
+        """LG-02 BASE, S3-S6, S8 - empty fields and a wrong password are rejected with an error."""
         login = await self._fail_login(self.test_email, "")
         assert await login.has_error_message(), "Error message must show for empty password (BASE)"
 

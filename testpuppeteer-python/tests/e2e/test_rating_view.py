@@ -82,16 +82,16 @@ class TestRatingView(BaseLoggedClass):
         await self.page.locator(RATING_MODAL).wait_for("hidden")
         await self.page.locator(TestId.toast("success")).first().wait_for("visible")
 
-    async def test_rt01_save_full_rating_base(self):
-        """BASE - saves a rating with all aspects at maximum and a comment."""
+    async def test_save_full_rating_base(self):
+        """RT-01 BASE - saves a rating with all aspects at maximum and a comment."""
         history = await self._login_and_go_to_history()
         await self._open_rating_modal(history)
         await self._fill_ratings(5, 5, 5, 5, "Excelente servicio y comida deliciosa")
         assert await self._is_submit_enabled(), "Submit button must be enabled when all aspects are rated"
         await self._submit_rating_and_verify_success()
 
-    async def test_rt02_zero_stars_disable_submit_and_empty_comment_accepted(self):
-        """S2, S5, S8, S11 zero stars disable submit; S14 an empty comment is accepted."""
+    async def test_zero_stars_disable_submit_and_empty_comment_accepted(self):
+        """RT-02 S2, S5, S8, S11 zero stars disable submit; S14 an empty comment is accepted."""
         # S2: quality = 0
         history = await self._login_and_go_to_history()
         await self._open_rating_modal(history)
@@ -123,8 +123,8 @@ class TestRatingView(BaseLoggedClass):
         assert await self._is_submit_enabled(), "S14: submit must be enabled even with an empty comment"
         await self._submit_rating_and_verify_success()
 
-    async def test_rt03_variable_ratings(self):
-        """S3, S4, S6, S7, S9, S10, S12, S13 - ratings with varying quality, price, hygiene and service."""
+    async def test_variable_ratings(self):
+        """RT-03 S3, S4, S6, S7, S9, S10, S12, S13 - ratings with varying quality, price, hygiene and service."""
         # S3 & S7: quality = 1, price = 3 (rest at the base value 5)
         history = await self._login_and_go_to_history()
         await self._open_rating_modal(history)

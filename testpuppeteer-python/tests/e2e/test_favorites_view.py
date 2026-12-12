@@ -88,8 +88,8 @@ class TestFavoritesView(BaseLoggedClass):
         await menu.go_to("favorites")
         return await FavoritesPage.create(self.page)
 
-    async def test_fv01_base_list_search(self):
-        """BASE - several lists, 0 restaurants, with search."""
+    async def test_base_list_search(self):
+        """FV-01 BASE - several lists, 0 restaurants, with search."""
         favorites = await self._login_go_to_favorites_with_mock(mock_lists(2), mock_detail(1, "List 1", 0))
 
         assert await favorites.list_count() == 2, "2 lists must be visible"
@@ -100,8 +100,8 @@ class TestFavoritesView(BaseLoggedClass):
         await favorites.search_within("pizza")
         assert await favorites.restaurant_count() == 0, "The filtered list must stay empty"
 
-    async def test_fv02_empty_cases(self):
-        """S2, S3, S6 - empty states and search."""
+    async def test_empty_cases(self):
+        """FV-02 S2, S3, S6 - empty states and search."""
         # S2: 0 lists -> empty state
         favorites = await self._login_go_to_favorites_with_mock([], {})
         assert await favorites.list_count() == 0, "S2: there must be 0 lists"
@@ -121,8 +121,8 @@ class TestFavoritesView(BaseLoggedClass):
         assert await favorites.is_detail_empty_state_visible(), "S6: the empty-list text must be visible"
         assert await favorites.restaurant_count() == 0, "S6: there must be 0 restaurants"
 
-    async def test_fv03_cases_with_restaurants(self):
-        """S4, S5 - lists with restaurants and searches."""
+    async def test_cases_with_restaurants(self):
+        """FV-03 S4, S5 - lists with restaurants and searches."""
         # S4: several lists, 1 restaurant, with search
         favorites = await self._login_go_to_favorites_with_mock(mock_lists(2), mock_detail(1, "List 1", 1))
         await favorites.open_list_by_name("List 1")

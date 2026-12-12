@@ -55,8 +55,8 @@ class TestRegisterView(BaseLoggedClass):
         await self.trigger_autocomplete_place_changed()
         await reg.click_submit()
 
-    async def test_rg01_successful_registration_base(self):
-        """BASE - registers with valid data and shows the verify-email screen."""
+    async def test_successful_registration_base(self):
+        """RG-01 BASE - registers with valid data and shows the verify-email screen."""
         reg = await self._open_register()
         ts = _now_ms()
         email = f"regbase{ts}@devorapp.test"
@@ -68,8 +68,8 @@ class TestRegisterView(BaseLoggedClass):
         await reg.wait_for_verify_email()
         assert await reg.is_verify_email_visible(), "Verification screen must be shown"
 
-    async def test_rg02_step1_validations(self):
-        """S2-S10 - validates all required fields in step 1."""
+    async def test_step1_validations(self):
+        """RG-02 S2-S10 - validates all required fields in step 1."""
         ts = _now_ms()
         valid_email = f"valid{ts}@devorapp.test"
         valid_username = f"valid{ts % 100000}"
@@ -145,8 +145,8 @@ class TestRegisterView(BaseLoggedClass):
         error = await reg.wait_for_error_message()
         assert "8" in error or "caracteres" in error, "S10: short password error"
 
-    async def test_rg03_step2_validations_and_long_password(self):
-        """S15, S16 location, S12, S13 backend password policy, S11 long password."""
+    async def test_step2_validations_and_long_password(self):
+        """RG-03 S15, S16 location, S12, S13 backend password policy, S11 long password."""
         ts = _now_ms()
 
         # S16: empty location
