@@ -38,7 +38,7 @@ public class TestSideMenu : BaseLoggedClass
     }
 
     [Test]
-    [Description("BASE and S2 - light theme sets data-theme='light', dark theme removes it; font M active by default")]
+    [Description("SM-01 BASE and S2 - light theme sets data-theme='light', dark theme removes it; font M active by default")]
     public async Task TestThemeSelection()
     {
         // BASE: light theme, font M by default
@@ -64,7 +64,7 @@ public class TestSideMenu : BaseLoggedClass
     }
 
     [Test]
-    [Description("S3 and S4 - font sizes S and L are applied with the light theme")]
+    [Description("SM-02 S3 and S4 - font sizes S and L are applied with the light theme")]
     public async Task TestFontSizeSelection()
     {
         var menu = await LoginAndOpenMenuAsync();

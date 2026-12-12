@@ -6,7 +6,7 @@ import { useTestUser } from "../../support/commands/users";
 describe("Login", () => {
   const user = useTestUser("login");
 
-  it("S7 - valid credentials redirect to the home page", () => {
+  it("LG-01 S7 - valid credentials redirect to the home page", () => {
     cy.loginAs(user);
     new HomePage().expectLoaded();
   });
@@ -21,7 +21,7 @@ describe("Login", () => {
   ];
 
   failures.forEach(([id, title, identifier, password]) => {
-    it(`${id} - ${title} shows an error and stays on /login`, () => {
+    it(`LG-02 ${id} - ${title} shows an error and stays on /login`, () => {
       new LoginPage()
         .visit()
         .enterIdentifier(identifier())

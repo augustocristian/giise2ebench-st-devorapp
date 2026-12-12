@@ -38,7 +38,7 @@ class TestApiFavoritesBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("BASE — adding 3 restaurants to a list returns all 3 in the detail endpoint")
+    @DisplayName("AF-01 BASE — adding 3 restaurants to a list returns all 3 in the detail endpoint")
     void testBase_SeveralRestaurants() throws IOException {
         post(favoritesUrl("/lists/" + listId + "/restaurants"), favoritePayload(PLACE_A));
         post(favoritesUrl("/lists/" + listId + "/restaurants"), favoritePayload(PLACE_B));
@@ -52,7 +52,7 @@ class TestApiFavoritesBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("Case 2 — a new list has an empty restaurants array")
+    @DisplayName("AF-02 Case 2 — a new list has an empty restaurants array")
     void testCase2_EmptyList() throws IOException {
         JsonObject detail = getJsonObject(favoritesUrl("/lists/" + listId));
         JsonArray restaurants = detail.getAsJsonArray("restaurants");
@@ -62,7 +62,7 @@ class TestApiFavoritesBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("Case 3 — adding 1 restaurant returns a restaurants array of size 1")
+    @DisplayName("AF-03 Case 3 — adding 1 restaurant returns a restaurants array of size 1")
     void testCase3_OneRestaurant() throws IOException {
         post(favoritesUrl("/lists/" + listId + "/restaurants"), favoritePayload(PLACE_A));
 
@@ -77,7 +77,7 @@ class TestApiFavoritesBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("Case 4 — GET /api/v1/favorites/lists returns a non-empty array with the created list")
+    @DisplayName("AF-04 Case 4 — GET /api/v1/favorites/lists returns a non-empty array with the created list")
     void testCase4_GetLists() throws IOException {
         JsonArray lists = getJsonArray(favoritesUrl("/lists"));
 
@@ -95,7 +95,7 @@ class TestApiFavoritesBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("Case 5 — deleting a restaurant removes it from the list detail")
+    @DisplayName("AF-05 Case 5 — deleting a restaurant removes it from the list detail")
     void testCase5_DeleteRestaurant() throws IOException {
         int favIdA = addFavorite(listId, PLACE_A);
         post(favoritesUrl("/lists/" + listId + "/restaurants"), favoritePayload(PLACE_B));
@@ -116,7 +116,7 @@ class TestApiFavoritesBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("Case 6 — deleting a list removes it from GET /api/v1/favorites/lists")
+    @DisplayName("AF-06 Case 6 — deleting a list removes it from GET /api/v1/favorites/lists")
     void testCase6_DeleteList() throws IOException {
         int status = delete(favoritesUrl("/lists/" + listId));
         Assertions.assertEquals(204, status, "DELETE lista must return HTTP 204");

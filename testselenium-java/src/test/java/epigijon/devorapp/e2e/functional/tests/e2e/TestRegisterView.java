@@ -46,7 +46,7 @@ class TestRegisterView extends BaseLoggedClass {
     // BASE
 
     @Test
-    @DisplayName("Registers with valid data and shows the verify-email screen (BASE)")
+    @DisplayName("RG-01 Registers with valid data and shows the verify-email screen (BASE)")
     void testSuccessfulRegistrationBase() throws Exception {
         driver.get(sutUrl + "/register");
         RegisterPage reg = new RegisterPage(driver, waiter);
@@ -79,7 +79,7 @@ class TestRegisterView extends BaseLoggedClass {
     // S2-S10: step 1 validations
 
     @Test
-    @DisplayName("Validates all required fields in step 1 (S2-S10)")
+    @DisplayName("RG-02 Validates all required fields in step 1 (S2-S10)")
     void testStep1Validations() throws Exception {
         long ts = System.currentTimeMillis();
         String validEmail    = "valid" + ts + "@devorapp.test";
@@ -178,7 +178,7 @@ class TestRegisterView extends BaseLoggedClass {
     // S11-S16: step 2 validations and long password
 
     @Test
-    @DisplayName("Validates location (S15, S16), backend password policy (S12, S13) and registers with a long password (S11)")
+    @DisplayName("RG-03 Validates location (S15, S16), backend password policy (S12, S13) and registers with a long password (S11)")
     void testStep2ValidationsAndLongPassword() throws Exception {
         long ts = System.currentTimeMillis();
 

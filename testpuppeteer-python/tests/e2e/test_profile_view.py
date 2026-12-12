@@ -53,7 +53,7 @@ class TestProfileView(BaseLoggedClass):
             lambda: _card_contains(profile, "personal", "UITester"), "the profile data to load")
         return profile
 
-    async def test_load_and_manage_personal_info_and_location(self):
+    async def test_pf01_load_and_manage_personal_info_and_location(self):
         """BASE, S2, S3, S4 - profile loads; personal info and location can be managed."""
         # A dedicated user avoids cross-test pollution when mutating profile data.
         ts = _now_ms()
@@ -110,7 +110,7 @@ class TestProfileView(BaseLoggedClass):
         await profile.wait_until(
             lambda: _card_contains(profile, "location", "Barcelona, España"), "the new location in its card")
 
-    async def test_manage_email_and_password(self):
+    async def test_pf02_manage_email_and_password(self):
         """S5-S16 - email and password change validations and happy paths."""
         ts = _now_ms()
 
@@ -210,7 +210,7 @@ class TestProfileView(BaseLoggedClass):
         await profile.wait_for_toast("success")
         assert await profile.has_success_toast(), "S14: success toast must appear"
 
-    async def test_delete_account(self):
+    async def test_pf03_delete_account(self):
         """S17 - account deletion after the confirmation check."""
         ts = _now_ms()
         email = f"delui{ts}@devorapp.test"

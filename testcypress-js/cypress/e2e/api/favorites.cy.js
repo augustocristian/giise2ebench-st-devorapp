@@ -16,7 +16,7 @@ describe("API - Favorites - Base-Choice", () => {
 
   const restaurantIds = () => api.favorites.getList(listId).then((res) => res.body.restaurants.map((r) => r.place_id));
 
-  it("BASE - adding 3 restaurants to a list returns all 3 in the list detail", () => {
+  it("AF-01 BASE - adding 3 restaurants to a list returns all 3 in the list detail", () => {
     api.favorites.addRestaurant(listId, PLACES.A);
     api.favorites.addRestaurant(listId, PLACES.B);
     api.favorites.addRestaurant(listId, PLACES.C);
@@ -24,19 +24,19 @@ describe("API - Favorites - Base-Choice", () => {
     restaurantIds().should("have.members", [PLACES.A, PLACES.B, PLACES.C]);
   });
 
-  it("Case 2 - a new list has an empty restaurants array", () => {
+  it("AF-02 Case 2 - a new list has an empty restaurants array", () => {
     api.favorites.getList(listId).then((res) => {
       expect(res.body.restaurants, "A brand-new list must have no restaurants").to.be.empty;
     });
   });
 
-  it("Case 3 - adding 1 restaurant returns a restaurants array of size 1", () => {
+  it("AF-03 Case 3 - adding 1 restaurant returns a restaurants array of size 1", () => {
     api.favorites.addRestaurant(listId, PLACES.A);
 
     restaurantIds().should("deep.equal", [PLACES.A]);
   });
 
-  it("Case 4 - GET lists includes the created list", () => {
+  it("AF-04 Case 4 - GET lists includes the created list", () => {
     api.favorites.lists().then((res) => {
       expect(
         res.body.map((l) => l.id),
@@ -45,7 +45,7 @@ describe("API - Favorites - Base-Choice", () => {
     });
   });
 
-  it("Case 5 - deleting a restaurant removes only it from the list detail", () => {
+  it("AF-05 Case 5 - deleting a restaurant removes only it from the list detail", () => {
     api.favorites.addRestaurant(listId, PLACES.A).then((res) => {
       api.favorites.addRestaurant(listId, PLACES.B);
       api.favorites.removeRestaurant(listId, res.body.id).its("status").should("eq", 204);
@@ -54,7 +54,7 @@ describe("API - Favorites - Base-Choice", () => {
     restaurantIds().should("deep.equal", [PLACES.B]);
   });
 
-  it("Case 6 - deleting a list removes it from the user's lists", () => {
+  it("AF-06 Case 6 - deleting a list removes it from the user's lists", () => {
     api.favorites.deleteList(listId).its("status").should("eq", 204);
 
     api.favorites.lists().then((res) => {

@@ -50,7 +50,7 @@ class TestRecommendView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("BASE and S8 - search with base filters, preferred and alternative location")
+    @DisplayName("RC-01 BASE and S8 - search with base filters, preferred and alternative location")
     void testBase_SearchWithBaseFiltersAndAlternativeLocation() throws Exception {
         // BASE: preferred location + several categories + several prices
         RecommendPage page = loginAndGoToRecommend();
@@ -83,7 +83,7 @@ class TestRecommendView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("S2, S3, S4, S5, S6, S7 - optional filters: no categories/prices, one category, one price, booleans off")
+    @DisplayName("RC-02 S2, S3, S4, S5, S6, S7 - optional filters: no categories/prices, one category, one price, booleans off")
     void testOptionalFilters() throws Exception {
         // S2 + S4: no categories, no prices
         RecommendPage page = loginAndGoToRecommend();
@@ -127,7 +127,7 @@ class TestRecommendView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("S9, S10, S11 - empty other-location validation (S9), 0 results (S10) and 1 result (S11)")
+    @DisplayName("RC-03 S9, S10, S11 - empty other-location validation (S9), 0 results (S10) and 1 result (S11)")
     void testS9_EmptyOtherLocation() throws Exception {
         // S9: empty alternative location
         RecommendPage pageS9 = loginAndGoToRecommend();

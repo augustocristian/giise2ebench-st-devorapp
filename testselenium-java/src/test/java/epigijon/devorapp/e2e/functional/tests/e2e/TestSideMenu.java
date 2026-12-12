@@ -38,7 +38,7 @@ class TestSideMenu extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("BASE and S2 - light theme sets data-theme='light', dark theme removes it; font M active by default")
+    @DisplayName("SM-01 BASE and S2 - light theme sets data-theme='light', dark theme removes it; font M active by default")
     void testThemeSelection() throws Exception {
         // BASE: light theme, default font M
         SideMenuPage menu = loginAndOpenMenu();
@@ -67,7 +67,7 @@ class TestSideMenu extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("S3 and S4 - font sizes S and L are applied with the light theme")
+    @DisplayName("SM-02 S3 and S4 - font sizes S and L are applied with the light theme")
     void testFontSizeSelection() throws Exception {
         SideMenuPage menu = loginAndOpenMenu();
         menu.clickTheme("light");

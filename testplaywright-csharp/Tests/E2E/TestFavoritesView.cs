@@ -130,7 +130,7 @@ public class TestFavoritesView : BaseLoggedClass
     }
 
     [Test]
-    [Description("BASE - several lists, 0 restaurants, with search")]
+    [Description("FV-01 BASE - several lists, 0 restaurants, with search")]
     public async Task TestBase_ListSearch()
     {
         var page = await LoginGoToFavoritesWithMockAsync(MockLists(2), MockDetail(1, "List 1", 0));
@@ -151,7 +151,7 @@ public class TestFavoritesView : BaseLoggedClass
     }
 
     [Test]
-    [Description("S2, S3, S6 - empty states and search")]
+    [Description("FV-02 S2, S3, S6 - empty states and search")]
     public async Task TestEmptyCases()
     {
         // S2: 0 lists -> empty state
@@ -196,7 +196,7 @@ public class TestFavoritesView : BaseLoggedClass
     }
 
     [Test]
-    [Description("S4, S5 - lists with restaurants and searches")]
+    [Description("FV-03 S4, S5 - lists with restaurants and searches")]
     public async Task TestCasesWithRestaurants()
     {
         // S4: several lists, 1 restaurant, with search

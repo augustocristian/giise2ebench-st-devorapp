@@ -11,7 +11,7 @@ describe("API - REST contract", () => {
 
     beforeEach(() => cy.apiLoginAs(user));
 
-    it("REST1 - POST /favorites/lists returns 201 with a Location header of the new list", () => {
+    it("AC-01 REST1 - POST /favorites/lists returns 201 with a Location header of the new list", () => {
       api.favorites.createList(`Loc${Date.now()}`).then((res) => {
         expect(res.status, "Creating a list must return 201").to.eq(201);
         expect(res.headers.location, "Location must point to the new list").to.include(
@@ -20,14 +20,14 @@ describe("API - REST contract", () => {
       });
     });
 
-    it("REST2 - creating a list with a duplicate name returns 409 and with an empty name returns 422", () => {
+    it("AC-02 REST2 - creating a list with a duplicate name returns 409 and with an empty name returns 422", () => {
       const name = `Dup${Date.now()}`;
       api.favorites.createList(name);
       api.favorites.createList(name).its("status").should("eq", 409);
       api.favorites.createList("").its("status").should("eq", 422);
     });
 
-    it("REST3 - favorites live under their list: 201 + Location, duplicate 409, DELETE under another list 404", () => {
+    it("AC-03 REST3 - favorites live under their list: 201 + Location, duplicate 409, DELETE under another list 404", () => {
       api.favorites.createList(`Fav${Date.now()}`).then((list) => {
         api.favorites.addRestaurant(list.body.id, PLACES.A).then((res) => {
           expect(res.status, "Adding a restaurant must return 201").to.eq(201);
@@ -48,7 +48,7 @@ describe("API - REST contract", () => {
 
     beforeEach(() => cy.apiLoginAs(user));
 
-    it("REST4 - POST /history returns 201 with a Location header, and GET /history/{id} returns the entry", () => {
+    it("AC-04 REST4 - POST /history returns 201 with a Location header, and GET /history/{id} returns the entry", () => {
       api.history.add(PLACES.A).then((res) => {
         expect(res.status, "Adding a history entry must return 201").to.eq(201);
         expect(res.headers.location, "Location must point to the new entry").to.include(
@@ -61,11 +61,11 @@ describe("API - REST contract", () => {
       });
     });
 
-    it("REST5 - GET /history/{id} of an unknown id returns 404", () => {
+    it("AC-05 REST5 - GET /history/{id} of an unknown id returns 404", () => {
       api.history.get(999999999).its("status").should("eq", 404);
     });
 
-    it("REST11 - GET /history returns the pagination envelope and honors limit and offset", () => {
+    it("AC-11 REST11 - GET /history returns the pagination envelope and honors limit and offset", () => {
       api.history.add(PLACES.A);
       api.history.add(PLACES.B);
       api.history.list().then((res) => {
@@ -81,13 +81,13 @@ describe("API - REST contract", () => {
       });
     });
 
-    it("REST12 - GET /history with limit or offset out of range returns 422", () => {
+    it("AC-12 REST12 - GET /history with limit or offset out of range returns 422", () => {
       api.history.list({ limit: 0 }).its("status").should("eq", 422);
       api.history.list({ limit: 101 }).its("status").should("eq", 422);
       api.history.list({ offset: -1 }).its("status").should("eq", 422);
     });
 
-    it("REST13 - GET /history/popular returns a plain array", () => {
+    it("AC-13 REST13 - GET /history/popular returns a plain array", () => {
       api.history.popular({ limit: 5 }).then((res) => {
         expect(res.status, "Popular must return 200").to.eq(200);
         expect(res.body, "Popular must be a plain array").to.be.an("array");
@@ -96,7 +96,7 @@ describe("API - REST contract", () => {
   });
 
   describe("registration", () => {
-    it("REST6 - registering a duplicate username returns 409", () => {
+    it("AC-06 REST6 - registering a duplicate username returns 409", () => {
       const user = newUser("regconf");
       cy.createUser(user);
       api.auth
@@ -106,7 +106,7 @@ describe("API - REST contract", () => {
       cy.deleteUser(user);
     });
 
-    it("REST7 - registering with an invalid email or a weak password returns 422", () => {
+    it("AC-07 REST7 - registering with an invalid email or a weak password returns 422", () => {
       api.auth
         .register(newUser("reginv", { email: "not-an-email" }))
         .its("status")
@@ -123,7 +123,7 @@ describe("API - REST contract", () => {
 
     beforeEach(() => cy.apiLoginAs(user));
 
-    it("REST10 - saving the same place twice returns 201 + Location then 200 with already_saved and no Location", () => {
+    it("AC-10 REST10 - saving the same place twice returns 201 + Location then 200 with already_saved and no Location", () => {
       const placeId = `sv_${Date.now()}`;
       api.savedForLater.add(placeId).then((res) => {
         expect(res.status).to.eq(201);
@@ -151,7 +151,7 @@ describe("API - REST contract", () => {
       cy.apiLoginAs(owner);
     });
 
-    it("REST8 - PUT rating returns 201 + Location when created, 200 when replaced; GET returns own rating", () => {
+    it("AC-08 REST8 - PUT rating returns 201 + Location when created, 200 when replaced; GET returns own rating", () => {
       api.ratings.create(placeId, MAX, "first").then((res) => {
         expect(res.status, "First PUT must create").to.eq(201);
         expect(res.headers.location, "Location must point to the rating").to.include(
@@ -173,7 +173,7 @@ describe("API - REST contract", () => {
       api.ratings.remove(placeId);
     });
 
-    it("REST9 - GET own rating returns an empty object when none exists", () => {
+    it("AC-09 REST9 - GET own rating returns an empty object when none exists", () => {
       api.ratings.get(placeId).then((res) => {
         expect(res.status).to.eq(200);
         expect(res.body, "No rating yet").to.deep.eq({});
@@ -181,7 +181,7 @@ describe("API - REST contract", () => {
       api.ratings.remove(placeId).its("status").should("eq", 404);
     });
 
-    it("REST14 - liking a rating twice is idempotent and DELETE removes the like", () => {
+    it("AC-14 REST14 - liking a rating twice is idempotent and DELETE removes the like", () => {
       api.ratings.create(placeId, MAX, "likeable").then((created) => {
         const ratingId = created.body.id;
         cy.apiLoginAs(liker);

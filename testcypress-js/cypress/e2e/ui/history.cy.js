@@ -20,13 +20,13 @@ describe("History", () => {
     cy.wait("@getHistory");
   }
 
-  it("BASE - history page shows several month groups and multiple restaurant cards", () => {
+  it("HV-01 BASE - history page shows several month groups and multiple restaurant cards", () => {
     openHistory(historyStub(MAY, JUNE));
     page.expectGroupCount(2);
     page.toggleGroup("JUNIO 2026").expectCardCount(2); // only the first group starts expanded
   });
 
-  it("Empty history (S2), 1 restaurant (S5) and 1 month with several (S3)", () => {
+  it("HV-02 Empty history (S2), 1 restaurant (S5) and 1 month with several (S3)", () => {
     // S2: empty history
     openHistory([]);
     page.expectGroupCount(0).expectCardCount(0);
@@ -40,7 +40,7 @@ describe("History", () => {
     page.expectGroupCount(1).expectCardCount(2);
   });
 
-  it("S6 - searching in history filters cards; a non-matching term shows 0 cards", () => {
+  it("HV-03 S6 - searching in history filters cards; a non-matching term shows 0 cards", () => {
     openHistory(historyStub(MAY, JUNE));
     page.toggleGroup("JUNIO 2026").expectCardCount(2);
     page.search("Uno");

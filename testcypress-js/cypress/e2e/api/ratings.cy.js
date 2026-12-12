@@ -20,31 +20,31 @@ describe("API - Ratings - Base-Choice", () => {
     });
   }
 
-  it("BASE - full rating with all aspects at max is stored as sent", () => {
+  it("AT-01 BASE - full rating with all aspects at max is stored as sent", () => {
     assertStoredAsSent(MAX, "Excelente servicio y comida deliciosa");
   });
 
-  it("S3 - quality=1, price=3 is stored as sent", () => {
+  it("AT-02 S3 - quality=1, price=3 is stored as sent", () => {
     assertStoredAsSent({ ...MAX, quality: 1, price: 3 }, "OK");
   });
 
-  it("S4 - quality=3, price=1 is stored as sent", () => {
+  it("AT-03 S4 - quality=3, price=1 is stored as sent", () => {
     assertStoredAsSent({ ...MAX, quality: 3, price: 1 }, "OK");
   });
 
-  it("S9 - hygiene=1, service=3 is stored as sent", () => {
+  it("AT-04 S9 - hygiene=1, service=3 is stored as sent", () => {
     assertStoredAsSent({ ...MAX, hygiene: 1, service: 3 }, "Poor hygiene");
   });
 
-  it("S10 - hygiene=3, service=1 is stored as sent", () => {
+  it("AT-05 S10 - hygiene=3, service=1 is stored as sent", () => {
     assertStoredAsSent({ ...MAX, hygiene: 3, service: 1 }, "Service could improve");
   });
 
-  it("S14 - a rating with an empty comment is accepted (201)", () => {
+  it("AT-06 S14 - a rating with an empty comment is accepted (201)", () => {
     api.ratings.create(placeId, MAX, "").its("status").should("eq", 201);
   });
 
-  it("Deleting a rating removes it from the ratings list", () => {
+  it("AT-07 Deleting a rating removes it from the ratings list", () => {
     api.ratings.create(placeId, { quality: 4, price: 3, hygiene: 5, service: 4 }, "A delete test");
 
     api.ratings.remove(placeId).its("status").should("eq", 204);

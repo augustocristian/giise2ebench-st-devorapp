@@ -21,7 +21,7 @@ class TestApiSavedForLater(BaseApiClass):
         cls.delete_test_user()
         super().teardown_class()
 
-    def test_add_to_saved(self):
+    def test_as01_add_to_saved(self):
         """POST /saved-for-later returns HTTP 201 with id and place_id."""
         place_id = f"test_place_{self.unique()}"
 
@@ -32,7 +32,7 @@ class TestApiSavedForLater(BaseApiClass):
         assert entry["id"] > 0, "entry id must be positive"
         assert entry["place_id"] == place_id, "place_id must match"
 
-    def test_add_same_restaurant_twice(self):
+    def test_as02_add_same_restaurant_twice(self):
         """POST /saved-for-later twice for the same place returns already_saved true on the second call."""
         place_id = f"test_place_{self.unique()}"
 
@@ -42,14 +42,14 @@ class TestApiSavedForLater(BaseApiClass):
         second = self.post_json_object(self.saved_for_later_url(""), self.place_payload(place_id))
         assert second["already_saved"], "Second add of the same place must have already_saved true"
 
-    def test_delete_from_saved(self):
+    def test_as03_delete_from_saved(self):
         """DELETE /saved-for-later/{entry_id} returns HTTP 204."""
         entry_id = self.add_saved_for_later(f"test_place_{self.unique()}")
 
         status = self.delete(self.saved_for_later_url(f"/{entry_id}"))
         assert status == 204, "DELETE saved-for-later entry must return HTTP 204"
 
-    def test_get_saved(self):
+    def test_as04_get_saved(self):
         """GET /saved-for-later returns HTTP 200 with a paginated envelope."""
         result = self.send("GET", self.saved_for_later_url(""))
         assert result.status == 200, "GET saved-for-later must return HTTP 200"

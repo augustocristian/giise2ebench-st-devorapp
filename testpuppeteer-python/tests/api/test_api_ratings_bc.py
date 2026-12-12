@@ -26,7 +26,7 @@ class TestApiRatingsBC(BaseApiClass):
 
     # BASE: full rating, all fields stored
 
-    def test_base_full_rating(self):
+    def test_at01_base_full_rating(self):
         """BASE - full rating with all aspects at max is stored and returned correctly."""
         place_id = f"bc_base_{self.unique()}"
         val = self.create_rating(place_id, 5, 5, 5, 5, "Excelente servicio y comida deliciosa")
@@ -40,7 +40,7 @@ class TestApiRatingsBC(BaseApiClass):
 
     # S3: quality=1, price=3
 
-    def test_s3_low_quality_mid_price(self):
+    def test_at02_s3_low_quality_mid_price(self):
         """S3 - quality=1, price=3, hygiene=5, service=5 stored correctly."""
         val = self.create_rating(f"bc_s3_{self.unique()}", 1, 3, 5, 5, "OK")
 
@@ -51,7 +51,7 @@ class TestApiRatingsBC(BaseApiClass):
 
     # S4: quality=3, price=1
 
-    def test_s4_mid_quality_low_price(self):
+    def test_at03_s4_mid_quality_low_price(self):
         """S4 - quality=3, price=1, hygiene=5, service=5 stored correctly."""
         val = self.create_rating(f"bc_s4_{self.unique()}", 3, 1, 5, 5, "OK")
 
@@ -60,7 +60,7 @@ class TestApiRatingsBC(BaseApiClass):
 
     # S9: hygiene=1, service=3
 
-    def test_s9_low_hygiene_mid_service(self):
+    def test_at04_s9_low_hygiene_mid_service(self):
         """S9 - quality=5, price=5, hygiene=1, service=3 stored correctly."""
         val = self.create_rating(f"bc_s9_{self.unique()}", 5, 5, 1, 3, "Regular hygiene")
 
@@ -69,7 +69,7 @@ class TestApiRatingsBC(BaseApiClass):
 
     # S10: hygiene=3, service=1
 
-    def test_s10_mid_hygiene_low_service(self):
+    def test_at05_s10_mid_hygiene_low_service(self):
         """S10 - quality=5, price=5, hygiene=3, service=1 stored correctly."""
         val = self.create_rating(f"bc_s10_{self.unique()}", 5, 5, 3, 1, "Service could be better")
 
@@ -78,7 +78,7 @@ class TestApiRatingsBC(BaseApiClass):
 
     # S14: empty comment accepted
 
-    def test_s14_empty_comment(self):
+    def test_at06_s14_empty_comment(self):
         """S14 - a rating with an empty comment is accepted (HTTP 201)."""
         status = self.put_rating(f"bc_s14_{self.unique()}", 5, 5, 5, 5, "").status
 
@@ -86,7 +86,7 @@ class TestApiRatingsBC(BaseApiClass):
 
     # Deleting a rating removes it from GET /ratings
 
-    def test_delete_rating(self):
+    def test_at07_delete_rating(self):
         """Deleting a rating removes it from GET /ratings."""
         place_id = f"bc_del_{self.unique()}"
         self.create_rating(place_id, 4, 3, 5, 4, "A delete test")

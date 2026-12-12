@@ -30,7 +30,7 @@ describe("Profile", () => {
     }
   });
 
-  it("BASE, S2, S3, S4 - profile loads and personal info and location can be managed", () => {
+  it("PF-01 BASE, S2, S3, S4 - profile loads and personal info and location can be managed", () => {
     cy.loginAs(user);
     profile = new ProfilePage().visit({ withAutocompleteMock: true });
 
@@ -61,7 +61,7 @@ describe("Profile", () => {
     profile.expectCardText(P.cardLocation, "Barcelona, España");
   });
 
-  it("S5 to S16 - email and password change validation and happy paths", () => {
+  it("PF-02 S5 to S16 - email and password change validation and happy paths", () => {
     // Email section
     cy.loginAs(user);
     profile = new ProfilePage().visit().openEmailChange();
@@ -116,7 +116,7 @@ describe("Profile", () => {
     });
   });
 
-  it("S17 - account deletion after the confirmation check", () => {
+  it("PF-03 S17 - account deletion after the confirmation check", () => {
     cy.loginAs(user);
     profile = new ProfilePage().visit().openDeleteAccount();
 

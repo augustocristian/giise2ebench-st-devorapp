@@ -32,7 +32,7 @@ class TestLogin extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("Valid credentials redirect the user to the home page (S7)")
+    @DisplayName("LG-01 Valid credentials redirect the user to the home page (S7)")
     void testSuccessfulLogin() throws Exception {
         clearSessionAndLogin();
         String url = new LoginPage(driver, waiter)
@@ -46,7 +46,7 @@ class TestLogin extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("Empty fields (BASE, S3-S6) and wrong password (S8) trigger validation errors")
+    @DisplayName("LG-02 Empty fields (BASE, S3-S6) and wrong password (S8) trigger validation errors")
     void testLoginValidationErrors() throws Exception {
         // BASE: existing email, empty password
         clearSessionAndLogin();

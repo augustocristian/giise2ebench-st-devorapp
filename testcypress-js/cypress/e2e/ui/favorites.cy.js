@@ -19,7 +19,7 @@ describe("Favorites", () => {
     cy.wait("@getLists");
   }
 
-  it("BASE - several lists, 0 restaurants, with search", () => {
+  it("FV-01 BASE - several lists, 0 restaurants, with search", () => {
     openFavorites({ lists: favoritesListsStub(2), restaurantCount: 0 });
     page.expectListCount(2);
     page.openList("List 1").expectRestaurantCount(0);
@@ -27,7 +27,7 @@ describe("Favorites", () => {
     page.expectRestaurantCount(0);
   });
 
-  it("S2, S3, S6 - empty states and search", () => {
+  it("FV-02 S2, S3, S6 - empty states and search", () => {
     // S2: 0 lists -> empty state
     openFavorites({ lists: [], restaurantCount: 0 });
     page.expectListCount(0).expectEmptyState();
@@ -44,7 +44,7 @@ describe("Favorites", () => {
     page.openList("List 1").expectDetailEmpty().expectRestaurantCount(0);
   });
 
-  it("S4, S5 - lists with restaurants and searches", () => {
+  it("FV-03 S4, S5 - lists with restaurants and searches", () => {
     // S4: several lists, 1 restaurant, with search
     openFavorites({ lists: favoritesListsStub(2), restaurantCount: 1 });
     page.openList("List 1").expectRestaurantCount(1);

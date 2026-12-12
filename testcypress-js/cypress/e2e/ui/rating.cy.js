@@ -30,13 +30,13 @@ describe("Rating", () => {
     cy.tid(TID.shared.toastSuccess).should("be.visible");
   }
 
-  it("Save a rating with all aspects at maximum and a comment (BASE)", () => {
+  it("RT-01 Save a rating with all aspects at maximum and a comment (BASE)", () => {
     openRatingModalOnFreshState();
     page.fillRating(MAX, "Excelente servicio y comida deliciosa").expectRatingSubmitEnabled();
     expectSubmitted();
   });
 
-  it("Submit is disabled with 0 stars in any aspect (S2, S5, S8, S11) and an empty comment is accepted (S14)", () => {
+  it("RT-02 Submit is disabled with 0 stars in any aspect (S2, S5, S8, S11) and an empty comment is accepted (S14)", () => {
     // S2: quality = 0
     openRatingModalOnFreshState();
     page.fillRating({ ...MAX, quality: 0 }, "Comentario").expectRatingSubmitDisabled();
@@ -59,7 +59,7 @@ describe("Rating", () => {
     expectSubmitted();
   });
 
-  it("Save ratings with varying quality, price, hygiene and service (S3, S4, S6, S7, S9, S10, S12, S13)", () => {
+  it("RT-03 Save ratings with varying quality, price, hygiene and service (S3, S4, S6, S7, S9, S10, S12, S13)", () => {
     // S3 and S7: quality = 1, price = 3 (rest at base = 5)
     openRatingModalOnFreshState();
     page.fillRating({ ...MAX, quality: 1, price: 3 }, "Comentario").expectRatingSubmitEnabled();

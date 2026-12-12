@@ -16,31 +16,31 @@ describe("API - Recommend - Base-Choice", () => {
     });
   }
 
-  it("BASE - categories, prices and location returns 200 with a results array", () => {
+  it("AR-01 BASE - categories, prices and location returns 200 with a results array", () => {
     assertAccepted({ categories: BOTH_CATEGORIES, prices: BOTH_PRICES });
   });
 
-  it("S2 - empty categories returns 200 with a results array", () => {
+  it("AR-02 S2 - empty categories returns 200 with a results array", () => {
     assertAccepted({ categories: [] });
   });
 
-  it("S4 - empty prices returns 200 with a results array", () => {
+  it("AR-03 S4 - empty prices returns 200 with a results array", () => {
     assertAccepted({ prices: [] });
   });
 
-  it("S6 - include_unconfirmed_price=false returns 200 with a results array", () => {
+  it("AR-04 S6 - include_unconfirmed_price=false returns 200 with a results array", () => {
     assertAccepted({ categories: BOTH_CATEGORIES, prices: BOTH_PRICES, include_unconfirmed_price: false });
   });
 
-  it("S7 - open_now=false returns 200 with a results array", () => {
+  it("AR-05 S7 - open_now=false returns 200 with a results array", () => {
     assertAccepted({ open_now: false });
   });
 
-  it("S8 - alternative location returns 200 with a results array", () => {
+  it("AR-06 S8 - alternative location returns 200 with a results array", () => {
     assertAccepted({ categories: BOTH_CATEGORIES, prices: BOTH_PRICES, location: "Barcelona, España" });
   });
 
-  it("S10 - a search matching nothing is not a server error (200, or 422 for an unknown location)", () => {
+  it("AR-07 S10 - a search matching nothing is not a server error (200, or 422 for an unknown location)", () => {
     api.recommendations
       .search({
         categories: ["some_very_obscure_cuisine_type_xyz"],

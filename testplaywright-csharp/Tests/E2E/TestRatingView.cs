@@ -89,7 +89,7 @@ public class TestRatingView : BaseLoggedClass
     }
 
     [Test]
-    [Description("Save a rating with all aspects at maximum and a comment (BASE)")]
+    [Description("RT-01 Save a rating with all aspects at maximum and a comment (BASE)")]
     public async Task TestSaveFullRatingBase()
     {
         var page = await LoginAndGoToHistoryAsync();
@@ -100,7 +100,7 @@ public class TestRatingView : BaseLoggedClass
     }
 
     [Test]
-    [Description("Submit is disabled with 0 stars in any aspect (S2, S5, S8, S11) and an empty comment is accepted (S14)")]
+    [Description("RT-02 Submit is disabled with 0 stars in any aspect (S2, S5, S8, S11) and an empty comment is accepted (S14)")]
     public async Task TestZeroStarsDisableSubmitAndEmptyCommentAccepted()
     {
         // S2: quality = 0
@@ -136,7 +136,7 @@ public class TestRatingView : BaseLoggedClass
     }
 
     [Test]
-    [Description("Save ratings with varying quality, price, hygiene and service (S3, S4, S6, S7, S9, S10, S12, S13)")]
+    [Description("RT-03 Save ratings with varying quality, price, hygiene and service (S3, S4, S6, S7, S9, S10, S12, S13)")]
     public async Task TestVariableRatings()
     {
         // S3 & S7: quality = 1, price = 3 (rest at the base value 5)

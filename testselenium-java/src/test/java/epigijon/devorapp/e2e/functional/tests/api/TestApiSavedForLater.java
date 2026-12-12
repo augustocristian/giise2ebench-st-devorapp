@@ -27,7 +27,7 @@ class TestApiSavedForLater extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("POST /api/v1/saved-for-later returns HTTP 201 with id, place_id and already_saved false")
+    @DisplayName("AS-01 POST /api/v1/saved-for-later returns HTTP 201 with id, place_id and already_saved false")
     void testAddToSaved() throws IOException {
         String placeId = "test_place_" + unique();
 
@@ -45,7 +45,7 @@ class TestApiSavedForLater extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("POST /api/v1/saved-for-later twice for the same place returns already_saved true on second call")
+    @DisplayName("AS-02 POST /api/v1/saved-for-later twice for the same place returns already_saved true on second call")
     void testAddSameRestaurantTwice() throws IOException {
         String placeId = "test_place_" + unique();
 
@@ -62,7 +62,7 @@ class TestApiSavedForLater extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("DELETE /api/v1/saved-for-later/{entry_id} returns HTTP 204")
+    @DisplayName("AS-03 DELETE /api/v1/saved-for-later/{entry_id} returns HTTP 204")
     void testDeleteFromSaved() throws IOException {
         int entryId = addSaved("test_place_" + unique());
 
@@ -71,7 +71,7 @@ class TestApiSavedForLater extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("GET /api/v1/saved-for-later returns HTTP 200 with a paginated envelope")
+    @DisplayName("AS-04 GET /api/v1/saved-for-later returns HTTP 200 with a paginated envelope")
     void testGetSaved() throws IOException {
         int status = getStatus(savedUrl(""));
         Assertions.assertEquals(200, status, "GET saved-for-later must return HTTP 200");

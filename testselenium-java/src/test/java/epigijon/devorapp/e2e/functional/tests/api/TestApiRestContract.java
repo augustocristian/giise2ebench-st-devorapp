@@ -42,7 +42,7 @@ class TestApiRestContract extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("REST1 — POST /favorites/lists returns 201 with Location /api/v1/favorites/lists/{id}")
+    @DisplayName("AC-01 REST1 — POST /favorites/lists returns 201 with Location /api/v1/favorites/lists/{id}")
     void testCreateListLocation() throws IOException {
         ApiResponse response = postFull(favoritesUrl("/lists"), listPayload("Loc" + unique()));
         int id = response.json().get("id").getAsInt();
@@ -54,7 +54,7 @@ class TestApiRestContract extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("REST2 — POST /favorites/lists with a duplicate name returns 409 and an empty name returns 422")
+    @DisplayName("AC-02 REST2 — POST /favorites/lists with a duplicate name returns 409 and an empty name returns 422")
     void testListDuplicateAndInvalid() throws IOException {
         String name = "Dup" + unique();
         Assertions.assertEquals(201, postFull(favoritesUrl("/lists"), listPayload(name)).status,
@@ -67,7 +67,7 @@ class TestApiRestContract extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("REST3 — favorites live under their list: 201 + Location, duplicate 409, DELETE 204 then 404")
+    @DisplayName("AC-03 REST3 — favorites live under their list: 201 + Location, duplicate 409, DELETE 204 then 404")
     void testFavoriteUnderList() throws IOException {
         int listId = createList("Fav" + unique());
         String base = favoritesUrl("/lists/" + listId + "/restaurants");
@@ -87,7 +87,7 @@ class TestApiRestContract extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("REST4 — POST /history returns 201 with Location and GET /history/{id} returns the entry")
+    @DisplayName("AC-04 REST4 — POST /history returns 201 with Location and GET /history/{id} returns the entry")
     void testHistoryLocationAndGetOne() throws IOException {
         ApiResponse created = postFull(historyUrl(""), historyPayload(PLACE));
         int id = created.json().get("id").getAsInt();
@@ -102,14 +102,14 @@ class TestApiRestContract extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("REST5 — GET /history/{id} with an unknown id returns 404")
+    @DisplayName("AC-05 REST5 — GET /history/{id} with an unknown id returns 404")
     void testHistoryUnknownId() throws IOException {
         Assertions.assertEquals(404, getFull(historyUrl("/999999999")).status,
                 "An unknown history entry must return HTTP 404");
     }
 
     @Test
-    @DisplayName("REST6 — registering a duplicate username returns 409")
+    @DisplayName("AC-06 REST6 — registering a duplicate username returns 409")
     void testRegisterDuplicateUsername() throws IOException {
         long ts = unique();
         String username = uniqueUsername(ts);
@@ -123,7 +123,7 @@ class TestApiRestContract extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("REST7 — registering with an invalid email or a weak password returns 422")
+    @DisplayName("AC-07 REST7 — registering with an invalid email or a weak password returns 422")
     void testRegisterValidation() throws IOException {
         long ts = unique();
         Assertions.assertEquals(422, postStatus(authUrl("/users"),
@@ -135,7 +135,7 @@ class TestApiRestContract extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("REST8 — PUT rating returns 201 + Location when created, 200 when replaced; GET returns own rating")
+    @DisplayName("AC-08 REST8 — PUT rating returns 201 + Location when created, 200 when replaced; GET returns own rating")
     void testRatingUpsert() throws IOException {
         String placeId = "rest_rating_" + unique();
         String url = restaurantUrl(placeId, "/rating");
@@ -156,7 +156,7 @@ class TestApiRestContract extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("REST9 — GET own rating returns an empty object when none exists")
+    @DisplayName("AC-09 REST9 — GET own rating returns an empty object when none exists")
     void testRatingNone() throws IOException {
         ApiResponse response = getFull(restaurantUrl("rest_none_" + unique(), "/rating"));
         Assertions.assertEquals(200, response.status, "GET own rating must return 200");
@@ -164,7 +164,7 @@ class TestApiRestContract extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("REST10 — saving the same place twice returns 201 + Location then 200 with already_saved true")
+    @DisplayName("AC-10 REST10 — saving the same place twice returns 201 + Location then 200 with already_saved true")
     void testSavedDuplicate() throws IOException {
         String placeId = "rest_saved_" + unique();
         ApiResponse first = postFull(savedUrl(""), savedPayload(placeId));
@@ -180,7 +180,7 @@ class TestApiRestContract extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("REST11 — GET /history returns the envelope and honors limit and offset")
+    @DisplayName("AC-11 REST11 — GET /history returns the envelope and honors limit and offset")
     void testHistoryPagination() throws IOException {
         addHistory(PLACE);
         addHistory("MOCK_PLACE_102");
@@ -198,7 +198,7 @@ class TestApiRestContract extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("REST12 — GET /history with limit or offset out of range returns 422")
+    @DisplayName("AC-12 REST12 — GET /history with limit or offset out of range returns 422")
     void testHistoryLimitOutOfRange() throws IOException {
         Assertions.assertEquals(422, getStatus(historyUrl("?limit=0")), "limit=0 must return 422");
         Assertions.assertEquals(422, getStatus(historyUrl("?limit=101")), "limit=101 must return 422");
@@ -206,7 +206,7 @@ class TestApiRestContract extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("REST13 — GET /history/popular returns a JSON array")
+    @DisplayName("AC-13 REST13 — GET /history/popular returns a JSON array")
     void testPopularIsArray() throws IOException {
         ApiResponse response = getFull(historyUrl("/popular?limit=3"));
         Assertions.assertEquals(200, response.status, "GET /history/popular must return 200");
@@ -214,7 +214,7 @@ class TestApiRestContract extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("REST14 — liking a rating twice is idempotent and DELETE removes the like")
+    @DisplayName("AC-14 REST14 — liking a rating twice is idempotent and DELETE removes the like")
     void testLikesIdempotent() throws Exception {
         String placeId = "rest_like_" + unique();
         createRating(placeId, 5, 5, 5, 5, "Likeable");

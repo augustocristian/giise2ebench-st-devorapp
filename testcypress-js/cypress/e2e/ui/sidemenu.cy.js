@@ -12,7 +12,7 @@ describe("Side Menu", () => {
     menu = new SideMenuPage().open();
   });
 
-  it("BASE and S2 - light theme sets data-theme='light', dark theme removes it; font M active by default", () => {
+  it("SM-01 BASE and S2 - light theme sets data-theme='light', dark theme removes it; font M active by default", () => {
     // BASE: light theme, default font M
     menu.selectTheme("light").expectLightTheme();
     menu.expectFontSizeActive("M");
@@ -21,7 +21,7 @@ describe("Side Menu", () => {
     menu.selectTheme("dark").expectDarkTheme();
   });
 
-  it("S3 and S4 - font sizes S and L are applied with the light theme", () => {
+  it("SM-02 S3 and S4 - font sizes S and L are applied with the light theme", () => {
     menu.selectTheme("light");
 
     // S3: font S

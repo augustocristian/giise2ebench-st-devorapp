@@ -111,7 +111,7 @@ class TestFavoritesView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("BASE - several lists, 0 restaurants, with search")
+    @DisplayName("FV-01 BASE - several lists, 0 restaurants, with search")
     void testBase_ListSearch() throws Exception {
         FavoritesPage page = loginGoToFavoritesWithMock(getMockListsJson(2), getMockDetailJson(1, "Lista 1", 0));
         try {
@@ -128,7 +128,7 @@ class TestFavoritesView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("S2, S3, S6 - empty states and search")
+    @DisplayName("FV-02 S2, S3, S6 - empty states and search")
     void testEmptyCases() throws Exception {
         // S2: 0 lists -> empty state
         FavoritesPage pageEmpty = loginGoToFavoritesWithMock("[]", "{}");
@@ -163,7 +163,7 @@ class TestFavoritesView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("S4, S5 - lists with restaurants and searches")
+    @DisplayName("FV-03 S4, S5 - lists with restaurants and searches")
     void testCasesWithRestaurants() throws Exception {
         // S4: several lists, 1 restaurant, with search
         FavoritesPage pageS4 = loginGoToFavoritesWithMock(getMockListsJson(2), getMockDetailJson(1, "Lista 1", 1));

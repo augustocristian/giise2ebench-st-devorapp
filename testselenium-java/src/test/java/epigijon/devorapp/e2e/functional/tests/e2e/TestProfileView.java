@@ -49,7 +49,7 @@ class TestProfileView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("BASE, S2, S3, S4 - profile loads and personal info and location can be managed")
+    @DisplayName("PF-01 BASE, S2, S3, S4 - profile loads and personal info and location can be managed")
     void testLoadAndManagePersonalInfoAndLocation() throws Exception {
         // Dedicated user: this test mutates profile data
         long ts = System.currentTimeMillis();
@@ -108,7 +108,7 @@ class TestProfileView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("S5 to S16 - email and password change validation and happy paths")
+    @DisplayName("PF-02 S5 to S16 - email and password change validation and happy paths")
     void testManageEmailAndPassword() throws Exception {
         long ts = System.currentTimeMillis();
 
@@ -202,7 +202,7 @@ class TestProfileView extends BaseLoggedClass {
     }
 
     @Test
-    @DisplayName("S17 - account deletion after the confirmation check")
+    @DisplayName("PF-03 S17 - account deletion after the confirmation check")
     void testDeleteAccount() throws Exception {
         long ts = System.currentTimeMillis();
         String delEmail    = "delui" + ts + "@devorapp.test";

@@ -42,7 +42,7 @@ class TestApiHistoryBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("BASE — adding 3 history entries returns all 3 via GET /api/v1/history")
+    @DisplayName("AH-01 BASE — adding 3 history entries returns all 3 via GET /api/v1/history")
     void testBase_MultipleEntries() throws IOException {
         addHistory(PLACE_A);
         addHistory(PLACE_B);
@@ -54,7 +54,7 @@ class TestApiHistoryBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("Case 2 — fresh user with no history gets an empty array")
+    @DisplayName("AH-02 Case 2 — fresh user with no history gets an empty array")
     void testCase2_EmptyHistory() throws IOException {
         // Use a separate fresh user
         long ts = unique();
@@ -110,7 +110,7 @@ class TestApiHistoryBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("Case 5 — adding 1 history entry returns it with id, place_id and accessed_at")
+    @DisplayName("AH-03 Case 5 — adding 1 history entry returns it with id, place_id and accessed_at")
     void testCase5_SingleEntry() throws IOException {
         String resp = post(historyUrl(""), historyPayload(PLACE_A));
         JsonObject entry = com.google.gson.JsonParser.parseString(resp).getAsJsonObject();
@@ -126,7 +126,7 @@ class TestApiHistoryBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("Case 6 — deleting a history entry removes it from GET /api/v1/history")
+    @DisplayName("AH-04 Case 6 — deleting a history entry removes it from GET /api/v1/history")
     void testCase6_DeleteEntry() throws IOException {
         int entryId = addHistory(PLACE_A);
 
@@ -147,7 +147,7 @@ class TestApiHistoryBC extends BaseApiClass {
     }
 
     @Test
-    @DisplayName("Case 3 — each history entry has a non-null accessed_at field")
+    @DisplayName("AH-05 Case 3 — each history entry has a non-null accessed_at field")
     void testCase3_AccessDate() throws IOException {
         addHistory(PLACE_B);
 

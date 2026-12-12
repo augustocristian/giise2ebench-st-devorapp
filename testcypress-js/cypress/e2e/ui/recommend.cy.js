@@ -32,7 +32,7 @@ describe("Recommend", () => {
     cy.intercept({ method: "POST", url: "**/api/v1/recommendations/search", times: 1 }, searchResponseStub(results));
   }
 
-  it("BASE and S8 - search with base filters, preferred and alternative location", () => {
+  it("RC-01 BASE and S8 - search with base filters, preferred and alternative location", () => {
     // BASE: preferred location + several categories + several prices
     loginAndOpenRecommend();
     page.addCuisine(...MEXICAN).addCuisine(...ITALIAN);
@@ -51,7 +51,7 @@ describe("Recommend", () => {
     page.search().expectNoError();
   });
 
-  it("S2, S3, S4, S5, S6, S7 - optional filters: no categories/prices, one category, one price, booleans off", () => {
+  it("RC-02 S2, S3, S4, S5, S6, S7 - optional filters: no categories/prices, one category, one price, booleans off", () => {
     // S2 + S4: no categories, no prices
     loginAndOpenRecommend();
     page.selectPreferredLocation().search().expectNoError();
@@ -81,7 +81,7 @@ describe("Recommend", () => {
     page.selectPreferredLocation().search().expectNoError();
   });
 
-  it("S9, S10, S11 - empty other-location validation (S9), 0 results (S10) and 1 result (S11)", () => {
+  it("RC-03 S9, S10, S11 - empty other-location validation (S9), 0 results (S10) and 1 result (S11)", () => {
     // S9: empty alternative location
     loginAndOpenRecommend();
     page.addCuisine(...MEXICAN).selectOtherLocation("");

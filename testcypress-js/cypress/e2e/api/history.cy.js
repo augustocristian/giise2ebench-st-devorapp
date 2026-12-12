@@ -7,7 +7,7 @@ describe("API - History - Base-Choice", () => {
   describe("with an empty history", () => {
     const user = useTestUser("histempty");
 
-    it("Case 2 - a fresh user gets an empty array", () => {
+    it("AH-02 Case 2 - a fresh user gets an empty array", () => {
       cy.apiLoginAs(user);
       api.history.list().then((res) => {
         expect(res.body.items, "A brand-new user must have an empty history").to.be.empty;
@@ -20,7 +20,7 @@ describe("API - History - Base-Choice", () => {
 
     beforeEach(() => cy.apiLoginAs(user));
 
-    it("BASE - adding 3 entries returns them all in the history", () => {
+    it("AH-01 BASE - adding 3 entries returns them all in the history", () => {
       [PLACES.A, PLACES.B, PLACES.C].forEach((placeId) => api.history.add(placeId));
 
       api.history.list().then((res) => {
@@ -28,7 +28,7 @@ describe("API - History - Base-Choice", () => {
       });
     });
 
-    it("Case 5 - a new entry is returned with id, place_id and accessed_at", () => {
+    it("AH-03 Case 5 - a new entry is returned with id, place_id and accessed_at", () => {
       api.history.add(PLACES.A).then((res) => {
         expect(res.body.id, "Entry id must be positive").to.be.above(0);
         expect(res.body.place_id, "place_id must echo the added place").to.eq(PLACES.A);
@@ -36,7 +36,7 @@ describe("API - History - Base-Choice", () => {
       });
     });
 
-    it("Case 6 - deleting an entry removes it from the history", () => {
+    it("AH-04 Case 6 - deleting an entry removes it from the history", () => {
       api.history.add(PLACES.A).then((added) => {
         const entryId = added.body.id;
         api.history.remove(entryId).its("status").should("eq", 204);
@@ -50,7 +50,7 @@ describe("API - History - Base-Choice", () => {
       });
     });
 
-    it("Case 3 - the latest entry has a non-null accessed_at", () => {
+    it("AH-05 Case 3 - the latest entry has a non-null accessed_at", () => {
       api.history.add(PLACES.B);
 
       api.history.list().then((res) => {

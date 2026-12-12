@@ -33,7 +33,7 @@ public class TestApiProfileBC : BaseApiClass
 
 
     [Test]
-    [Description("BASE — GET /api/v1/me returns the authenticated user's username and email")]
+    [Description("AP-01 BASE — GET /api/v1/me returns the authenticated user's username and email")]
     public async Task TestBase_GetMe()
     {
         var me = await GetJsonObjectAsync(AuthUrl("/me"));
@@ -44,7 +44,7 @@ public class TestApiProfileBC : BaseApiClass
 
 
     [Test]
-    [Description("S2+S3 — PATCH /api/v1/profile updates first_name and last_name; GET /api/v1/me reflects them")]
+    [Description("AP-02 S2+S3 — PATCH /api/v1/profile updates first_name and last_name; GET /api/v1/me reflects them")]
     public async Task TestS2S3_UpdateNameAndSurname()
     {
         var newFirstName = $"NewFirst{Unique()}";
@@ -61,7 +61,7 @@ public class TestApiProfileBC : BaseApiClass
 
 
     [Test]
-    [Description("S8 — PATCH /api/v1/profile/email with wrong password returns HTTP 401")]
+    [Description("AP-03 S8 — PATCH /api/v1/profile/email with wrong password returns HTTP 401")]
     public async Task TestS8_WrongPasswordForEmail()
     {
         var payload = new JsonObject
@@ -76,7 +76,7 @@ public class TestApiProfileBC : BaseApiClass
 
 
     [Test]
-    [Description("S10 — PATCH /api/v1/profile/password with wrong current password is rejected with HTTP 400 or 401")]
+    [Description("AP-04 S10 — PATCH /api/v1/profile/password with wrong current password is rejected with HTTP 400 or 401")]
     public async Task TestS10_WrongCurrentPassword()
     {
         var payload = new JsonObject
@@ -92,7 +92,7 @@ public class TestApiProfileBC : BaseApiClass
 
 
     [Test]
-    [Description("S13 — PATCH /api/v1/profile/password with new password < 8 chars returns HTTP 422")]
+    [Description("AP-05 S13 — PATCH /api/v1/profile/password with new password < 8 chars returns HTTP 422")]
     public async Task TestS13_NewPasswordTooShort()
     {
         var payload = new JsonObject
@@ -107,7 +107,7 @@ public class TestApiProfileBC : BaseApiClass
 
 
     [Test]
-    [Description("S14 — PATCH /api/v1/profile/password with valid credentials returns HTTP 200")]
+    [Description("AP-06 S14 — PATCH /api/v1/profile/password with valid credentials returns HTTP 200")]
     public async Task TestS14_PasswordChangeOk()
     {
         const string newPass = "NewPassword1234!";
@@ -123,7 +123,7 @@ public class TestApiProfileBC : BaseApiClass
 
 
     [Test]
-    [Description("S17 — DELETE /api/v1/profile removes the account; subsequent GET /api/v1/me returns 401")]
+    [Description("AP-07 S17 — DELETE /api/v1/profile removes the account; subsequent GET /api/v1/me returns 401")]
     public async Task TestS17_DeleteAccount()
     {
         var ts = Unique();

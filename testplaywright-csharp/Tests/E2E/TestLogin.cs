@@ -31,7 +31,7 @@ public class TestLogin : BaseLoggedClass
 
     /// <summary>S7 — valid credentials redirect the user to /home.</summary>
     [Test]
-    [Description("Valid credentials redirect the user to the home page (S7)")]
+    [Description("LG-01 Valid credentials redirect the user to the home page (S7)")]
     public async Task TestSuccessfulLogin()
     {
         await GoToLoginAsync();
@@ -45,7 +45,7 @@ public class TestLogin : BaseLoggedClass
 
     /// <summary>BASE, S3–S6, S8 — empty fields and wrong password are rejected with an error.</summary>
     [Test]
-    [Description("Empty fields (BASE, S3–S6) and wrong password (S8) trigger validation errors")]
+    [Description("LG-02 Empty fields (BASE, S3–S6) and wrong password (S8) trigger validation errors")]
     public async Task TestLoginValidationErrors()
     {
         // 1. BASE: existing email, empty password

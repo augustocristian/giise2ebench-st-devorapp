@@ -68,7 +68,7 @@ public class TestRecommendView : BaseLoggedClass
         await Page.EvaluateAsync("() => { if (window.originalFetch) { window.fetch = window.originalFetch; } }");
 
     [Test]
-    [Description("BASE and S8 - search with base filters, preferred and alternative location")]
+    [Description("RC-01 BASE and S8 - search with base filters, preferred and alternative location")]
     public async Task TestBase_SearchWithBaseFiltersAndAlternativeLocation()
     {
         // BASE: preferred location, several categories and prices
@@ -101,7 +101,7 @@ public class TestRecommendView : BaseLoggedClass
     }
 
     [Test]
-    [Description("S2, S3, S4, S5, S6, S7 - optional filters: no categories/prices, one category, one price, booleans off")]
+    [Description("RC-02 S2, S3, S4, S5, S6, S7 - optional filters: no categories/prices, one category, one price, booleans off")]
     public async Task TestOptionalFilters()
     {
         // S2 + S4: no categories, no prices -> no frontend error
@@ -146,7 +146,7 @@ public class TestRecommendView : BaseLoggedClass
     }
 
     [Test]
-    [Description("S9, S10, S11 - empty other-location validation (S9), 0 results (S10) and 1 result (S11)")]
+    [Description("RC-03 S9, S10, S11 - empty other-location validation (S9), 0 results (S10) and 1 result (S11)")]
     public async Task TestS9_EmptyOtherLocation()
     {
         // S9: empty alternative location
