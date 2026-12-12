@@ -143,23 +143,17 @@ class TestApiRestContract(BaseApiClass):
         assert own["quality"] == 2, "GET must return the replaced rating"
         assert own["comment"] == "second", "comment must be the replaced one"
 
+        page = self.get_json_object(self.restaurants_url(f"/{place_id}/ratings"))
+        assert isinstance(page["items"], list), "items must be an array"
+        assert page["total"] == 1, "total must be 1"
+        assert "limit" in page and "offset" in page, "pagination envelope must be present"
+
     def test_own_rating_empty_when_none(self):
         """GET /restaurants/{id}/rating returns 200 with an empty object when the user has no rating."""
         result = self.send("GET", self.restaurants_url(f"/bc_none_{self.unique()}/rating"))
 
         assert result.status == 200, "GET own rating must return HTTP 200"
         assert result.json() == {}, "Body must be an empty object when there is no rating"
-
-    def test_restaurant_ratings_envelope(self):
-        """GET /restaurants/{id}/ratings returns the paginated envelope."""
-        place_id = f"bc_env_{self.unique()}"
-        self.put_rating(place_id, 5, 5, 5, 5, "envelope")
-
-        page = self.get_json_object(self.restaurants_url(f"/{place_id}/ratings"))
-        assert isinstance(page["items"], list), "items must be an array"
-        assert page["total"] == 1, "total must be 1"
-        assert "limit" in page, "limit must be present"
-        assert "offset" in page, "offset must be present"
 
     def test_likes_idempotent(self):
         """POST/DELETE /ratings/{id}/likes by another user are idempotent (200/200, 204/204)."""

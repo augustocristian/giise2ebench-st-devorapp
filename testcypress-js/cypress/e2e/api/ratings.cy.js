@@ -13,21 +13,31 @@ describe("API - Ratings - Base-Choice", () => {
 
   const MAX = { quality: 5, price: 5, hygiene: 5, service: 5 };
 
-  const storedScores = [
-    ["BASE - all aspects at max", MAX, "Excelente servicio y comida deliciosa"],
-    ["S3 - quality=1, price=3", { ...MAX, quality: 1, price: 3 }, "OK"],
-    ["S4 - quality=3, price=1", { ...MAX, quality: 3, price: 1 }, "OK"],
-    ["S9 - hygiene=1, service=3", { ...MAX, hygiene: 1, service: 3 }, "Poor hygiene"],
-    ["S10 - hygiene=3, service=1", { ...MAX, hygiene: 3, service: 1 }, "Service could improve"],
-  ];
-
-  storedScores.forEach(([title, scores, comment]) => {
-    it(`${title} is stored exactly as sent`, () => {
-      api.ratings.create(placeId, scores, comment).then((res) => {
-        expect(res.body.id, "Rating id must be positive").to.be.above(0);
-        expect(res.body, "Stored scores and comment").to.include({ ...scores, comment });
-      });
+  function assertStoredAsSent(scores, comment) {
+    api.ratings.create(placeId, scores, comment).then((res) => {
+      expect(res.body.id, "Rating id must be positive").to.be.above(0);
+      expect(res.body, "Stored scores and comment").to.include({ ...scores, comment });
     });
+  }
+
+  it("BASE - full rating with all aspects at max is stored as sent", () => {
+    assertStoredAsSent(MAX, "Excelente servicio y comida deliciosa");
+  });
+
+  it("S3 - quality=1, price=3 is stored as sent", () => {
+    assertStoredAsSent({ ...MAX, quality: 1, price: 3 }, "OK");
+  });
+
+  it("S4 - quality=3, price=1 is stored as sent", () => {
+    assertStoredAsSent({ ...MAX, quality: 3, price: 1 }, "OK");
+  });
+
+  it("S9 - hygiene=1, service=3 is stored as sent", () => {
+    assertStoredAsSent({ ...MAX, hygiene: 1, service: 3 }, "Poor hygiene");
+  });
+
+  it("S10 - hygiene=3, service=1 is stored as sent", () => {
+    assertStoredAsSent({ ...MAX, hygiene: 3, service: 1 }, "Service could improve");
   });
 
   it("S14 - a rating with an empty comment is accepted (201)", () => {
