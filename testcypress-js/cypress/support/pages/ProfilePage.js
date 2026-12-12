@@ -121,7 +121,8 @@ class ProfilePage {
   /** Clicking a toast dismisses it, so the next scenario of the same test only sees its own toast. */
   dismissToast(type) {
     cy.tid(TID.shared.toast(type)).last().click();
-    cy.tid(TID.shared.toast(type)).should("not.exist");
+    // A dismissed toast keeps its element while it animates out (class "removing"); only a live one counts.
+    cy.get(`[data-testid="${TID.shared.toast(type)}"]:not(.removing)`).should("not.exist");
     return this;
   }
 }
