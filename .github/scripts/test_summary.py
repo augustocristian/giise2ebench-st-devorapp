@@ -30,9 +30,18 @@ def first_line(text, limit=MAX_MESSAGE):
     return (line[: limit - 1] + "…") if len(line) > limit else line
 
 
+def kind_of(*sources):
+    """'API' when a class, suite or spec path names an api package/folder or an "API" group, else 'UI'."""
+    tokens = set()
+    for source in sources:
+        tokens.update(re.split(r"[^a-z0-9]+", (source or "").lower()))
+    return "API" if "api" in tokens else "UI"
+
+
 def parse_junit(path):
-    """Yield (group, name, outcome, seconds, message) for every test case."""
+    """Yield (group, name, outcome, seconds, message, kind) for every test case."""
     root = ET.parse(path).getroot()
+    parents = {child: parent for parent in root.iter() for child in parent}
     rows = []
     for case in root.iter("testcase"):
         outcome, message = "passed", ""
@@ -44,7 +53,12 @@ def parse_junit(path):
             elif tag == "skipped":
                 outcome = "skipped"
         group = (case.get("classname") or case.get("name") or "tests").rsplit(".", 1)[-1]
-        rows.append([group, case.get("name", ""), outcome, float(case.get("time") or 0), message])
+        suites, node = [], parents.get(case)
+        while node is not None:
+            suites.append(node.get("name"))
+            node = parents.get(node)
+        kind = kind_of(case.get("classname"), *suites)
+        rows.append([group, case.get("name", ""), outcome, float(case.get("time") or 0), message, kind])
     # Some reporters (Cypress' after:spec) only know the whole-spec time: share it between the cases.
     suite_time = float(root.get("time") or 0) if local(root.tag) == "testsuite" else 0.0
     if rows and not any(row[3] for row in rows) and suite_time:
@@ -79,8 +93,10 @@ def parse_trx(path):
             if local(node.tag) == "Message":
                 message = node.text or ""
                 break
-        group = classes.get(result.get("testId"), "").rsplit(".", 1)[-1]
-        yield (group or "tests", result.get("testName", ""), outcome, parse_duration(result.get("duration")), message)
+        class_name = classes.get(result.get("testId"), "")
+        group = class_name.rsplit(".", 1)[-1]
+        yield (group or "tests", result.get("testName", ""), outcome, parse_duration(result.get("duration")), message,
+               kind_of(class_name))
 
 
 def fmt_seconds(seconds):
@@ -106,8 +122,16 @@ def render(title, results, files):
         "",
     ]
 
+    lines += ["| Type | Total | ✅ Passed | ❌ Failed | 💥 Errors | ⏭️ Skipped |", "|---|---:|---:|---:|---:|---:|"]
+    for kind in ("UI", "API"):
+        rows = [r for r in results if r[5] == kind]
+        if rows:
+            by = {key: sum(1 for r in rows if r[2] == key) for key in ("passed", "failed", "error", "skipped")}
+            lines.append(f"| {kind} tests | {len(rows)} | {by['passed']} | {by['failed']} | {by['error']} | {by['skipped']} |")
+    lines.append("")
+
     groups = OrderedDict()
-    for group, _name, outcome, secs, _msg in results:
+    for group, _name, outcome, secs, _msg, _kind in results:
         entry = groups.setdefault(group, [0, 0, 0.0])
         entry[0] += 1
         entry[1] += 0 if outcome in ("passed", "skipped") else 1
@@ -120,8 +144,8 @@ def render(title, results, files):
     failing = [r for r in results if r[2] in ("failed", "error")]
     if failing:
         lines += [f"**Failing tests ({len(failing)})**", ""]
-        for group, name, _outcome, _secs, message in failing[:MAX_FAILURES]:
-            lines.append(f"- `{group}` › {name}: {first_line(message)}")
+        for group, name, _outcome, _secs, message, kind in failing[:MAX_FAILURES]:
+            lines.append(f"- [{kind}] `{group}` › {name}: {first_line(message)}")
         if len(failing) > MAX_FAILURES:
             lines.append(f"- … and {len(failing) - MAX_FAILURES} more")
         lines.append("")
