@@ -210,6 +210,16 @@ Each system-test job writes a **test summary** (totals, per-class table and fail
 
 ---
 
+## Contributing
+
+See the general contribution policies and guidelines for *giis-uniovi* at
+[CONTRIBUTING.md](https://github.com/giis-uniovi/.github/blob/main/profile/CONTRIBUTING.md).
+
+## Contact
+
+[Cristian Augusto](https://www.augustocristian.es) - [augustocristian@uniovi.es](mailto:augustocristian@uniovi.es) -
+[Software Engineering Research Group (GIIS) - University of Oviedo, ES](https://giis.uniovi.es)
+
 ## Cite us
 
 ### E2E benchmark
