@@ -190,14 +190,14 @@ public abstract class BaseApiClass
 
     protected static JsonObject RegisterPayload(string username, string email, string password,
         string firstName, string lastName, string location) => new()
-    {
-        ["username"] = username,
-        ["email"] = email,
-        ["password"] = password,
-        ["first_name"] = firstName,
-        ["last_name"] = lastName,
-        ["location"] = location,
-    };
+        {
+            ["username"] = username,
+            ["email"] = email,
+            ["password"] = password,
+            ["first_name"] = firstName,
+            ["last_name"] = lastName,
+            ["location"] = location,
+        };
 
     protected static JsonObject LoginPayload(string identifier, string password) => new()
     {
@@ -215,13 +215,13 @@ public abstract class BaseApiClass
 
     protected static JsonObject RatingPayload(int quality, int price,
         int hygiene, int service, string comment) => new()
-    {
-        ["quality"] = quality,
-        ["price"] = price,
-        ["hygiene"] = hygiene,
-        ["service"] = service,
-        ["comment"] = comment,
-    };
+        {
+            ["quality"] = quality,
+            ["price"] = price,
+            ["hygiene"] = hygiene,
+            ["service"] = service,
+            ["comment"] = comment,
+        };
 
     protected static JsonObject ProfileUpdatePayload(string firstName, string lastName, string location, string password) => new()
     {

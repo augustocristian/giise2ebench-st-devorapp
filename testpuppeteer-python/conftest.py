@@ -72,7 +72,7 @@ def sut_url() -> str:
 
 @pytest_asyncio.fixture(scope="session", loop_scope="session")
 async def browser():
-    """One Chrome for the whole session; HEADED=1 shows it."""
+    """One Chrome for the whole session; HEADLESS=true hides it."""
     instance = await Browser.launch(
         headless=not is_headed(),
         executable_path=get_browser_executable_path(),

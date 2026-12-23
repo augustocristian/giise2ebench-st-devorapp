@@ -72,7 +72,7 @@ testselenium-java/
 ├── pom.xml                   # JUnit 5, Selenium 4.44, Selema (driver lifecycle), Apache HttpClient, Gson
 └── src/test/
     ├── resources/
-    │   ├── test.properties    # BROWSER_USER, LOCALHOST_URL (API base), FRONTEND_URL (browser base), HEADLESS_BROWSER
+    │   ├── test.properties    # BROWSER_USER, LOCALHOST_URL (API base), FRONTEND_URL (browser base)
     │   └── log4j2.xml
     └── java/epigijon/devorapp/e2e/functional/
         ├── common/            # BaseApiClass (REST test base), BaseLoggedClass (browser test base), ElementNotFoundException
@@ -83,7 +83,7 @@ testselenium-java/
             └── api/             # 7 pure-REST test classes (TestApi<Feature>[BC].java)
 ```
 
-Run with Maven: `mvn test` (visual), `mvn test -Dheadless=true`, `mvn test -Dtest="TestApi*"` (API subset), `mvn test -Dtest="Test*View,TestSideMenu"` (E2E subset). Reports land in `target/local/surefire-reports/` (or `target/${TJOB_NAME}/...` in CI). Requires JDK 17+, Maven, and a running SUT (`SUT_URL` system property or `test.properties` override the base URLs).
+Run with Maven: `mvn test` (visible browser), `HEADLESS=true mvn test`, `mvn test -Dtest="TestApi*"` (API subset), `mvn test -Dtest="Test*View,TestSideMenu"` (E2E subset). Reports land in `target/local/surefire-reports/` (or `target/${TJOB_NAME}/...` in CI). Requires JDK 17+, Maven, and a running SUT (`SUT_URL` system property or `test.properties` override the base URLs).
 
 Tests follow the **Base-Choice testing technique** — `@DisplayName` annotations and comments reference scenario IDs (`BASE`, `S2`, `S3`, …) that map to documented equivalence classes, not arbitrary labels.
 
@@ -157,7 +157,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.override.yml up  # de
 ```bash
 cd testselenium-java
 mvn test
-mvn test -Dheadless=true
+mvn test
 ```
 
 ### testcypress-js

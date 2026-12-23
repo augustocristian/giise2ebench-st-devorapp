@@ -2,7 +2,7 @@
 
 Mirrors the way the Selenium-Java suite loads ``test.properties``: a flat
 ``KEY=VALUE`` file. Browser behavior is controlled only by environment
-variables (HEADED, PUPPETEER_EXECUTABLE_PATH, BROWSER_ARGS).
+variables (HEADLESS, PUPPETEER_EXECUTABLE_PATH, BROWSER_ARGS).
 """
 import os
 from pathlib import Path
@@ -34,8 +34,8 @@ def get_sut_frontend_url(properties: dict) -> str:
 
 
 def is_headed() -> bool:
-    """Browser is headless unless HEADED=1 (or true/yes) is set."""
-    return os.environ.get("HEADED", "").strip().lower() in ("1", "true", "yes")
+    """The browser is visible unless HEADLESS=true (or 1/yes) is set."""
+    return os.environ.get("HEADLESS", "").strip().lower() not in ("1", "true", "yes")
 
 
 def get_tjob_name() -> str:

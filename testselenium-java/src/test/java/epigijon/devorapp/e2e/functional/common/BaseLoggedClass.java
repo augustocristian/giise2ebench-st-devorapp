@@ -83,11 +83,10 @@ public class BaseLoggedClass {
         sutUrl = envUrl != null ? envUrl : properties.getProperty("FRONTEND_URL", "http://localhost");
         log.info("Browser base URL: {}", sutUrl);
 
-        String headlessProp = System.getProperty("headless") != null
-                ? System.getProperty("headless")
-                : properties.getProperty("HEADLESS_BROWSER", "false");
+        // The browser is visible unless HEADLESS=true (or -Dheadless=true).
+        boolean headless = Boolean.parseBoolean(System.getProperty("headless", System.getenv("HEADLESS")));
 
-        if ("true".equalsIgnoreCase(headlessProp)) {
+        if (headless) {
             log.info("Running Chrome in headless mode.");
             seleManager.setBrowser("chrome").setArguments(new String[]{"--start-maximized", "--incognito", "--headless=new"});
         } else {
