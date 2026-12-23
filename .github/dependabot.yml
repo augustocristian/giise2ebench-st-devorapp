@@ -400,7 +400,7 @@ updates:
         patterns:
           - "*"
     ignore:
-      # The project targets net8.0 (LTS); NUnit 5 / SDK majors are bumped by hand.
+      # The project targets net10.0 (LTS); NUnit 5 / SDK majors are bumped by hand.
       - dependency-name: "NUnit"
         update-types: ["version-update:semver-major"]
 

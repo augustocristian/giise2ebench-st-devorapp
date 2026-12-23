@@ -25,7 +25,7 @@ env:
   JAVA_VERSION: '17'
   NODE_VERSION: '22'
   PYTHON_VERSION: '3.12'
-  DOTNET_VERSION: '8.0.x'
+  DOTNET_VERSION: '10.0.x'
   HEADLESS: 'true'   # the runners have no display
 
 jobs:
@@ -460,7 +460,7 @@ jobs:
 
       - name: Install the browser
         working-directory: testplaywright-csharp
-        run: pwsh bin/Release/net8.0/playwright.ps1 install --with-deps chromium
+        run: pwsh bin/Release/net10.0/playwright.ps1 install --with-deps chromium
 
       - name: Run the tests
         working-directory: testplaywright-csharp
