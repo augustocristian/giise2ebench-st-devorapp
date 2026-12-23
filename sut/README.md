@@ -311,65 +311,39 @@ poetry install --with dev
 poetry run uvicorn main:app --reload --port 8001
 ```
 
-### 4. Deployment Automation Scripts (`deploy.ps1` / `deploy.sh`)
+### 4. Deployment Script (`deploy.sh` / `deploy.ps1`)
 
-The project includes two scripts ([deploy.ps1](../deploy.ps1) for Windows PowerShell and [deploy.sh](../deploy.sh) for Linux/macOS environments) that simplify and automate the common tasks of installation, running linters, tests, building and starting services.
+The script at the repository root (one level above `sut/`) deploys the **dev** stack, the one the system tests run against:
 
-These scripts live at the repository root (one level above `sut/`) and mirror the stages of the continuous integration (CI) pipeline locally, operating on the projects inside `sut/`.
-
-#### Windows Parameters (`deploy.ps1`):
-```powershell
-# Always run from the repository root
-cd ..
-
-# Bring up the full stack in Docker after passing the tests (default mode)
-.\deploy.ps1
-
-# Bring up only the backend and the database
-.\deploy.ps1 -Component backend
-
-# Bring up only the frontend
-.\deploy.ps1 -Component frontend
-
-# Bring up in dev mode: Firebase emulator + Google Places mock + hot reload
-.\deploy.ps1 -Dev
-
-# Run the stack in native mode instead of Docker
-.\deploy.ps1 -Mode native
-
-# Skip the test suite (pytest and vitest) during initialization
-.\deploy.ps1 -SkipTests
-
-# Also build the Android Debug APK when finished
-.\deploy.ps1 -Apk
-
-# Stop all containers and associated networks
-.\deploy.ps1 -Stop
-```
-
-#### Linux / macOS Parameters (`deploy.sh`):
 ```bash
-# Always run from the repository root
-cd ..
-chmod +x deploy.sh
-
-./deploy.sh                          # Whole stack, Docker
-./deploy.sh --component backend      # Backend + DB only
-./deploy.sh --component frontend     # Frontend only
-./deploy.sh --dev                    # Docker in dev mode: emulator + mock + hot-reload
-./deploy.sh --mode native            # Local native processes
-./deploy.sh --skip-tests             # Skip running the tests
-./deploy.sh --apk                    # Build the Android debug APK
-./deploy.sh --stop                   # Stop containers
+./deploy.sh            # Windows: .\deploy.ps1
+./deploy.sh down       # Windows: .\deploy.ps1 down
 ```
 
-#### Requirements by mode:
-| Tool / Requirement | Docker | Native Mode | `--apk` or `-Apk` flags |
-| --- | --- | --- | --- |
-| **Docker Desktop / Engine** | Required | — | — |
-| **Node.js 22 + npm** | Optional (lint) | Required | Required |
-| **Python 3.12 + Poetry** | Optional (tests) | Required | — |
-| **Java JDK 17 + ANDROID_HOME** | — | — | Required |
+See the [GIISE2EBench README](https://github.com/augustocristian/giise2ebench#deployment-of-the-suts) for all its commands.
+
+---
+
+## API
+
+The REST API is versioned: every route lives under `/api/v1` (interactive documentation at `/docs`, schema at `/openapi.json`, health check at `/health`). The old Spanish routes (`/api/favoritos`, `/api/historial`, `/api/mas-tarde`, `/api/valoraciones`, `/api/login`...) were removed without aliases.
+
+| Area | Routes |
+|---|---|
+| Sessions and users | `POST /sessions` (log in), `DELETE /sessions/current` (log out), `POST /sessions/google`, `POST /users` (register), `POST /users/google`, `GET /users/availability`, `POST /password-resets`, `GET /email-verification?email=`, `GET /me`, `PATCH /profile`, `PATCH /profile/email`, `PATCH /profile/password`, `DELETE /profile` |
+| Favorites | `GET/POST /favorites/lists`, `GET/PATCH/DELETE /favorites/lists/{list_id}`, `POST /favorites/lists/{list_id}/restaurants`, `DELETE /favorites/lists/{list_id}/restaurants/{favorite_id}` |
+| History | `GET/POST /history`, `GET/DELETE /history/{entry_id}`, `GET /history/popular` |
+| Saved for later | `GET/POST /saved-for-later`, `GET/DELETE /saved-for-later/{entry_id}` |
+| Ratings | `PUT/GET/DELETE /restaurants/{place_id}/rating`, `GET /restaurants/{place_id}/ratings`, `GET /ratings`, `POST/DELETE /ratings/{rating_id}/likes` |
+| Recommendations | `POST /recommendations/search` |
+
+Conventions:
+
+- **Status codes:** `201` with a `Location` header when a resource is created, `200` for reads and idempotent updates, `202` for accepted-but-asynchronous requests (password reset), `204` without a body for deletions, `409` for conflicts (duplicate email, username, list name), `422` for validation failures, `401`/`403`/`404` as usual.
+- **Collections** of history, saved items and ratings are paginated: `?limit=` (default 50, maximum 100) and `?offset=`, answered as `{"items": [...], "total": n, "limit": n, "offset": n}`.
+- **Idempotency:** `PUT /restaurants/{place_id}/rating` creates (`201`) or replaces (`200`) the caller's rating; liking and unliking are idempotent.
+- **Documented exceptions:** `POST /recommendations/search` carries its criteria in the body, and `POST /users` returns no `Location` because the account is only addressed as `/me` by its owner.
+- **JSON fields** use `snake_case` (`first_name`, `accessed_at`, `quality`...). Authentication is a JWT in an HttpOnly cookie, so the server keeps no session state.
 
 ---
 

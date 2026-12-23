@@ -52,7 +52,9 @@ def parse_junit(path):
                 message = child.get("message") or child.text or ""
             elif tag == "skipped":
                 outcome = "skipped"
-        group = (case.get("classname") or case.get("name") or "tests").rsplit(".", 1)[-1]
+        group = case.get("classname") or case.get("name") or "tests"
+        if " " not in group:  # Java class names are shortened; Cypress suite titles are kept whole
+            group = group.rsplit(".", 1)[-1]
         suites, node = [], parents.get(case)
         while node is not None:
             suites.append(node.get("name"))

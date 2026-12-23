@@ -44,11 +44,6 @@ appsettings.*.local.json
 .vscode/
 *.code-workspace
 
-# ── Eclipse (unlikely for C#, kept for parity with the other suites) ─────
-.project
-.settings/
-.metadata/
-
 # ── OS junk ──────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db

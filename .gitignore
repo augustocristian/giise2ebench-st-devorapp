@@ -203,7 +203,6 @@ __generated__
 # Icon must end with two \r
 Icon
 
-
 # Thumbnails
 ._*
 
@@ -272,12 +271,6 @@ gradle-app.setting
 
 # Cache of project
 .gradletasknamecache
-
-# Eclipse Gradle plugin generated files
-# Eclipse Core
-/sut/**/.project
-# JDT-specific (Eclipse Java Development Tools)
-/sut/**/.classpath
 
 ### ReactNative.Xcode Stack ###
 ## User settings
@@ -436,12 +429,6 @@ buck-out/
 .fakebuckversion
 
 ### VisualStudioCode ###
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-!.vscode/*.code-snippets
 
 # Local History for Visual Studio Code
 .history/
@@ -517,8 +504,6 @@ TESTS-TestSuites.xml
 /testselenium-java/**/*.db
 /testselenium-java/*/dat/out
 /testselenium-java/local.env
-# to allow each developer customize sonarlint
-org.sonarlint.eclipse.core.prefs
 # Cloned sut
 /testselenium-java/devorapp
 
@@ -531,13 +516,7 @@ org.sonarlint.eclipse.core.prefs
 *.ipr
 *.iws
 out/
-.settings/
-.metadata/
 tmp/
-*.launch
-.factorypath
-.buildpath
-.target/
 *.code-workspace
 .DS_Store?
 Thumbs.db
@@ -547,3 +526,7 @@ $RECYCLE.BIN/
 *.swp
 *.swo
 *.bak
+
+# IDE settings
+.idea/
+.vscode/

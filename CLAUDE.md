@@ -17,7 +17,7 @@ giise2ebench-st-devorapp/
 └── .github/             # CI/tooling config (modernize/java-upgrade hooks)
 ```
 
-`testselenium-java` and `testcypress-js` both test the **same** running instance of `sut` — they are not alternatives to each other in terms of what they cover, but two different technology implementations of the same test scenarios (the Cypress suite is an explicit port of the Selenium suite; see `testcypress-js/README.md` for the file-by-file mapping). Both suites assume the SUT is already running — neither one starts it.
+`testselenium-java` and `testcypress-js` both test the **same** running instance of `sut` — they are not alternatives to each other in terms of what they cover, but two different technology implementations of the same test scenarios (the Cypress suite is an explicit port of the Selenium suite; see `docs/coverage-matrix.md` for the test-by-test mapping). Both suites assume the SUT is already running — neither one starts it.
 
 ## Repository layout in detail
 
@@ -55,7 +55,6 @@ sut/
 ├── keras-api/               # Standalone ML recommendation microservice (FastAPI, port 8001)
 ├── docker-compose.yml       # Production: db + backend:8000 + keras-api:8001 + frontend:80/443
 ├── docker-compose.dev.override.yml   # Dev override: Firebase emulator + gplaces-mock, no credentials (docker-compose.hotreload.yml adds hot reload)
-└── README.md                 # Full setup/run docs
 ```
 
 **Important**: `sut/deploy.ps1` and `sut/deploy.sh` were removed from `sut/` and now live at the **repository root** (see below) — they were relocated so all three top-level projects (`sut`, `testselenium-java`, `testcypress-js`) share one deployment entry point instead of each nesting its own.
@@ -71,7 +70,6 @@ Standalone Maven project (`retorch-st-devorapp`), sibling to `sut/`. Package roo
 ```
 testselenium-java/
 ├── pom.xml                   # JUnit 5, Selenium 4.44, Selema (driver lifecycle), Apache HttpClient, Gson
-├── README.md                 # Full usage docs: prereqs, mvn test invocations, report locations
 └── src/test/
     ├── resources/
     │   ├── test.properties    # BROWSER_USER, LOCALHOST_URL (API base), FRONTEND_URL (browser base), HEADLESS_BROWSER
@@ -108,7 +106,7 @@ testcypress-js/
         └── pages/              # 8 Page Object classes (class-based, fluent, mirrors testselenium-java's POM)
 ```
 
-Run with npm: `npm run cypress:open` (interactive), `npm run cypress:run` (full, headless), `npm run cypress:run:e2e` / `npm run cypress:run:api` (subsets), `npm test` (waits for the SUT via `scripts/wait-for-sut.js`, then runs everything). See `testcypress-js/README.md` for the full file-by-file mapping back to `testselenium-java` and the design differences (no `Waiter`/`Click`/`BasePage` equivalents needed — Cypress's built-in retry-ability supersedes them; network mocking uses `cy.intercept()` instead of a `window.fetch` monkey-patch).
+Run with npm: `npm run cypress:open` (interactive), `npm run cypress:run` (full, headless), `npm run cypress:run:e2e` / `npm run cypress:run:api` (subsets), `npm test` (waits for the SUT via `scripts/wait-for-sut.js`, then runs everything). See the design differences (no `Waiter`/`Click`/`BasePage` equivalents needed — Cypress's built-in retry-ability supersedes them; network mocking uses `cy.intercept()` instead of a `window.fetch` monkey-patch).
 
 ### `docs/`
 
@@ -120,35 +118,11 @@ CI/tooling scaffolding, currently a `modernize/java-upgrade` hook set (PowerShel
 
 ## Deployment
 
-Two scripts at the **repository root** start the whole SUT (`sut/` — frontend, backend, keras-api, database):
-
-```powershell
-# Windows
-.\deploy.ps1                                   # docker, all components, with tests
-.\deploy.ps1 -Component backend                # backend + DB only
-.\deploy.ps1 -Component frontend               # frontend only
-.\deploy.ps1 -Dev                              # docker with hot-reload overlay
-.\deploy.ps1 -Mode native -Component backend   # native (no Docker), backend only
-.\deploy.ps1 -SkipTests                        # skip pytest + vitest
-.\deploy.ps1 -Apk                              # also build a debug Android APK
-.\deploy.ps1 -Stop                             # stop and remove containers
-```
-
-```bash
-# Linux / macOS
-./deploy.sh                          # docker, all components
-./deploy.sh --component backend      # backend + DB only
-./deploy.sh --component frontend     # frontend only
-./deploy.sh --dev                    # docker with hot-reload
-./deploy.sh --mode native            # native processes
-./deploy.sh --skip-tests             # skip pytest + vitest
-./deploy.sh --apk                    # build debug APK
-./deploy.sh --stop                   # stop containers
-```
-
-Both scripts resolve their working directory as `<repo-root>/sut` internally (`$Root`/`$ROOT` = `sut/`), so all `frontend`, `backend`, `keras-api`, and `docker-compose.yml` references inside them correctly target the SUT subdirectory even though the scripts themselves live one level up, at the repo root.
-
-**Typical workflow**: run `.\deploy.ps1` (or `./deploy.sh`) from the repo root first, wait for `http://localhost:8000/health` to respond, then run either `testselenium-java` (`mvn test`) or `testcypress-js` (`npm test`) against the running SUT — see each suite's own README for details.
+All GIISE2EBench demonstrators share one deployment script, `deploy.sh` / `deploy.ps1`, at the repository root:
+`[up|down|logs|build|images|fetch] [--no-build]` (PowerShell: `-NoBuild`). `up` (default) deploys the same stack CI uses
+and waits until it answers. Only the "SUT configuration" block of the script differs between demonstrators; keep the rest
+identical. Deployment details are documented in the umbrella repository
+(<https://github.com/augustocristian/giise2ebench#deployment-of-the-suts>).
 
 ## Key commands reference
 
@@ -199,5 +173,5 @@ npm test
 - **Google Maps / Google Identity mocking**: both suites inject mock implementations of `window.google.maps.places.Autocomplete` (location autocomplete) and, for login, `window.google.accounts.oauth2` (Google Identity Services) before the relevant page mounts, since the app depends on these external SDKs. See `testcypress-js`'s `support/commands/mocks.js` or `testselenium-java`'s `BaseLoggedClass#injectAutocompleteMock`.
 - **Test-user lifecycle**: both suites create real users via `POST /api/register` against the live backend and delete them via `DELETE /api/profile` in teardown — there is no seeded/fixture database state to reset between runs.
 - **Base-Choice testing**: scenario IDs (`BASE`, `S2`, `S3`, …) appearing in test names/comments across both suites are deliberate equivalence-class references tied to `docs/userrequirements_*.txt`, not arbitrary labels — preserve them when modifying tests.
-- **Three independent `.gitignore` files** exist for `sut/`, `testselenium-java/`, and `testcypress-js/`, each covering that subproject's own build artifacts/dependencies. The root `.gitignore` only covers cross-cutting IDE (Eclipse, VS Code, PyCharm, IntelliJ) and OS clutter that can appear anywhere in the tree — git applies all of them cumulatively, so avoid duplicating subproject-specific ignores at the root.
+- **Three independent `.gitignore` files** exist for `sut/`, `testselenium-java/`, and `testcypress-js/`, each covering that subproject's own build artifacts/dependencies. The root `.gitignore` only covers cross-cutting IDE (VS Code, PyCharm, IntelliJ) and OS clutter that can appear anywhere in the tree — git applies all of them cumulatively, so avoid duplicating subproject-specific ignores at the root.
 - **Keep this file accurate**: update it whenever the layout, commands or conventions above change, and do not invent content that cannot be verified in the repository.

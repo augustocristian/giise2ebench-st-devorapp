@@ -53,13 +53,6 @@ firebase-service-account.json
 *.ipr
 out/
 
-# ── Eclipse (+ PyDev) ────────────────────────────────────────────────────
-.project
-.pydevproject
-.settings/
-.metadata/
-.classpath
-
 # ── OS junk ──────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db

@@ -1,249 +1,80 @@
 <#
 .SYNOPSIS
-    EPI-DevorApp - local deployment script for Windows.
+    Deploys the DevorApp SUT with Docker Compose. All GIISE2EBench demonstrators share this interface.
 
 .DESCRIPTION
-    Installs deps, runs lint + tests, builds, and starts the app.
-    Mirrors every stage of the GitLab CI pipeline.
+    Documentation: https://github.com/augustocristian/giise2ebench#deployment-of-the-suts
 
-.PARAMETER Mode
-    docker  (default) - build images and start with Docker Compose
-    native  - run backend (uvicorn) and frontend (vite) directly on the host
-
-.PARAMETER Component
-    all       (default) - backend + frontend + database
-    backend   - backend + database only (no frontend)
-    frontend  - frontend only (assumes backend is already running)
-
-.PARAMETER Dev
-    Use the dev stack (Firebase emulator + gplaces-mock, docker-compose.dev.override.yml) with the
-    hot-reload overlay (docker-compose.hotreload.yml, source volumes).
-    Only applies to docker mode.
-
-.PARAMETER SkipTests
-    Skip pytest and vitest (lint always runs).
-
-.PARAMETER Apk
-    Also build a debug Android APK after the frontend build.
-    Requires Java 17+ and ANDROID_HOME set.
-
-.PARAMETER Stop
-    Stop and remove all running Docker containers for this project, then exit.
+    up       fetch the SUT if needed, build, start and wait until it answers (default)
+    down     stop the SUT and delete its data
+    logs     print the logs of the SUT
+    build    build the images of the SUT
+    images   list the images built by "build"
+    fetch    download the SUT again (only for SUTs that are not committed)
 
 .EXAMPLE
-    .\deploy.ps1                                    # docker, all components
-    .\deploy.ps1 -Component backend                 # docker, backend only
-    .\deploy.ps1 -Component frontend                # docker, frontend only
-    .\deploy.ps1 -Dev                               # docker with hot reload
-    .\deploy.ps1 -Mode native                       # native, all components
-    .\deploy.ps1 -Mode native -Component backend    # native, backend only
-    .\deploy.ps1 -Mode native -SkipTests            # native, skip tests
-    .\deploy.ps1 -Apk                               # docker + build APK
-    .\deploy.ps1 -Stop                              # stop containers
+    .\deploy.ps1
+.EXAMPLE
+    .\deploy.ps1 down
 #>
-
 param(
-    [ValidateSet("docker","native")]
-    [string]$Mode = "docker",
-
-    [ValidateSet("all","backend","frontend")]
-    [string]$Component = "all",
-
-    [switch]$Dev,
-    [switch]$SkipTests,
-    [switch]$Apk,
-    [switch]$Stop
+    [Parameter(Position = 0)]
+    [ValidateSet("up", "down", "logs", "build", "images", "fetch")]
+    [string]$Command = "up",
+    [switch]$NoBuild
 )
 
-Set-StrictMode -Version Latest
-$ErrorActionPreference = "Stop"
-$Root = Join-Path $PSScriptRoot "sut"
+Set-Location $PSScriptRoot
 
-# --- Helpers ------------------------------------------------------------------
-
-function Show-Step { Write-Host "`n== $args ==" -ForegroundColor Cyan }
-function Show-Ok   { Write-Host "  [OK] $args" -ForegroundColor Green }
-function Show-Warn { Write-Host "  [WARN] $args" -ForegroundColor Yellow }
-function Show-Fail { Write-Host "`n  [ERROR] $args`n" -ForegroundColor Red; exit 1 }
-function Need  {
-    param([string]$Cmd, [string]$Hint)
-    if (-not (Get-Command $Cmd -ErrorAction SilentlyContinue)) { Show-Fail "$Cmd not found. $Hint" }
+# -- SUT configuration (the only block that differs between demonstrators) ----
+$Project = "devorapp"
+$Url = "http://localhost"
+$ComposeArgs = @("-f", "sut/docker-compose.yml", "-f", "sut/docker-compose.dev.override.yml")
+$Services = @()
+$Images = @("devorapp/backend:local", "devorapp/frontend:local", "devorapp/keras-api:local", "devorapp/gplaces-mock:local", "devorapp/firebase-emulator:local")
+function Test-Ready {
+    (Test-Url "http://localhost:8000/health") -and (Test-Url $Url)
 }
-function Run {
-    param([string]$Description, [scriptblock]$Block)
-    & $Block
-    if ($LASTEXITCODE -ne 0) { Show-Fail "$Description failed (exit $LASTEXITCODE)" }
+function Test-SutPresent { Test-Path "sut/docker-compose.yml" }
+function Get-Sut([switch]$Force) {
+    if (-not (Test-SutPresent)) { Write-Error "sut/docker-compose.yml not found."; exit 1 }
 }
+function Complete-Up { }
 
-$RunFrontend = $Component -in @("all","frontend")
-$RunBackend  = $Component -in @("all","backend")
-
-# --- Stop ---------------------------------------------------------------------
-
-if ($Stop) {
-    Show-Step "Stopping Docker Compose services"
-    Push-Location $Root
-    docker compose down --remove-orphans
-    Pop-Location
-    Show-Ok "All services stopped"
-    exit 0
+# -- Common to every demonstrator ---------------------------------------------
+function Invoke-Compose {
+    docker compose -p $Project @ComposeArgs @args
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-# --- Prerequisites ------------------------------------------------------------
-
-Show-Step "Checking prerequisites"
-
-if ($Mode -eq "docker") {
-    Need docker "Install Docker Desktop from https://www.docker.com/products/docker-desktop"
-    docker info 2>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { Show-Fail "Docker daemon is not running - start Docker Desktop" }
-    Show-Ok "Docker $(docker --version)"
+# curl.exe accepts the self-signed certificates of the SUTs on every PowerShell version.
+function Test-Url([string]$Address) {
+    curl.exe -ksf -o NUL --max-time 5 $Address
+    return $LASTEXITCODE -eq 0
 }
 
-if ($RunFrontend -or ($RunBackend -and -not $SkipTests)) {
-    Need node "Install Node.js 22+ from https://nodejs.org"
-    Need npm  "Comes with Node.js"
-    Show-Ok "Node.js $(node --version)  npm $(npm --version)"
-}
-
-if ($RunBackend) {
-    # Try well-known Poetry locations on Windows
-    if (-not (Get-Command poetry -ErrorAction SilentlyContinue)) {
-        $fallback = "$env:APPDATA\Python\Scripts\poetry.exe"
-        if (Test-Path $fallback) {
-            $env:PATH = "$env:APPDATA\Python\Scripts;$env:PATH"
-        } else {
-            Show-Fail "Poetry not found. Install: pip install poetry"
+switch ($Command) {
+    "images" { $Images }
+    "fetch"  { Get-Sut -Force }
+    "build"  { Get-Sut; Invoke-Compose build }
+    "logs"   { if (Test-SutPresent) { Invoke-Compose logs --no-color } }
+    "down"   { if (Test-SutPresent) { Invoke-Compose down -v --remove-orphans } }
+    "up" {
+        Get-Sut
+        $buildFlag = if ($NoBuild) { "--no-build" } else { "--build" }
+        Invoke-Compose up -d $buildFlag @Services
+        Write-Host "==> Waiting for the SUT ($Url)"
+        $watch = [System.Diagnostics.Stopwatch]::StartNew()
+        while (-not (Test-Ready)) {
+            if ($watch.Elapsed.TotalSeconds -ge 300) {
+                Invoke-Compose ps -a
+                Invoke-Compose logs --no-color --tail 100
+                Write-Error "The SUT did not become ready within 5 minutes."
+                exit 1
+            }
+            Start-Sleep -Seconds 5
         }
+        Complete-Up
+        Write-Host "==> SUT ready after $([int]$watch.Elapsed.TotalSeconds)s: $Url"
     }
-    Show-Ok "$(poetry --version)"
-
-    # Verify Python version compatibility (pandas 3.0 requires Python >= 3.11, tensorflow-cpu < 3.13)
-    python -c "import sys; exit(0 if (3, 11) <= sys.version_info < (3, 13) else 1)"
-    if ($LASTEXITCODE -ne 0) {
-        Show-Fail "Incompatible Python version ($(python --version))! keras-api requires Python >= 3.11 and < 3.13. Please configure Python 3.11/3.12."
-    }
-}
-
-if ($Apk) {
-    Need java "Install JDK 17+ from https://adoptium.net"
-    if (-not $env:ANDROID_HOME) { Show-Fail "ANDROID_HOME is not set. Install Android SDK." }
-    Show-Ok "Android SDK at $env:ANDROID_HOME"
-}
-
-# --- Frontend pipeline --------------------------------------------------------
-
-if ($RunFrontend) {
-    Show-Step "Installing frontend dependencies"
-    Push-Location "$Root\frontend"
-    Run "npm ci" { npm ci }
-    Show-Ok "node_modules ready"
-
-    Show-Step "Linting frontend (ESLint)"
-    Run "ESLint" { npm run lint }
-    Show-Ok "Lint passed"
-
-    if (-not $SkipTests) {
-        Show-Step "Running frontend tests (Vitest)"
-        Run "Vitest" { npm run test }
-        Show-Ok "All frontend tests passed"
-    }
-
-    Show-Step "Building frontend (Vite -> dist/)"
-    Run "Vite build" { npm run build }
-    Show-Ok "dist/ generated"
-    Pop-Location
-}
-
-# --- Backend pipeline ---------------------------------------------------------
-
-if ($RunBackend) {
-    Show-Step "Installing backend dependencies (Poetry)"
-    Push-Location "$Root\backend"
-    Run "poetry install" { poetry install --with dev }
-    Show-Ok "Backend dependencies installed"
-
-    if (-not $SkipTests) {
-        Show-Step "Running backend tests (pytest)"
-        Run "pytest" { poetry run pytest tests/ -v }
-        Show-Ok "All backend tests passed"
-    }
-    Pop-Location
-
-    Show-Step "Installing keras-api dependencies (Poetry)"
-    Push-Location "$Root\keras-api"
-    Run "poetry install" { poetry install --with dev }
-    Show-Ok "Keras API dependencies installed"
-
-    if (-not $SkipTests) {
-        Show-Step "Running keras-api tests (pytest)"
-        Run "pytest" { poetry run pytest test_main.py -v }
-        Show-Ok "All keras-api tests passed"
-    }
-    Pop-Location
-}
-
-# --- Android APK (optional) ---------------------------------------------------
-
-if ($Apk) {
-    Show-Step "Building Android debug APK"
-    Push-Location "$Root\frontend"
-    if (-not (Test-Path "android")) {
-        Show-Warn "android/ not found - running 'npx cap add android'"
-        Run "cap add android" { npx cap add android }
-    }
-    Run "cap sync"          { npx cap sync android }
-    Push-Location "android"
-    Run "Gradle assembleDebug" { .\gradlew.bat assembleDebug }
-    Pop-Location
-    $apk = "android\app\build\outputs\apk\debug\app-debug.apk"
-    if (Test-Path $apk) { Show-Ok "APK: frontend\$apk" }
-    Pop-Location
-}
-
-# --- Start application --------------------------------------------------------
-
-if ($Mode -eq "docker") {
-    $composeArgs = @("compose")
-    if ($Dev) { $composeArgs += @("-f", "docker-compose.yml", "-f", "docker-compose.dev.override.yml", "-f", "docker-compose.hotreload.yml") }
-    $composeArgs += "up", "--build"
-
-    # Select which services to start
-    switch ($Component) {
-        "backend"  { $composeArgs += @("db", "backend", "keras-api") }
-        "frontend" { $composeArgs += @("frontend") }
-        # "all" starts everything (default docker compose behavior)
-    }
-
-    Show-Step "Starting with Docker Compose$(if ($Dev) { ' [DEV mode]' })"
-    Push-Location $Root
-    & docker @composeArgs
-    Pop-Location
-
-} else {
-    # native mode
-    if ($RunBackend) {
-        Show-Step "Starting backend - FastAPI (http://localhost:8000)"
-        Start-Process powershell -ArgumentList "-NoExit", "-Command",
-            "Set-Location '$Root\backend'; poetry run uvicorn app.main:app --reload --port 8000"
-
-        Show-Step "Starting keras-api - FastAPI (http://localhost:8001)"
-        Start-Process powershell -ArgumentList "-NoExit", "-Command",
-            "Set-Location '$Root\keras-api'; poetry run uvicorn main:app --reload --port 8001"
-    }
-
-    if ($RunFrontend) {
-        Show-Step "Starting frontend - Vite (https://localhost:5173)"
-        Start-Process powershell -ArgumentList "-NoExit", "-Command",
-            "Set-Location '$Root\frontend'; npm run dev"
-    }
-
-    Write-Host ""
-    Write-Host "  Application running:" -ForegroundColor Green
-    if ($RunFrontend) { Write-Host "    Frontend  ->  https://localhost:5173"     -ForegroundColor White }
-    if ($RunBackend)  { Write-Host "    Backend   ->  http://localhost:8000"      -ForegroundColor White }
-    if ($RunBackend)  { Write-Host "    API docs  ->  http://localhost:8000/docs" -ForegroundColor White }
-    if ($RunBackend)  { Write-Host "    Keras API ->  http://localhost:8001"      -ForegroundColor White }
-    Write-Host ""
-    Write-Host "  To stop: close the terminal window(s) that opened." -ForegroundColor DarkGray
 }
