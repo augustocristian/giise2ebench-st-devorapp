@@ -96,150 +96,192 @@ jobs:
       - name: Check the Puppeteer bridge syntax
         run: node --check bridge/server.mjs
 
-  # ── Specific to this SUT: tests and static analysis ─────────────────────────
-  # ─── BACKEND TEST & COVERAGE ────────────────────────────────────────────────
-  backend-ci:
-    name: Backend Test & Coverage
+  # ── SUT: compile, unit and integration tests ────────────────────────────────
+  compile:
+    name: Compile the SUT
     runs-on: ubuntu-latest
+    needs: [lint-cypress, lint-playwright-csharp, lint-puppeteer-python]
+    permissions:
+      contents: read
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
       - name: Install Poetry
         run: pipx install poetry
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-          cache: 'poetry'
-          cache-dependency-path: sut/backend/poetry.lock
+          cache: poetry
+          cache-dependency-path: |
+            sut/backend/poetry.lock
+            sut/keras-api/poetry.lock
+            sut/gplaces-mock/poetry.lock
 
       - name: Install postgres dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y libpq-dev gcc
 
-      - name: Install backend dependencies
+      - name: Backend
         working-directory: sut/backend
-        run: poetry install --with dev
+        run: |
+          poetry install --with dev
+          poetry run python -m compileall -q app
 
-      - name: Run backend unit and integration tests
+      - name: Keras API
+        working-directory: sut/keras-api
+        run: |
+          poetry install --with dev
+          poetry run python -m compileall -q main.py train_pipeline.py
+
+      - name: Places mock (compile and flake8)
+        working-directory: sut/gplaces-mock
+        run: |
+          poetry install
+          poetry run flake8 gplaces_mock tests
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: sut/frontend/package-lock.json
+
+      - name: Frontend (lint and build)
+        working-directory: sut/frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    needs: [compile]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: poetry
+          cache-dependency-path: |
+            sut/backend/poetry.lock
+
+      - name: Install postgres dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpq-dev gcc
+
+      - name: Backend
         working-directory: sut/backend
-        run: poetry run pytest tests/ -v --cov=app --cov-report=xml:coverage.xml
+        run: |
+          poetry install --with dev
+          poetry run pytest tests/ -v --ignore-glob='*_router.py' --ignore=tests/test_infrastructure.py --cov=app
 
-      - name: Upload Backend Coverage
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: sut/frontend/package-lock.json
+
+      - name: Frontend
+        working-directory: sut/frontend
+        run: |
+          npm ci
+          npm run test -- --coverage
+
+      - name: Upload unit-coverage-backend
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: unit-coverage-backend
+          path: sut/backend/.coverage
+          include-hidden-files: true
+
+      - name: Upload frontend-coverage
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: frontend-coverage
+          path: sut/frontend/coverage/
+
+  integration-tests:
+    name: Integration tests
+    runs-on: ubuntu-latest
+    needs: [unit-tests]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: poetry
+          cache-dependency-path: |
+            sut/backend/poetry.lock
+            sut/keras-api/poetry.lock
+            sut/gplaces-mock/poetry.lock
+
+      - name: Install postgres dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpq-dev gcc
+
+      - name: Download unit-coverage-backend
+        uses: actions/download-artifact@v8
+        with:
+          name: unit-coverage-backend
+          path: sut/backend
+
+      - name: Backend
+        working-directory: sut/backend
+        run: |
+          poetry install --with dev
+          poetry run pytest tests/*_router.py tests/test_infrastructure.py -v --cov=app --cov-append --cov-report=xml:coverage.xml
+
+      - name: Keras API
+        working-directory: sut/keras-api
+        run: |
+          poetry install --with dev
+          poetry run pytest test_main.py -v --cov=. --cov-report=xml:coverage.xml
+
+      - name: Places mock
+        working-directory: sut/gplaces-mock
+        run: |
+          poetry install
+          poetry run pytest
+
+      - name: Upload backend-coverage
         uses: actions/upload-artifact@v7
         if: always()
         with:
           name: backend-coverage
           path: sut/backend/coverage.xml
 
-  # ─── KERAS API (RECOMMENDATION MODEL) TEST & COVERAGE ───────────────────────
-  keras-api-ci:
-    name: Keras API Test & Coverage
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Install Poetry
-        run: pipx install poetry
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: 'poetry'
-          cache-dependency-path: sut/keras-api/poetry.lock
-
-      - name: Install Keras API dependencies
-        working-directory: sut/keras-api
-        run: poetry install --with dev
-
-      - name: Run Keras API tests
-        working-directory: sut/keras-api
-        run: poetry run pytest test_main.py -v --cov=. --cov-report=xml:coverage.xml
-
-      - name: Upload Keras Coverage
+      - name: Upload keras-coverage
         uses: actions/upload-artifact@v7
         if: always()
         with:
           name: keras-coverage
           path: sut/keras-api/coverage.xml
 
-  # ─── GOOGLE PLACES MOCK TEST & COVERAGE ─────────────────────────────────────
-  # Test infrastructure, not a shipped service: it is never published to GHCR,
-  # but the E2E stages depend on its wire contract, so it is tested like the rest.
-  gplaces-mock-ci:
-    name: Places Mock Test & Coverage
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Install Poetry
-        run: pipx install poetry
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: 'poetry'
-          cache-dependency-path: sut/gplaces-mock/poetry.lock
-
-      - name: Install gplaces-mock dependencies
-        working-directory: sut/gplaces-mock
-        run: poetry install
-
-      - name: Run gplaces-mock tests
-        working-directory: sut/gplaces-mock
-        run: poetry run pytest
-
-      - name: Run flake8
-        working-directory: sut/gplaces-mock
-        run: poetry run flake8 gplaces_mock tests
-
-      - name: Upload Places Mock Coverage
+      - name: Upload gplaces-mock-coverage
         uses: actions/upload-artifact@v7
         if: always()
         with:
           name: gplaces-mock-coverage
           path: sut/gplaces-mock/coverage.xml
 
-  # ─── FRONTEND LINT & TEST ───────────────────────────────────────────────────
-  frontend-ci:
-    name: Frontend Lint & Test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: sut/frontend/package-lock.json
-
-      - name: Install frontend dependencies
-        working-directory: sut/frontend
-        run: npm ci
-
-      - name: Run ESLint
-        working-directory: sut/frontend
-        run: npm run lint
-
-      - name: Run frontend unit tests
-        working-directory: sut/frontend
-        run: npm run test -- --coverage
-
-      - name: Upload Frontend Coverage
-        uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: frontend-coverage
-          path: sut/frontend/coverage/
 
   # ─── STATIC ANALYSIS (SONAR) ────────────────────────────────────────────────
   # Not run for Dependabot: its pull requests get a read-only token with no
@@ -249,7 +291,7 @@ jobs:
   sonar-analysis:
     name: SonarQube static analysis
     runs-on: ubuntu-latest
-    needs: [backend-ci, keras-api-ci, gplaces-mock-ci, frontend-ci]
+    needs: [integration-tests]
     if: ${{ github.actor != 'dependabot[bot]' }}
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -298,7 +340,7 @@ jobs:
   build-sut:
     name: Build the SUT images
     runs-on: ubuntu-latest
-    needs: [lint-cypress, lint-playwright-csharp, lint-puppeteer-python, backend-ci, keras-api-ci, gplaces-mock-ci, frontend-ci, sonar-analysis]
+    needs: [lint-cypress, lint-playwright-csharp, lint-puppeteer-python, compile, unit-tests, integration-tests, sonar-analysis]
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
     timeout-minutes: 45
     steps:
@@ -567,13 +609,12 @@ jobs:
   build-android-apk:
     name: Build & Sign Android APK
     runs-on: ubuntu-latest
-    needs: [backend-ci, keras-api-ci, gplaces-mock-ci, frontend-ci, sonar-analysis]
+    needs: [compile, unit-tests, integration-tests, sonar-analysis]
     if: >-
       ${{ !cancelled()
-      && needs.backend-ci.result == 'success'
-      && needs.keras-api-ci.result == 'success'
-      && needs.gplaces-mock-ci.result == 'success'
-      && needs.frontend-ci.result == 'success'
+      && needs.compile.result == 'success'
+      && needs.unit-tests.result == 'success'
+      && needs.integration-tests.result == 'success'
       && needs.sonar-analysis.result == 'success' }}
     permissions:
       contents: write
