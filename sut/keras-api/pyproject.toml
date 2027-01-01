@@ -11,9 +11,9 @@ version = "0.1.0"
 description = "Recommendation model API (Keras/TensorFlow)"
 requires-python = ">=3.11,<3.13"
 dependencies = [
-    "fastapi[standard]>=0.168.4",
-    "tensorflow-cpu>=2.22.0",
-    "python-dotenv>=1.2.4",
+    "fastapi[standard]>=0.170.9",
+    "tensorflow-cpu>=2.22.1",
+    "python-dotenv>=1.2.5",
     "pandas>=3.1.2",
     "requests>=2.34.2",
     "sqlalchemy>=2.1.10",
