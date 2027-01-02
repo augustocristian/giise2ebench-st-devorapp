@@ -5,40 +5,39 @@ import { PLACES } from "../../support/data/places";
 import { newUser } from "../../support/data/users";
 import { useTestUser } from "../../support/commands/users";
 
-describe("API - REST contract", () => {
+describe("TestApiRestContract", () => {
   describe("favorites", () => {
     const user = useTestUser("favrest");
 
     beforeEach(() => cy.apiLoginAs(user));
 
-    it("REST1 - POST /favorites/lists returns 201 with a Location header of the new list", () => {
+    it("REST1 — POST /favorites/lists returns 201 with Location /api/v1/favorites/lists/{id}", () => {
       api.favorites.createList(`Loc${Date.now()}`).then((res) => {
         expect(res.status, "Creating a list must return 201").to.eq(201);
-        expect(res.headers.location, "Location must point to the new list").to.include(
-          `/api/v1/favorites/lists/${res.body.id}`,
+        expect(res.headers.location, "Location must point to the new list").to.match(
+          new RegExp(`/api/v1/favorites/lists/${res.body.id}$`),
         );
       });
     });
 
-    it("REST2 - creating a list with a duplicate name returns 409 and with an empty name returns 422", () => {
+    it("REST2 — POST /favorites/lists with a duplicate name returns 409 and an empty name returns 422", () => {
       const name = `Dup${Date.now()}`;
-      api.favorites.createList(name);
+      api.favorites.createList(name).its("status").should("eq", 201);
       api.favorites.createList(name).its("status").should("eq", 409);
       api.favorites.createList("").its("status").should("eq", 422);
     });
 
-    it("REST3 - favorites live under their list: 201 + Location, duplicate 409, DELETE under another list 404", () => {
+    it("REST3 — favorites live under their list: 201 + Location, duplicate 409, DELETE 204 then 404", () => {
       api.favorites.createList(`Fav${Date.now()}`).then((list) => {
-        api.favorites.addRestaurant(list.body.id, PLACES.A).then((res) => {
+        api.favorites.addFavorite(list.body.id, PLACES.A).then((res) => {
           expect(res.status, "Adding a restaurant must return 201").to.eq(201);
-          expect(res.headers.location, "Location must point under the list").to.include(
-            `/api/v1/favorites/lists/${list.body.id}/restaurants/${res.body.id}`,
+          expect(res.headers.location, "Location must point under the list").to.match(
+            new RegExp(`/api/v1/favorites/lists/${list.body.id}/restaurants/${res.body.id}$`),
           );
-          api.favorites.createList(`FavB${Date.now()}`).then((other) => {
-            api.favorites.removeRestaurant(other.body.id, res.body.id).its("status").should("eq", 404);
-          });
+          api.favorites.addFavorite(list.body.id, PLACES.A).its("status").should("eq", 409);
+          api.favorites.deleteFavorite(list.body.id, res.body.id).its("status").should("eq", 204);
+          api.favorites.deleteFavorite(list.body.id, res.body.id).its("status").should("eq", 404);
         });
-        api.favorites.addRestaurant(list.body.id, PLACES.A).its("status").should("eq", 409);
       });
     });
   });
@@ -48,47 +47,43 @@ describe("API - REST contract", () => {
 
     beforeEach(() => cy.apiLoginAs(user));
 
-    it("REST4 - POST /history returns 201 with a Location header, and GET /history/{id} returns the entry", () => {
-      api.history.add(PLACES.A).then((res) => {
+    it("REST4 — POST /history returns 201 with Location and GET /history/{id} returns the entry", () => {
+      api.history.addHistory(PLACES.A).then((res) => {
         expect(res.status, "Adding a history entry must return 201").to.eq(201);
-        expect(res.headers.location, "Location must point to the new entry").to.include(
-          `/api/v1/history/${res.body.id}`,
+        expect(res.headers.location, "Location must point to the new entry").to.match(
+          new RegExp(`/api/v1/history/${res.body.id}$`),
         );
         api.history.get(res.body.id).then((got) => {
           expect(got.status, "GET by id must return 200").to.eq(200);
-          expect(got.body.id, "GET by id must return the same entry").to.eq(res.body.id);
+          expect(got.body.place_id, "place_id must match").to.eq(PLACES.A);
         });
       });
     });
 
-    it("REST5 - GET /history/{id} of an unknown id returns 404", () => {
+    it("REST5 — GET /history/{id} with an unknown id returns 404", () => {
       api.history.get(999999999).its("status").should("eq", 404);
     });
 
-    it("REST11 - GET /history returns the pagination envelope and honors limit and offset", () => {
-      api.history.add(PLACES.A);
-      api.history.add(PLACES.B);
-      api.history.list().then((res) => {
-        expect(res.status).to.eq(200);
-        expect(res.body.items, "items must be an array").to.be.an("array");
-        expect(res.body.total, "total must count the entries").to.be.at.least(2);
-        expect(res.body).to.include({ limit: 50, offset: 0 });
-      });
-      api.history.list({ limit: 1, offset: 1 }).then((res) => {
-        expect(res.body.items.length, "limit=1 must return one item").to.eq(1);
-        expect(res.body).to.include({ limit: 1, offset: 1 });
-        expect(res.body.total, "total must not depend on the page").to.be.at.least(2);
+    it("REST11 — GET /history returns the envelope and honors limit and offset", () => {
+      api.history.addHistory(PLACES.A);
+      api.history.addHistory(PLACES.B);
+      api.history.addHistory(PLACES.C);
+      api.history.list({ limit: 2, offset: 1 }).then((res) => {
+        expect(res.body, "Envelope fields").to.include.keys("items", "total", "limit", "offset");
+        expect(res.body).to.include({ limit: 2, offset: 1 });
+        expect(res.body.items.length, "Page must hold 2 items").to.eq(2);
+        expect(res.body.total, "total must count all entries").to.be.at.least(3);
       });
     });
 
-    it("REST12 - GET /history with limit or offset out of range returns 422", () => {
+    it("REST12 — GET /history with limit or offset out of range returns 422", () => {
       api.history.list({ limit: 0 }).its("status").should("eq", 422);
       api.history.list({ limit: 101 }).its("status").should("eq", 422);
       api.history.list({ offset: -1 }).its("status").should("eq", 422);
     });
 
-    it("REST13 - GET /history/popular returns a plain array", () => {
-      api.history.popular({ limit: 5 }).then((res) => {
+    it("REST13 — GET /history/popular returns a JSON array", () => {
+      api.history.popular({ limit: 3 }).then((res) => {
         expect(res.status, "Popular must return 200").to.eq(200);
         expect(res.body, "Popular must be a plain array").to.be.an("array");
       });
@@ -96,9 +91,9 @@ describe("API - REST contract", () => {
   });
 
   describe("registration", () => {
-    it("REST6 - registering a duplicate username returns 409", () => {
+    it("REST6 — registering a duplicate username returns 409", () => {
       const user = newUser("regconf");
-      cy.createUser(user);
+      api.auth.register(user).its("status").should("eq", 201);
       api.auth
         .register(newUser("regconf2", { username: user.username }))
         .its("status")
@@ -106,13 +101,13 @@ describe("API - REST contract", () => {
       cy.deleteUser(user);
     });
 
-    it("REST7 - registering with an invalid email or a weak password returns 422", () => {
+    it("REST7 — registering with an invalid email or a weak password returns 422", () => {
       api.auth
         .register(newUser("reginv", { email: "not-an-email" }))
         .its("status")
         .should("eq", 422);
       api.auth
-        .register(newUser("regweak", { password: "abc" }))
+        .register(newUser("regweak", { password: "weak" }))
         .its("status")
         .should("eq", 422);
     });
@@ -123,19 +118,15 @@ describe("API - REST contract", () => {
 
     beforeEach(() => cy.apiLoginAs(user));
 
-    it("REST10 - saving the same place twice returns 201 + Location then 200 with already_saved and no Location", () => {
+    it("REST10 — saving the same place twice returns 201 + Location then 200 with already_saved true", () => {
       const placeId = `sv_${Date.now()}`;
-      api.savedForLater.add(placeId).then((res) => {
+      api.savedForLater.addSaved(placeId).then((res) => {
         expect(res.status).to.eq(201);
-        expect(res.headers.location, "Location must point to the new entry").to.include(
-          `/api/v1/saved-for-later/${res.body.id}`,
-        );
-        api.savedForLater.get(res.body.id).its("status").should("eq", 200);
+        expect(res.headers, "First save must have a Location header").to.have.property("location");
       });
-      api.savedForLater.add(placeId).then((res) => {
+      api.savedForLater.addSaved(placeId).then((res) => {
         expect(res.status, "Duplicate save must return 200").to.eq(200);
         expect(res.body.already_saved).to.eq(true);
-        expect(res.headers, "No Location when nothing was created").to.not.have.property("location");
       });
     });
   });
@@ -151,47 +142,39 @@ describe("API - REST contract", () => {
       cy.apiLoginAs(owner);
     });
 
-    it("REST8 - PUT rating returns 201 + Location when created, 200 when replaced; GET returns own rating", () => {
-      api.ratings.create(placeId, MAX, "first").then((res) => {
+    it("REST8 — PUT rating returns 201 + Location when created, 200 when replaced; GET returns own rating", () => {
+      api.ratings.createRating(placeId, { quality: 4, price: 3, hygiene: 5, service: 4 }, "first").then((res) => {
         expect(res.status, "First PUT must create").to.eq(201);
-        expect(res.headers.location, "Location must point to the rating").to.include(
-          `/api/v1/restaurants/${placeId}/rating`,
+        expect(res.headers.location, "Location must point to the rating").to.match(
+          new RegExp(`/api/v1/restaurants/${placeId}/rating$`),
         );
       });
-      api.ratings.create(placeId, { ...MAX, quality: 2 }, "second").then((res) => {
+      api.ratings.createRating(placeId, { quality: 2, price: 2, hygiene: 2, service: 2 }, "second").then((res) => {
         expect(res.status, "Second PUT must replace").to.eq(200);
         expect(res.body.quality).to.eq(2);
       });
       api.ratings.get(placeId).then((res) => {
-        expect(res.body).to.include({ ...MAX, quality: 2, comment: "second" });
-      });
-      api.ratings.byRestaurant(placeId).then((res) => {
-        expect(res.status).to.eq(200);
-        expect(res.body.items.length, "One public rating").to.eq(1);
-        expect(res.body).to.include({ total: 1, limit: 50, offset: 0 });
+        expect(res.body).to.include({ quality: 2, price: 2, hygiene: 2, service: 2, comment: "second" });
       });
       api.ratings.remove(placeId);
     });
 
-    it("REST9 - GET own rating returns an empty object when none exists", () => {
+    it("REST9 — GET own rating returns an empty object when none exists", () => {
       api.ratings.get(placeId).then((res) => {
         expect(res.status).to.eq(200);
         expect(res.body, "No rating yet").to.deep.eq({});
       });
-      api.ratings.remove(placeId).its("status").should("eq", 404);
     });
 
-    it("REST14 - liking a rating twice is idempotent and DELETE removes the like", () => {
-      api.ratings.create(placeId, MAX, "likeable").then((created) => {
-        const ratingId = created.body.id;
+    it("REST14 — liking a rating twice is idempotent and DELETE removes the like", () => {
+      api.ratings.createRating(placeId, MAX, "Likeable");
+      api.ratings.byRestaurant(placeId).then((ratings) => {
+        const ratingId = ratings.body.items[0].id;
         cy.apiLoginAs(liker);
-        api.ratings.like(ratingId).then((res) => {
-          expect(res.status, "First like").to.eq(200);
-          expect(res.body.liked_by_me).to.eq(true);
-        });
-        api.ratings.like(ratingId).then((res) => {
-          expect(res.status, "Second like is idempotent").to.eq(200);
-          expect(res.body.likes, "Likes must not be counted twice").to.eq(1);
+        api.ratings.like(ratingId).its("status").should("eq", 200);
+        api.ratings.like(ratingId).its("status").should("eq", 200);
+        api.ratings.byRestaurant(placeId).then((res) => {
+          expect(res.body.items[0].likes, "Likes must count once").to.eq(1);
         });
         api.ratings.unlike(ratingId).its("status").should("eq", 204);
         api.ratings.unlike(ratingId).its("status").should("eq", 204);

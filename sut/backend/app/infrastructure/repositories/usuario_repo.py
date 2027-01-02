@@ -60,7 +60,7 @@ def send_verification_email(email: str, password: str) -> bool:
         if login_resp.status_code != 200:
             print(f"DEBUG: Login response body = {login_resp.text}")
             return False
-        
+
         id_token = login_resp.json().get("idToken")
         if not id_token:
             print("DEBUG: idToken was empty!")
@@ -103,7 +103,7 @@ def send_email_change_verification(email: str, password: str, new_email: str) ->
         )
         if login_resp.status_code != 200:
             return False
-        
+
         id_token = login_resp.json().get("idToken")
         if not id_token:
             return False

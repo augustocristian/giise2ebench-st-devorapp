@@ -8,16 +8,15 @@ from src.pages.register_page import RegisterPage
 
 
 class LoginPage(BasePage):
-    FORM = TestId.of("login-form")
     IDENTIFIER = TestId.of("login-identifier")
     PASSWORD = TestId.of("login-password")
     SUBMIT = TestId.of("login-submit")
-    GOOGLE = TestId.of("login-google")
+    GOOGLE_BTN = TestId.of("login-google")
     REGISTER_LINK = TestId.of("login-register-link")
-    ERROR = TestId.of("login-message-error")
+    ERROR_MSG = TestId.of("login-message-error")
 
     async def _wait_ready(self) -> None:
-        await self.locator(self.FORM).wait_for("visible")
+        await self.waiter.wait_for_login_page()
 
     async def enter_identifier(self, identifier: str) -> Self:
         await self.fill(self.IDENTIFIER, identifier)
@@ -35,7 +34,7 @@ class LoginPage(BasePage):
     async def submit_login_expecting_failure(self) -> Self:
         """Submits the form expecting a failure and waits for the error message."""
         await self.click(self.SUBMIT)
-        await self.locator(self.ERROR).wait_for("visible")
+        await self.waiter.wait_for_login_error()
         return self
 
     async def go_to_register(self) -> RegisterPage:
@@ -43,8 +42,8 @@ class LoginPage(BasePage):
         return await RegisterPage.create(self.page)
 
     async def click_google_login(self) -> HomePage:
-        await self.click(self.GOOGLE)
+        await self.click(self.GOOGLE_BTN)
         return await HomePage.create(self.page)
 
     async def has_error_message(self) -> bool:
-        return await self.is_visible(self.ERROR)
+        return await self.is_visible(self.ERROR_MSG)

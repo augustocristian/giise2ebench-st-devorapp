@@ -30,7 +30,7 @@ public class TestHistoryView : BaseLoggedClass
     }
 
     [OneTimeTearDown]
-    public async Task CleanupTestUser() => await TeardownTestUserAsync();
+    public async Task CleanupTestUser() => await TearDownTestUserAsync();
 
     private async Task InjectHistoryMockAsync(JsonArray entries)
     {
@@ -64,14 +64,14 @@ public class TestHistoryView : BaseLoggedClass
             ["rating"] = rating,
             ["user_ratings_total"] = total,
             ["types"] = new JsonArray("restaurant"),
-            ["address"] = "Fake Street 123",
+            ["address"] = "Calle Ficticia 123",
             ["main_photo"] = null,
-            ["summary"] = "Excellent",
+            ["summary"] = "Excelente",
             ["open_now"] = openNow,
         },
     };
 
-    private static JsonArray MockHistory(string date1, string date2) => new(
+    private static JsonArray GetMockHistoryJson(string date1, string date2) => new(
         new JsonObject
         {
             ["id"] = 1,
@@ -81,13 +81,13 @@ public class TestHistoryView : BaseLoggedClass
             ["restaurant"] = new JsonObject
             {
                 ["id"] = PlaceA,
-                ["name"] = "Restaurant One",
+                ["name"] = "Restaurante Uno",
                 ["rating"] = 4.5,
                 ["user_ratings_total"] = 100,
                 ["types"] = new JsonArray("restaurant"),
-                ["address"] = "Fake Street 123",
+                ["address"] = "Calle Ficticia 123",
                 ["main_photo"] = null,
-                ["summary"] = "Excellent",
+                ["summary"] = "Excelente",
                 ["open_now"] = true,
             },
         },
@@ -100,22 +100,22 @@ public class TestHistoryView : BaseLoggedClass
             ["restaurant"] = new JsonObject
             {
                 ["id"] = PlaceB,
-                ["name"] = "Restaurant Two",
+                ["name"] = "Restaurante Dos",
                 ["rating"] = 4.0,
                 ["user_ratings_total"] = 50,
                 ["types"] = new JsonArray("restaurant"),
-                ["address"] = "Evergreen Terrace 742",
+                ["address"] = "Avenida Imaginaria 742",
                 ["main_photo"] = null,
-                ["summary"] = "Pleasant",
+                ["summary"] = "Agradable",
                 ["open_now"] = false,
             },
         });
 
-    private static JsonArray SingleMockEntry(string date) => new(Entry(PlaceA, date, "Restaurant One", 4.5, 100, true));
+    private static JsonArray GetSingleMockEntryJson(string date) => new(Entry(PlaceA, date, "Restaurante Uno", 4.5, 100, true));
 
     private async Task<HistoryPage> LoginGoToHistoryWithMockAsync(JsonArray entries)
     {
-        await GoToLoginAsync();
+        await ClearSessionAndLoginAsync();
         var loginPage = await LoginPage.CreateAsync(Page);
         await loginPage.EnterIdentifierAsync(TestEmail!);
         await loginPage.EnterPasswordAsync(TestPassword!);
@@ -134,7 +134,7 @@ public class TestHistoryView : BaseLoggedClass
     [Description("BASE - history page shows several month groups and multiple restaurant cards")]
     public async Task TestBase_MultipleEntries()
     {
-        var page = await LoginGoToHistoryWithMockAsync(MockHistory("2026-05-15T12:00:00Z", "2026-06-15T12:00:00Z"));
+        var page = await LoginGoToHistoryWithMockAsync(GetMockHistoryJson("2026-05-15T12:00:00Z", "2026-06-15T12:00:00Z"));
         try
         {
             Assert.That(await page.GetGroupCountAsync(), Is.EqualTo(2), "There must be 2 groups");
@@ -167,7 +167,7 @@ public class TestHistoryView : BaseLoggedClass
         }
 
         // S5: exactly 1 restaurant entry
-        var pageOne = await LoginGoToHistoryWithMockAsync(SingleMockEntry("2026-05-15T12:00:00Z"));
+        var pageOne = await LoginGoToHistoryWithMockAsync(GetSingleMockEntryJson("2026-05-15T12:00:00Z"));
         try
         {
             Assert.That(await pageOne.GetGroupCountAsync(), Is.EqualTo(1), "S5: there must be 1 group");
@@ -179,7 +179,7 @@ public class TestHistoryView : BaseLoggedClass
         }
 
         // S3: 1 month with multiple restaurants
-        var pageSameMonth = await LoginGoToHistoryWithMockAsync(MockHistory("2026-05-15T12:00:00Z", "2026-05-20T12:00:00Z"));
+        var pageSameMonth = await LoginGoToHistoryWithMockAsync(GetMockHistoryJson("2026-05-15T12:00:00Z", "2026-05-20T12:00:00Z"));
         try
         {
             Assert.That(await pageSameMonth.GetGroupCountAsync(), Is.EqualTo(1), "S3: there must be 1 group");
@@ -192,22 +192,22 @@ public class TestHistoryView : BaseLoggedClass
     }
 
     [Test]
-    [Description("S6 — searching in history filters cards; a non-matching term shows 0 cards")]
+    [Description("S6 - searching in history filters cards; a non-matching term shows 0 cards")]
     public async Task TestSearchFilters()
     {
-        var page = await LoginGoToHistoryWithMockAsync(MockHistory("2026-05-15T12:00:00Z", "2026-06-15T12:00:00Z"));
+        var page = await LoginGoToHistoryWithMockAsync(GetMockHistoryJson("2026-05-15T12:00:00Z", "2026-06-15T12:00:00Z"));
         try
         {
             await page.ToggleGroupAsync("JUNIO 2026");
             Assert.That(await page.GetCardCountAsync(), Is.EqualTo(2), "There must be 2 cards initially");
 
-            await page.SearchAsync("One");
-            Assert.That(await page.GetGroupCountAsync(), Is.EqualTo(1), "There must be 1 group after searching 'One'");
-            Assert.That(await page.GetCardCountAsync(), Is.EqualTo(1), "There must be 1 card after searching 'One'");
-            Assert.That(await page.GetCardNameAtAsync(0), Is.EqualTo("Restaurant One"),
-                "The visible card must be 'Restaurant One'");
+            await page.SearchAsync("Uno");
+            Assert.That(await page.GetGroupCountAsync(), Is.EqualTo(1), "There must be 1 group after searching 'Uno'");
+            Assert.That(await page.GetCardCountAsync(), Is.EqualTo(1), "There must be 1 card after searching 'Uno'");
+            Assert.That(await page.GetCardNameAtAsync(0), Is.EqualTo("Restaurante Uno"),
+                "The visible card must be 'Restaurante Uno'");
 
-            await page.SearchAsync("zzz_nothing_xyzzy_no_match");
+            await page.SearchAsync("zzz_nada_xyzzy_no_match");
             Assert.That(await page.GetGroupCountAsync(), Is.EqualTo(0), "There must be 0 groups after a search with no matches");
             Assert.That(await page.GetCardCountAsync(), Is.EqualTo(0), "There must be 0 cards after a search with no matches");
         }

@@ -52,13 +52,13 @@ test.describe('Profile tests - condensed', () => {
         maps: {
           places: {
             Autocomplete: class {
-              listeners: Record<string, Function[]> = {};
+              listeners: Record<string, (() => void)[]> = {};
               input: HTMLInputElement;
               constructor(input: HTMLInputElement) {
                 (window as any).mockAutocompleteInstance = this;
                 this.input = input;
               }
-              addListener(event: string, callback: Function) {
+              addListener(event: string, callback: () => void) {
                 if (!this.listeners[event]) this.listeners[event] = [];
                 this.listeners[event].push(callback);
                 return { remove: () => {} };
@@ -166,7 +166,7 @@ test.describe('Profile tests - condensed', () => {
     await page.evaluate(() => {
       const instance = (window as any).mockAutocompleteInstance;
       if (instance && instance.listeners['place_changed']) {
-        instance.listeners['place_changed'].forEach((cb: Function) => cb());
+        instance.listeners['place_changed'].forEach((cb: () => void) => cb());
       }
     });
 

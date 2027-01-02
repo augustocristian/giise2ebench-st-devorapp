@@ -7,14 +7,11 @@ class HomePage(BasePage):
     TOP_BAR = TestId.of("topbar")
 
     async def _wait_ready(self) -> None:
-        async def on_home() -> bool:
-            return "/home" in await self.page.url()
-
-        await self.wait_until(on_home, "the URL to contain /home")
-        await self.locator(self.TOP_BAR).wait_for("visible")
+        await self.waiter.wait_for_home_page()
+        await self.waiter.wait_for_top_bar()
 
     async def is_top_bar_visible(self) -> bool:
         return await self.is_visible(self.TOP_BAR)
 
-    async def current_url(self) -> str:
+    async def get_current_url(self) -> str:
         return await self.page.url()

@@ -30,6 +30,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.time.Duration;
@@ -76,7 +77,9 @@ public class BaseLoggedClass {
     @BeforeAll
     public static void setupAll() throws IOException {
         properties = new Properties();
-        properties.load(Files.newInputStream(Paths.get("src/test/resources/test.properties")));
+        try (InputStream input = Files.newInputStream(Paths.get("src/test/resources/test.properties"))) {
+            properties.load(input);
+        }
 
         String envUrl = System.getProperty("SUT_URL") != null
                 ? System.getProperty("SUT_URL") : System.getenv("SUT_URL");

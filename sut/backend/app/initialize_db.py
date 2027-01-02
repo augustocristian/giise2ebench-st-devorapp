@@ -14,13 +14,13 @@ import app.models.entities.restaurant
 import app.models.entities.rating
 import app.models.entities.history
 import app.models.entities.saved_for_later
-import app.models.entities.rating_like
+import app.models.entities.rating_like  # noqa: F401 (registers the model)
 
 def init_db():
     print("== Checking database tables ==")
     inspector = inspect(engine)
     tables = inspector.get_table_names()
-    
+
     if not tables:
         print("No tables found. Creating all tables from SQLAlchemy models...")
         Base.metadata.create_all(bind=engine)

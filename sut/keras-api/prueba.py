@@ -222,7 +222,7 @@ history = model.fit(
 
 final_loss = history.history["loss"][-1]
 final_mae  = history.history["mae"][-1]
-print(f"Training completed.")
+print("Training completed.")
 print(f"   Train MSE: {final_loss:.4f} | Train MAE: {final_mae:.4f}")
 
 # ─────────────────────────────────────────────────

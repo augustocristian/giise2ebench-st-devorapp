@@ -33,12 +33,12 @@ public class TestRecommendView : BaseLoggedClass
     }
 
     [OneTimeTearDown]
-    public async Task CleanupTestUser() => await TeardownTestUserAsync();
+    public async Task CleanupTestUser() => await TearDownTestUserAsync();
 
     /// <summary>Logs in and navigates to /recommend-restaurants.</summary>
     private async Task<RecommendPage> LoginAndGoToRecommendAsync()
     {
-        await GoToLoginAsync();
+        await ClearSessionAndLoginAsync();
         var loginPage = await LoginPage.CreateAsync(Page);
         await loginPage.EnterIdentifierAsync(TestEmail!);
         await loginPage.EnterPasswordAsync(TestPassword!);
@@ -66,6 +66,9 @@ public class TestRecommendView : BaseLoggedClass
 
     private async Task RestoreFetchAsync() =>
         await Page.EvaluateAsync("() => { if (window.originalFetch) { window.fetch = window.originalFetch; } }");
+
+    private Task WaitForResultCountAsync(RecommendPage page, int count) =>
+        Waiter.WaitUntilAsync(async () => await page.GetResultCountAsync() == count, $"Expected {count} results", 5);
 
     [Test]
     [Description("BASE and S8 - search with base filters, preferred and alternative location")]
@@ -169,7 +172,7 @@ public class TestRecommendView : BaseLoggedClass
 
         await MockSearchResultsAsync("[]");
         await pageS10.SearchAsync();
-        await pageS10.WaitForResultCountAsync(0);
+        await WaitForResultCountAsync(pageS10, 0);
         Assert.That(await pageS10.GetResultCountAsync(), Is.EqualTo(0), "S10: result count must be 0");
         await RestoreFetchAsync();
 
@@ -180,10 +183,10 @@ public class TestRecommendView : BaseLoggedClass
         await pageS11.SelectPreferredLocationAsync();
 
         await MockSearchResultsAsync(
-            "[{\"id\":\"test_place_11\",\"name\":\"Restaurant S11\",\"rating\":4.0,\"user_ratings_total\":10," +
-            "\"types\":[\"restaurant\"],\"address\":\"Street 11\",\"main_photo\":null,\"summary\":\"S11\",\"open_now\":true}]");
+            "[{\"id\":\"test_place_11\",\"name\":\"Restaurante S11\",\"rating\":4.0,\"user_ratings_total\":10," +
+            "\"types\":[\"restaurant\"],\"address\":\"Calle 11\",\"main_photo\":null,\"summary\":\"S11\",\"open_now\":true}]");
         await pageS11.SearchAsync();
-        await pageS11.WaitForResultCountAsync(1);
+        await WaitForResultCountAsync(pageS11, 1);
         Assert.That(await pageS11.GetResultCountAsync(), Is.EqualTo(1), "S11: result count must be 1");
         await RestoreFetchAsync();
     }

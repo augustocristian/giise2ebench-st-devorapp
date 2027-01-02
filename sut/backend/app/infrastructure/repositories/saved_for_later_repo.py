@@ -38,16 +38,16 @@ def add_save_for_later_entry(db: Session, user_id: str, place_id: str) -> tuple[
     Return the entry and a boolean telling whether it already existed.
     """
     restaurant_id = restaurant_repo.get_or_create_restaurant(db, place_id)
-    
+
     # Check for an existing entry to avoid exact duplicates
     existing = db.query(SavedForLater).filter(
-        SavedForLater.user_id == user_id, 
+        SavedForLater.user_id == user_id,
         SavedForLater.restaurant_id == restaurant_id
     ).first()
-    
+
     if existing:
         return existing, True
-        
+
     entry = SavedForLater(
         user_id=user_id,
         restaurant_id=restaurant_id,

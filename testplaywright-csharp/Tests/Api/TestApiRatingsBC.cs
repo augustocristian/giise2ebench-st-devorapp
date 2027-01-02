@@ -115,7 +115,7 @@ public class TestApiRatingsBC : BaseApiClass
         var placeId = $"bc_del_{Unique()}";
         await CreateRatingAsync(placeId, 4, 3, 5, 4, "A delete test");
 
-        var deleteStatus = await DeleteAsync(RestaurantsUrl($"/{placeId}/rating"));
+        var deleteStatus = await DeleteAsync(RestaurantUrl($"/{placeId}/rating"));
         Assert.That(deleteStatus, Is.EqualTo(204), "DELETE must return HTTP 204");
 
         var all = (await GetJsonObjectAsync(RatingsUrl("")))["items"]!.AsArray();

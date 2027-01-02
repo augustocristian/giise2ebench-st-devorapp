@@ -13,23 +13,24 @@ class RegisterPage(BasePage):
     PASSWORD = TestId.of("register-password")
     FIRST_NAME = TestId.of("register-first-name")
     LAST_NAME = TestId.of("register-last-name")
-    CONTINUE = TestId.of("register-continue")
+    CONTINUE_BTN = TestId.of("register-continue")
 
-    GPS = TestId.of("register-gps")
+    GPS_BTN = TestId.of("register-gps")
     LOCATION = TestId.of("register-location")
-    SUBMIT = TestId.of("register-submit")
-    BACK = TestId.of("register-back")
+    SUBMIT_BTN = TestId.of("register-submit")
+    BACK_BTN = TestId.of("register-back")
 
+    STEP1 = TestId.of("register-step1")
     STEP_LABEL = TestId.of("register-step-label")
     STEP_ERROR = TestId.of("register-step-error")
-    ERROR = TestId.of("register-message-error")
+    ERROR_MSG = TestId.of("register-message-error")
     EMAIL_ERROR = TestId.of("register-email-error")
-    USERNAME_ERROR = TestId.of("register-username-error")
-    VERIFY_TITLE = TestId.of("register-verify-title")
-    LOCATION_NAME = TestId.of("register-location-name")
+    USER_ERROR = TestId.of("register-username-error")
+    VERIFY_MSG = TestId.of("register-verify-title")
+    LOC_NAME = TestId.of("register-location-name")
 
     async def _wait_ready(self) -> None:
-        await self.locator(self.EMAIL).wait_for("visible")
+        await self.waiter.wait_for_register_page()
 
     async def enter_email(self, email: str) -> Self:
         await self.fill(self.EMAIL, email)
@@ -52,11 +53,11 @@ class RegisterPage(BasePage):
         return self
 
     async def click_continue(self) -> Self:
-        await self.click(self.CONTINUE)
+        await self.click(self.CONTINUE_BTN)
         return self
 
     async def click_use_gps(self) -> Self:
-        await self.click(self.GPS)
+        await self.click(self.GPS_BTN)
         return self
 
     async def enter_location(self, location: str) -> Self:
@@ -65,58 +66,42 @@ class RegisterPage(BasePage):
         return self
 
     async def click_submit(self) -> Self:
-        await self.click(self.SUBMIT)
+        await self.click(self.SUBMIT_BTN)
         return self
 
     async def click_back(self) -> Self:
-        await self.click(self.BACK)
+        await self.click(self.BACK_BTN)
         return self
 
     async def wait_for_step2(self) -> Self:
-        await self.wait_until(self.is_on_step2, "register step 2")
+        async def on_step2() -> bool:
+            return await self.is_on_step2()
+
+        await self.waiter.wait_until(on_step2, "Register page did not advance to step 2")
         return self
 
-    async def error_message(self) -> str:
-        """Step 1 validation banner, or else the API / step 2 error message."""
-        step = await self.text_or_empty(self.locator(self.STEP_ERROR))
-        return step or await self.text_or_empty(self.locator(self.ERROR))
+    async def get_error_message(self) -> str:
+        """Step 1 validation banner, or the API/step 2 error message."""
+        step = await self.text_of(self.STEP_ERROR)
+        return step or await self.text_of(self.ERROR_MSG)
 
-    async def wait_for_error_message(self) -> str:
-        """Waits until some error text is shown and returns it."""
-        async def has_error() -> bool:
-            return bool(await self.error_message())
+    async def get_email_error(self) -> str:
+        return await self.text_of(self.EMAIL_ERROR)
 
-        await self.wait_until(has_error, "a registration error message")
-        return await self.error_message()
-
-    async def wait_for_field_error(self, selector: str) -> str:
-        """Waits until the given field error has text and returns it."""
-        async def has_text() -> bool:
-            return bool(await self.text_or_empty(self.locator(selector)))
-
-        await self.wait_until(has_text, f"text in {selector}")
-        return await self.text_or_empty(self.locator(selector))
-
-    async def email_error_text(self) -> str:
-        return await self.text_or_empty(self.locator(self.EMAIL_ERROR))
-
-    async def username_error_text(self) -> str:
-        return await self.text_or_empty(self.locator(self.USERNAME_ERROR))
+    async def get_username_error(self) -> str:
+        return await self.text_of(self.USER_ERROR)
 
     async def is_on_step1(self) -> bool:
-        return "Paso 1 de 2" in await self.text_or_empty(self.locator(self.STEP_LABEL))
+        return "Paso 1 de 2" in await self.text_of(self.STEP_LABEL)
 
     async def is_on_step2(self) -> bool:
-        return "Paso 2 de 2" in await self.text_or_empty(self.locator(self.STEP_LABEL))
+        return "Paso 2 de 2" in await self.text_of(self.STEP_LABEL)
 
     async def is_verify_email_visible(self) -> bool:
-        return await self.is_visible(self.VERIFY_TITLE)
+        return await self.is_visible(self.VERIFY_MSG)
 
-    async def wait_for_verify_email(self) -> None:
-        await self.locator(self.VERIFY_TITLE).wait_for("visible")
-
-    async def detected_location_text(self) -> str:
-        return await self.text_or_empty(self.locator(self.LOCATION_NAME))
+    async def get_detected_location_text(self) -> str:
+        return await self.text_of(self.LOC_NAME)
 
     async def is_loaded(self) -> bool:
-        return await self.is_visible(self.EMAIL)
+        return await self.is_visible(self.STEP1)

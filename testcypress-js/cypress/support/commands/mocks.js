@@ -44,7 +44,7 @@ export function installGoogleAutocompleteMock(win) {
 
 // Waits until the component registered its 'place_changed' listener, then fires it.
 Cypress.Commands.add("triggerAutocompletePlaceChanged", () => {
-  cy.window({ log: false })
+  cy.window({ log: false, timeout: 10000 })
     .should((win) => {
       expect(
         win.mockAutocompleteInstance &&

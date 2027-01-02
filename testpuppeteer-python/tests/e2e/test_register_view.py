@@ -29,7 +29,7 @@ class TestRegisterView(BaseLoggedClass):
 
     @classmethod
     def teardown_class(cls) -> None:
-        cls.teardown_test_user()
+        cls.tear_down_test_user()
         super().teardown_class()
 
     async def _open_register(self) -> RegisterPage:
@@ -44,6 +44,16 @@ class TestRegisterView(BaseLoggedClass):
         await reg.enter_password(password)
         await reg.enter_first_name(first_name)
         await reg.enter_last_name(last_name)
+
+    async def _get_error_message_with_wait(self, reg: RegisterPage) -> str:
+        return await self._get_field_error_with_wait(reg.get_error_message)
+
+    async def _get_field_error_with_wait(self, getter) -> str:
+        async def has_text() -> bool:
+            return bool(await getter())
+
+        await self.waiter.wait_until(has_text, "No error message", 5)
+        return await getter()
 
     async def _register_through_step2(self, reg: RegisterPage, location: str) -> None:
         """Continues to step 2, picks a location from the (mocked) autocomplete and submits."""
@@ -63,9 +73,16 @@ class TestRegisterView(BaseLoggedClass):
         self.register_email_for_cleanup(email, BASE_PASSWORD)
 
         await self._fill_step1(reg, email, f"regbase{ts % 100000}", BASE_PASSWORD, BASE_FIRST_NAME, BASE_LAST_NAME)
-        await self._register_through_step2(reg, "Madrid, España")
+        # Inject before step 2 mounts so the component finds window.google right away.
+        await self.inject_autocomplete_mock()
+        await reg.click_continue()
+        await reg.wait_for_step2()
+        assert await reg.is_on_step2(), "Must advance to step 2"
+        await reg.enter_location("Madrid, España")
+        await self.trigger_autocomplete_place_changed()
+        await reg.click_submit()
 
-        await reg.wait_for_verify_email()
+        await self.waiter.wait_for_visible(RegisterPage.VERIFY_MSG, "Verification screen not shown", 10)
         assert await reg.is_verify_email_visible(), "Verification screen must be shown"
 
     async def test_step1_validations(self):
@@ -79,7 +96,7 @@ class TestRegisterView(BaseLoggedClass):
         await self._fill_step1(reg, "", valid_username, BASE_PASSWORD, BASE_FIRST_NAME, BASE_LAST_NAME)
         await reg.click_continue()
         assert await reg.is_on_step1(), "S4: must stay on step 1"
-        error = await reg.wait_for_error_message()
+        error = await self._get_error_message_with_wait(reg)
         assert "email" in error or "obligatorio" in error, "S4: email error"
 
         # S2: invalid email
@@ -88,14 +105,14 @@ class TestRegisterView(BaseLoggedClass):
                                BASE_LAST_NAME)
         await reg.click_continue()
         assert await reg.is_on_step1(), "S2: must stay on step 1"
-        error = await reg.wait_for_error_message()
+        error = await self._get_error_message_with_wait(reg)
         assert "email" in error or "válido" in error, "S2: invalid email error"
 
         # S3: email already in use
         reg = await self._open_register()
         await self._fill_step1(reg, self.test_email, valid_username, BASE_PASSWORD, BASE_FIRST_NAME, BASE_LAST_NAME)
         await reg.click_continue()
-        error = await reg.wait_for_field_error(RegisterPage.EMAIL_ERROR)
+        error = await self._get_field_error_with_wait(reg.get_email_error)
         assert "registrado" in error, "S3: email in use error"
 
         # S5: empty username
@@ -103,14 +120,14 @@ class TestRegisterView(BaseLoggedClass):
         await self._fill_step1(reg, valid_email, "", BASE_PASSWORD, BASE_FIRST_NAME, BASE_LAST_NAME)
         await reg.click_continue()
         assert await reg.is_on_step1(), "S5: must stay on step 1"
-        error = await reg.wait_for_error_message()
+        error = await self._get_error_message_with_wait(reg)
         assert "usuario" in error or "obligatorio" in error, "S5: username error"
 
         # S6: username already in use
         reg = await self._open_register()
         await self._fill_step1(reg, valid_email, self.test_username, BASE_PASSWORD, BASE_FIRST_NAME, BASE_LAST_NAME)
         await reg.click_continue()
-        error = await reg.wait_for_field_error(RegisterPage.USERNAME_ERROR)
+        error = await self._get_field_error_with_wait(reg.get_username_error)
         assert "uso" in error, "S6: username in use error"
 
         # S7: empty first name
@@ -118,7 +135,7 @@ class TestRegisterView(BaseLoggedClass):
         await self._fill_step1(reg, valid_email, valid_username, BASE_PASSWORD, "", BASE_LAST_NAME)
         await reg.click_continue()
         assert await reg.is_on_step1(), "S7: must stay on step 1"
-        error = await reg.wait_for_error_message()
+        error = await self._get_error_message_with_wait(reg)
         assert "nombre" in error, "S7: first name error"
 
         # S8: empty last name
@@ -127,14 +144,14 @@ class TestRegisterView(BaseLoggedClass):
         await reg.click_continue()
         assert await reg.is_on_step1(), "S8: must stay on step 1"
         # The wording varies, so only check that some error is shown.
-        assert await reg.wait_for_error_message(), "S8: last name error must be shown"
+        assert await self._get_error_message_with_wait(reg), "S8: last name error must be shown"
 
         # S9: empty password
         reg = await self._open_register()
         await self._fill_step1(reg, valid_email, valid_username, "", BASE_FIRST_NAME, BASE_LAST_NAME)
         await reg.click_continue()
         assert await reg.is_on_step1(), "S9: must stay on step 1"
-        error = await reg.wait_for_error_message()
+        error = await self._get_error_message_with_wait(reg)
         assert "contraseña" in error or "obligatoria" in error, "S9: empty password error"
 
         # S10: short password (6 characters)
@@ -142,7 +159,7 @@ class TestRegisterView(BaseLoggedClass):
         await self._fill_step1(reg, valid_email, valid_username, "Seg123", BASE_FIRST_NAME, BASE_LAST_NAME)
         await reg.click_continue()
         assert await reg.is_on_step1(), "S10: must stay on step 1"
-        error = await reg.wait_for_error_message()
+        error = await self._get_error_message_with_wait(reg)
         assert "8" in error or "caracteres" in error, "S10: short password error"
 
     async def test_step2_validations_and_long_password(self):
@@ -157,7 +174,7 @@ class TestRegisterView(BaseLoggedClass):
         await reg.wait_for_step2()
         await reg.click_submit()
         assert await reg.is_on_step2(), "S16: must stay on step 2"
-        error = await reg.wait_for_error_message()
+        error = await self._get_error_message_with_wait(reg)
         assert "ubicación" in error or "lista" in error, "S16: location empty error"
 
         # S15: manually typed location, not picked from the list
@@ -169,7 +186,7 @@ class TestRegisterView(BaseLoggedClass):
         await reg.enter_location("Ubicación No Válida")
         await reg.click_submit()
         assert await reg.is_on_step2(), "S15: must stay on step 2"
-        error = await reg.wait_for_error_message()
+        error = await self._get_error_message_with_wait(reg)
         assert "ubicación" in error or "lista" in error, "S15: manual location error"
 
         # S13: password without letters (backend error)
@@ -177,7 +194,7 @@ class TestRegisterView(BaseLoggedClass):
         await self._fill_step1(reg, f"regloc3{ts}@devorapp.test", f"reglocthree{ts % 10000}", "12345678",
                                BASE_FIRST_NAME, BASE_LAST_NAME)
         await self._register_through_step2(reg, "Gijón, España")
-        error = (await reg.wait_for_error_message()).lower()
+        error = (await self._get_error_message_with_wait(reg)).lower()
         assert any(word in error for word in ("letra", "contraseña", "password")), \
             "S13: no-letter password backend error"
 
@@ -186,7 +203,7 @@ class TestRegisterView(BaseLoggedClass):
         await self._fill_step1(reg, f"regloc4{ts}@devorapp.test", f"reglocfour{ts % 10000}", "PasswordNoNum",
                                BASE_FIRST_NAME, BASE_LAST_NAME)
         await self._register_through_step2(reg, "Gijón, España")
-        error = (await reg.wait_for_error_message()).lower()
+        error = (await self._get_error_message_with_wait(reg)).lower()
         assert any(word in error for word in ("número", "number", "contraseña", "password")), \
             "S12: no-number password backend error"
 
@@ -205,5 +222,5 @@ class TestRegisterView(BaseLoggedClass):
         await self.trigger_autocomplete_place_changed()
         await reg.click_submit()
 
-        await reg.wait_for_verify_email()
+        await self.waiter.wait_for_visible(RegisterPage.VERIFY_MSG, "Verification screen not shown", 10)
         assert await reg.is_verify_email_visible(), "S11: verification screen must be shown"

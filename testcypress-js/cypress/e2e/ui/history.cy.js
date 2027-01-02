@@ -3,49 +3,54 @@
 // Same three tests as the Selenium, Playwright and Puppeteer suites (TestHistoryView).
 import { useTestUser } from "../../support/commands/users";
 import HistoryPage from "../../support/pages/HistoryPage";
+import SideMenuPage from "../../support/pages/SideMenuPage";
 import { historyStub, pageStub } from "../../support/factories";
 
-describe("History", () => {
+describe("TestHistoryView", () => {
   const user = useTestUser("hist");
-  const page = new HistoryPage();
   const MAY = "2026-05-15T12:00:00Z";
   const JUNE = "2026-06-15T12:00:00Z";
 
-  // Starts every scenario from a clean session, like the other suites do.
-  function openHistory(history) {
-    cy.clearAppSession();
-    cy.intercept("GET", "**/api/v1/history?*", pageStub(history)).as("getHistory");
+  /** Stubs the history API, logs in (from a clean session) and opens the history page. */
+  function loginGoToHistoryWithMock(history) {
+    cy.intercept("GET", "**/api/v1/history?*", pageStub(history));
     cy.loginAs(user);
-    page.openFromMenu();
-    cy.wait("@getHistory");
+    new SideMenuPage().open().goTo("history");
+    return new HistoryPage();
   }
 
   it("BASE - history page shows several month groups and multiple restaurant cards", () => {
-    openHistory(historyStub(MAY, JUNE));
-    page.expectGroupCount(2);
-    page.toggleGroup("JUNIO 2026").expectCardCount(2); // only the first group starts expanded
+    const page = loginGoToHistoryWithMock(historyStub(MAY, JUNE));
+    page.getGroupCount().should("eq", 2);
+    page.toggleGroup("JUNIO 2026").getCardCount().should("eq", 2); // only the first group starts expanded
   });
 
   it("Empty history (S2), 1 restaurant (S5) and 1 month with several (S3)", () => {
     // S2: empty history
-    openHistory([]);
-    page.expectGroupCount(0).expectCardCount(0);
+    let page = loginGoToHistoryWithMock([]);
+    page.getGroupCount().should("eq", 0);
+    page.getCardCount().should("eq", 0);
 
     // S5: exactly 1 restaurant
-    openHistory(historyStub(MAY, MAY).slice(0, 1));
-    page.expectGroupCount(1).expectCardCount(1);
+    page = loginGoToHistoryWithMock(historyStub(MAY, MAY).slice(0, 1));
+    page.getGroupCount().should("eq", 1);
+    page.getCardCount().should("eq", 1);
 
     // S3: 1 month with several restaurants
-    openHistory(historyStub(MAY, "2026-05-20T12:00:00Z"));
-    page.expectGroupCount(1).expectCardCount(2);
+    page = loginGoToHistoryWithMock(historyStub(MAY, "2026-05-20T12:00:00Z"));
+    page.getGroupCount().should("eq", 1);
+    page.getCardCount().should("eq", 2);
   });
 
   it("S6 - searching in history filters cards; a non-matching term shows 0 cards", () => {
-    openHistory(historyStub(MAY, JUNE));
-    page.toggleGroup("JUNIO 2026").expectCardCount(2);
+    const page = loginGoToHistoryWithMock(historyStub(MAY, JUNE));
+    page.toggleGroup("JUNIO 2026").getCardCount().should("eq", 2);
     page.search("Uno");
-    page.expectGroupCount(1).expectCardCount(1).expectCardName(0, "Restaurante Uno");
-    page.search("zzz_no_match");
-    page.expectGroupCount(0).expectCardCount(0);
+    page.getGroupCount().should("eq", 1);
+    page.getCardCount().should("eq", 1);
+    page.getCardNameAt(0).should("eq", "Restaurante Uno");
+    page.search("zzz_nada_xyzzy_no_match");
+    page.getGroupCount().should("eq", 0);
+    page.getCardCount().should("eq", 0);
   });
 });

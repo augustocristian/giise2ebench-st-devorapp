@@ -42,26 +42,26 @@ print("\n📥 Extracting data from PostgreSQL...")
 try:
     # Users (derived from ratings since there is no users table in the DB)
     query_users = """
-        SELECT user_id, 
+        SELECT user_id,
                COUNT(id) as num_val,
                AVG((quality + price + hygiene + service) / 4.0) as avg_rating
         FROM ratings
         GROUP BY user_id
     """
     users_df = pd.read_sql(query_users, engine)
-    
+
     # Favorites (joining favorites with favorite_lists)
     query_favs = """
-        SELECT l.user_id, f.restaurant_id 
+        SELECT l.user_id, f.restaurant_id
         FROM favorites f
         JOIN favorite_lists l ON f.list_id = l.id
     """
     favs_df = pd.read_sql(query_favs, engine)
-    
+
     # Restaurants (to get place_id)
     query_rests = "SELECT id as rest_id, place_id FROM restaurants"
     restaurants_df = pd.read_sql(query_rests, engine)
-    
+
     # Ratings (target) and history (temporal context)
     query_val = """
         SELECT v.user_id, v.restaurant_id, v.quality, v.price, v.hygiene, v.service,
@@ -82,7 +82,7 @@ if len(val_df) == 0:
 
 # Process temporal context (use visit_date, else val_date)
 val_df["fecha_efectiva"] = pd.to_datetime(val_df["visit_date"].fillna(val_df["val_date"]))
-val_df["es_finde"] = val_df["fecha_efectiva"].dt.dayofweek.isin([5, 6]).astype(int)
+val_df["es_finde"] = val_df["fecha_efectiva"].dt.day_of_week.isin([5, 6]).astype(int)
 
 # Slot: morning (05-12) -> 0, afternoon (12-19) -> 1, night (19-05) -> 2
 def get_franja(hour):
@@ -90,7 +90,7 @@ def get_franja(hour):
     if 5 <= hour < 12: return 0
     elif 12 <= hour < 19: return 1
     else: return 2
-    
+
 val_df["franja"] = val_df["fecha_efectiva"].dt.hour.apply(get_franja)
 
 # Score (Target)
@@ -168,7 +168,7 @@ newly_cached = 0
 for _, row in restaurants_df.iterrows():
     r_idx = rest_mapping[row["rest_id"]]
     place_id = row["place_id"]
-    
+
     if place_id not in places_cache:
         # Extract from Google
         url = f"https://places.googleapis.com/v1/places/{place_id}"
@@ -182,10 +182,10 @@ for _, row in restaurants_df.iterrows():
             elif pl == "PRICE_LEVEL_EXPENSIVE": p_nivel = 2
             elif pl == "PRICE_LEVEL_VERY_EXPENSIVE": p_nivel = 3
             else: p_nivel = 1 # Default
-            
+
             stars = data.get("rating", 3.5)
             types = data.get("types", [])
-            
+
             places_cache[place_id] = {
                 "precio_nivel": p_nivel,
                 "estrellas_google": stars,
@@ -202,13 +202,13 @@ for _, row in restaurants_df.iterrows():
 
     # Process features
     info = places_cache[place_id]
-    
+
     # One-hot vector for tags
     tags_vector = np.zeros(NUM_TAGS, dtype=np.float32)
     for t in info["types"]:
         if t in tag_to_idx:
             tags_vector[tag_to_idx[t]] = 1.0
-            
+
     # If no tag is recognized, use the generic one so the vector is never empty
     if np.sum(tags_vector) == 0 and "restaurant" in tag_to_idx:
         tags_vector[tag_to_idx["restaurant"]] = 1.0
@@ -254,23 +254,23 @@ X_uprof_list, X_ufav_list, X_time_list, y_list = [], [], [], []
 for _, val in val_df.iterrows():
     u_idx = int(val["user_idx"])
     r_idx = int(val["rest_idx"])
-    
+
     # User features
     u_row = users_df[users_df["user_id"] == val["user_id"]].iloc[0]
     u_prof = [
         (u_row["avg_rating"] - 1) / 4.0,
         u_row["num_val"] / max_num_val
     ]
-    
+
     # Restaurant features
     r_feat = rest_features[r_idx]
     r_ctx = [r_feat["precio_norm"], r_feat["estrellas_norm"]]
-    
+
     # Temporal features
     franja_ohe = [0, 0, 0]
     franja_ohe[int(val["franja"])] = 1.0
     time_ctx = [val["es_finde"]] + franja_ohe
-    
+
     X_uid_list.append(u_idx)
     X_rid_list.append(r_idx)
     X_tags_list.append(r_feat["tags_vector"])

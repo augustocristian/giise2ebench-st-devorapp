@@ -34,13 +34,13 @@ FAVORITES_MOCK_JS = """(lists, detail) => {
 }"""
 
 
-def mock_lists(count: int) -> list[dict[str, Any]]:
-    return [{"id": i, "user_id": "uid", "name": f"List {i}", "icon": "Heart"} for i in range(1, count + 1)]
+def get_mock_lists_json(count: int) -> list[dict[str, Any]]:
+    return [{"id": i, "user_id": "uid", "name": f"Lista {i}", "icon": "Heart"} for i in range(1, count + 1)]
 
 
-def mock_detail(list_id: int, list_name: str, restaurant_count: int) -> dict[str, Any]:
+def get_mock_detail_json(list_id: int, list_name: str, restaurant_count: int) -> dict[str, Any]:
     place_ids = [PLACE_A, PLACE_B]
-    names = ["Restaurant One", "Restaurant Two"]
+    names = ["Restaurante Uno", "Restaurante Dos"]
     restaurants = [
         {
             "id": i + 1,
@@ -51,7 +51,7 @@ def mock_detail(list_id: int, list_name: str, restaurant_count: int) -> dict[str
                 "name": names[i % 2],
                 "rating": 4.5,
                 "user_ratings_total": 100,
-                "address": f"Fake Street {i + 1}",
+                "address": f"Calle Ficticia {i + 1}",
                 "main_photo": None,
                 "types": ["restaurant"],
             },
@@ -70,12 +70,12 @@ class TestFavoritesView(BaseLoggedClass):
 
     @classmethod
     def teardown_class(cls) -> None:
-        cls.teardown_test_user()
+        cls.tear_down_test_user()
         super().teardown_class()
 
     async def _login_go_to_favorites_with_mock(self, lists: list, detail: dict) -> FavoritesPage:
-        # Every call starts with a fresh page load (go_to_login), which drops the previous mock.
-        await self.go_to_login()
+        # Every call starts with a fresh page load (clear_session_and_login), which drops the previous mock.
+        await self.clear_session_and_login()
         login = await LoginPage.create(self.page)
         await login.enter_identifier(self.test_email)
         await login.enter_password(self.test_password)
@@ -90,57 +90,62 @@ class TestFavoritesView(BaseLoggedClass):
 
     async def test_base_list_search(self):
         """BASE - several lists, 0 restaurants, with search."""
-        favorites = await self._login_go_to_favorites_with_mock(mock_lists(2), mock_detail(1, "List 1", 0))
+        favorites = await self._login_go_to_favorites_with_mock(
+            get_mock_lists_json(2), get_mock_detail_json(1, "Lista 1", 0))
 
-        assert await favorites.list_count() == 2, "2 lists must be visible"
+        assert await favorites.get_list_count() == 2, "2 lists must be visible"
 
-        await favorites.open_list_by_name("List 1")
-        assert await favorites.restaurant_count() == 0, "The list must be empty"
+        await favorites.open_list_by_name("Lista 1")
+        assert await favorites.get_restaurant_count() == 0, "The list must be empty"
 
         await favorites.search_within("pizza")
-        assert await favorites.restaurant_count() == 0, "The filtered list must stay empty"
+        assert await favorites.get_restaurant_count() == 0, "The filtered list must stay empty"
 
     async def test_empty_cases(self):
         """S2, S3, S6 - empty states and search."""
         # S2: 0 lists -> empty state
         favorites = await self._login_go_to_favorites_with_mock([], {})
-        assert await favorites.list_count() == 0, "S2: there must be 0 lists"
+        assert await favorites.get_list_count() == 0, "S2: there must be 0 lists"
         assert await favorites.is_empty_state_visible(), "S2: the empty-state text must be visible"
 
         # S3: 1 list, 0 restaurants, with search
-        favorites = await self._login_go_to_favorites_with_mock(mock_lists(1), mock_detail(1, "List 1", 0))
-        assert await favorites.list_count() == 1, "S3: there must be 1 list"
-        await favorites.open_list_by_name("List 1")
+        favorites = await self._login_go_to_favorites_with_mock(
+            get_mock_lists_json(1), get_mock_detail_json(1, "Lista 1", 0))
+        assert await favorites.get_list_count() == 1, "S3: there must be 1 list"
+        await favorites.open_list_by_name("Lista 1")
         await favorites.search_within("pizza")
-        assert await favorites.restaurant_count() == 0, "S3: the filtered list must be empty"
+        assert await favorites.get_restaurant_count() == 0, "S3: the filtered list must be empty"
 
         # S6: several lists, 0 restaurants, no search
-        favorites = await self._login_go_to_favorites_with_mock(mock_lists(2), mock_detail(1, "List 1", 0))
-        assert await favorites.list_count() == 2, "S6: there must be 2 lists"
-        await favorites.open_list_by_name("List 1")
+        favorites = await self._login_go_to_favorites_with_mock(
+            get_mock_lists_json(2), get_mock_detail_json(1, "Lista 1", 0))
+        assert await favorites.get_list_count() == 2, "S6: there must be 2 lists"
+        await favorites.open_list_by_name("Lista 1")
         assert await favorites.is_detail_empty_state_visible(), "S6: the empty-list text must be visible"
-        assert await favorites.restaurant_count() == 0, "S6: there must be 0 restaurants"
+        assert await favorites.get_restaurant_count() == 0, "S6: there must be 0 restaurants"
 
     async def test_cases_with_restaurants(self):
         """S4, S5 - lists with restaurants and searches."""
         # S4: several lists, 1 restaurant, with search
-        favorites = await self._login_go_to_favorites_with_mock(mock_lists(2), mock_detail(1, "List 1", 1))
-        await favorites.open_list_by_name("List 1")
-        assert await favorites.restaurant_count() == 1, "S4: there must be 1 restaurant initially"
+        favorites = await self._login_go_to_favorites_with_mock(
+            get_mock_lists_json(2), get_mock_detail_json(1, "Lista 1", 1))
+        await favorites.open_list_by_name("Lista 1")
+        assert await favorites.get_restaurant_count() == 1, "S4: there must be 1 restaurant initially"
 
-        await favorites.search_within("One")
-        assert await favorites.restaurant_count() == 1, "S4: there must still be 1 restaurant"
+        await favorites.search_within("Uno")
+        assert await favorites.get_restaurant_count() == 1, "S4: there must still be 1 restaurant"
 
         await favorites.search_within("zzz_no_match")
-        assert await favorites.restaurant_count() == 0, "S4: there must be 0 restaurants after a failed search"
+        assert await favorites.get_restaurant_count() == 0, "S4: there must be 0 restaurants after a failed search"
 
         # S5: several lists, several restaurants, with search
-        favorites = await self._login_go_to_favorites_with_mock(mock_lists(2), mock_detail(1, "List 1", 2))
-        await favorites.open_list_by_name("List 1")
-        assert await favorites.restaurant_count() == 2, "S5: there must be 2 restaurants initially"
+        favorites = await self._login_go_to_favorites_with_mock(
+            get_mock_lists_json(2), get_mock_detail_json(1, "Lista 1", 2))
+        await favorites.open_list_by_name("Lista 1")
+        assert await favorites.get_restaurant_count() == 2, "S5: there must be 2 restaurants initially"
 
-        await favorites.search_within("Two")
-        assert await favorites.restaurant_count() == 1, "S5: filtering by 'Two' must leave 1 restaurant"
+        await favorites.search_within("Dos")
+        assert await favorites.get_restaurant_count() == 1, "S5: filtering by 'Dos' must leave 1 restaurant"
 
         await favorites.search_within("zzz_no_match")
-        assert await favorites.restaurant_count() == 0, "S5: there must be 0 restaurants after a failed search"
+        assert await favorites.get_restaurant_count() == 0, "S5: there must be 0 restaurants after a failed search"

@@ -1,8 +1,6 @@
 using DevorApp.E2ETests.Common;
 using DevorApp.E2ETests.Pages;
-using Microsoft.Playwright;
 using NUnit.Framework;
-using static Microsoft.Playwright.Assertions;
 
 namespace DevorApp.E2ETests.Tests.E2E;
 
@@ -38,11 +36,11 @@ public class TestRatingView : BaseLoggedClass
     }
 
     [OneTimeTearDown]
-    public async Task CleanupTestUser() => await TeardownTestUserAsync();
+    public async Task CleanupTestUser() => await TearDownTestUserAsync();
 
     private async Task<HistoryPage> LoginAndGoToHistoryAsync()
     {
-        await GoToLoginAsync();
+        await ClearSessionAndLoginAsync();
         var loginPage = await LoginPage.CreateAsync(Page);
         await loginPage.EnterIdentifierAsync(TestEmail!);
         await loginPage.EnterPasswordAsync(TestPassword!);
@@ -60,13 +58,13 @@ public class TestRatingView : BaseLoggedClass
     {
         await page.OpenCardMenuAsync(0);
         await page.ChooseMenuActionAsync("rate");
-        await Page.Locator(TestId.Of("rating-modal")).WaitForAsync();
+        await Waiter.WaitForVisibleAsync(TestId.Of("rating-modal"), "Rating modal did not open", 10);
     }
 
     private async Task SelectStarsAsync(string aspect, int stars)
     {
         if (stars <= 0) return;
-        await Page.Locator(TestId.RatingStar(aspect, stars)).ClickAsync();
+        await Page.Locator(TestId.OfIndexed($"rating-star-{aspect}", stars)).ClickAsync();
     }
 
     private async Task<bool> IsSubmitEnabledAsync() =>
@@ -84,8 +82,9 @@ public class TestRatingView : BaseLoggedClass
     private async Task SubmitRatingAndVerifySuccessAsync()
     {
         await Page.Locator(TestId.Of("rating-submit")).ClickAsync();
-        await Page.Locator(TestId.Of("rating-modal")).WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Hidden });
-        await Expect(Page.Locator(TestId.Toast("success")).First).ToBeVisibleAsync();
+        await Waiter.WaitUntilAsync(async () => !await Page.Locator(TestId.Of("rating-modal")).IsVisibleAsync(),
+            "Rating modal did not close", 10);
+        await Waiter.WaitForToastAsync("success");
     }
 
     [Test]
@@ -106,25 +105,25 @@ public class TestRatingView : BaseLoggedClass
         // S2: quality = 0
         var page = await LoginAndGoToHistoryAsync();
         await OpenRatingModalAsync(page);
-        await FillRatingsAsync(0, 5, 5, 5, "Comment");
+        await FillRatingsAsync(0, 5, 5, 5, "Comentario");
         Assert.That(await IsSubmitEnabledAsync(), Is.False, "S2: submit must be disabled when quality has 0 stars");
 
         // S5: price = 0
         page = await ReloadHistoryAsync();
         await OpenRatingModalAsync(page);
-        await FillRatingsAsync(5, 0, 5, 5, "Comment");
+        await FillRatingsAsync(5, 0, 5, 5, "Comentario");
         Assert.That(await IsSubmitEnabledAsync(), Is.False, "S5: submit must be disabled when price has 0 stars");
 
         // S8: hygiene = 0
         page = await ReloadHistoryAsync();
         await OpenRatingModalAsync(page);
-        await FillRatingsAsync(5, 5, 0, 5, "Comment");
+        await FillRatingsAsync(5, 5, 0, 5, "Comentario");
         Assert.That(await IsSubmitEnabledAsync(), Is.False, "S8: submit must be disabled when hygiene has 0 stars");
 
         // S11: service = 0
         page = await ReloadHistoryAsync();
         await OpenRatingModalAsync(page);
-        await FillRatingsAsync(5, 5, 5, 0, "Comment");
+        await FillRatingsAsync(5, 5, 5, 0, "Comentario");
         Assert.That(await IsSubmitEnabledAsync(), Is.False, "S11: submit must be disabled when service has 0 stars");
 
         // S14: empty comment is accepted
@@ -142,7 +141,7 @@ public class TestRatingView : BaseLoggedClass
         // S3 & S7: quality = 1, price = 3 (rest at the base value 5)
         var page = await LoginAndGoToHistoryAsync();
         await OpenRatingModalAsync(page);
-        await FillRatingsAsync(1, 3, 5, 5, "Comment");
+        await FillRatingsAsync(1, 3, 5, 5, "Comentario");
         Assert.That(await IsSubmitEnabledAsync(), Is.True, "S3/S7: submit must be enabled");
         await SubmitRatingAndVerifySuccessAsync();
 
@@ -150,7 +149,7 @@ public class TestRatingView : BaseLoggedClass
         await EnsureHistoryEntry();
         page = await ReloadHistoryAsync();
         await OpenRatingModalAsync(page);
-        await FillRatingsAsync(3, 1, 5, 5, "Comment");
+        await FillRatingsAsync(3, 1, 5, 5, "Comentario");
         Assert.That(await IsSubmitEnabledAsync(), Is.True, "S4/S6: submit must be enabled");
         await SubmitRatingAndVerifySuccessAsync();
 
@@ -158,7 +157,7 @@ public class TestRatingView : BaseLoggedClass
         await EnsureHistoryEntry();
         page = await ReloadHistoryAsync();
         await OpenRatingModalAsync(page);
-        await FillRatingsAsync(5, 5, 1, 3, "Comment");
+        await FillRatingsAsync(5, 5, 1, 3, "Comentario");
         Assert.That(await IsSubmitEnabledAsync(), Is.True, "S9/S13: submit must be enabled");
         await SubmitRatingAndVerifySuccessAsync();
 
@@ -166,7 +165,7 @@ public class TestRatingView : BaseLoggedClass
         await EnsureHistoryEntry();
         page = await ReloadHistoryAsync();
         await OpenRatingModalAsync(page);
-        await FillRatingsAsync(5, 5, 3, 1, "Comment");
+        await FillRatingsAsync(5, 5, 3, 1, "Comentario");
         Assert.That(await IsSubmitEnabledAsync(), Is.True, "S10/S12: submit must be enabled");
         await SubmitRatingAndVerifySuccessAsync();
     }

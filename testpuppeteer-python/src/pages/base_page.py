@@ -1,24 +1,20 @@
-"""Base class of the page objects.
+"""Base class of the page objects, mirroring ``BasePage.java``.
 
-Concrete pages locate elements only through ``TestId`` selectors. Puppeteer's
-Locators auto-wait, so pages call them directly. ``__init__`` cannot be a
-coroutine, so every page is built with the async ``create`` factory, which
-waits for the page-specific readiness condition.
+Concrete pages locate elements only through ``TestId`` selectors. ``__init__``
+cannot be a coroutine, so every page is built with the async ``create`` factory,
+which does the waits of the Java constructor.
 """
-import asyncio
-import time
-from collections.abc import Awaitable, Callable
 from typing import Self
 
-from src.browser import ElementTimeoutError, Locator, Page
-
-POLL_INTERVAL_S = 0.1
-DEFAULT_WAIT_S = 10.0
+from src.browser import Locator, Page
+from src.utils.click import Click
+from src.utils.waiter import Waiter
 
 
 class BasePage:
     def __init__(self, page: Page) -> None:
         self.page = page
+        self.waiter = Waiter(page)
 
     @classmethod
     async def create(cls, page: Page) -> Self:
@@ -39,44 +35,20 @@ class BasePage:
         await self.locator(selector).fill(text)
 
     async def click(self, selector: str) -> None:
-        await self.locator(selector).click()
+        await Click.element(self.waiter, self.locator(selector))
 
     async def is_visible(self, selector: str) -> bool:
         return await self.locator(selector).is_visible()
 
-    @staticmethod
-    def any_of(*selectors: str) -> str:
-        """Selector matching any of the given ones (CSS union)."""
-        return ", ".join(selectors)
-
-    @staticmethod
-    async def text_or_empty(locator: Locator) -> str:
+    async def text_of(self, selector: str) -> str:
         """Text of the first match, or an empty string when there is none."""
+        locator = self.locator(selector)
         if await locator.count() == 0:
             return ""
         return await locator.first().text()
 
-    @staticmethod
-    async def wait_hidden(locator: Locator) -> None:
-        """Waits until the locator is hidden or absent."""
-        await locator.first().wait_for("hidden")
+    async def wait_hidden(self, selector: str, error_message: str) -> None:
+        async def hidden() -> bool:
+            return not await self.locator(selector).is_visible()
 
-    @staticmethod
-    async def wait_until(
-        condition: Callable[[], Awaitable[bool]],
-        description: str,
-        timeout_s: float = DEFAULT_WAIT_S,
-    ) -> None:
-        """Polls an async condition until it holds or the timeout expires."""
-        deadline = time.monotonic() + timeout_s
-        while not await condition():
-            if time.monotonic() > deadline:
-                raise ElementTimeoutError(f"Timed out after {timeout_s}s waiting for: {description}")
-            await asyncio.sleep(POLL_INTERVAL_S)
-
-    async def wait_for_count(self, locator: Locator, expected: int) -> None:
-        """Waits until the locator matches exactly ``expected`` elements."""
-        async def matches() -> bool:
-            return await locator.count() == expected
-
-        await self.wait_until(matches, f"{locator} to match {expected} elements")
+        await self.waiter.wait_until(hidden, error_message)

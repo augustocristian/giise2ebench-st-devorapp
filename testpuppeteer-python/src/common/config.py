@@ -34,8 +34,8 @@ def get_sut_frontend_url(properties: dict) -> str:
 
 
 def is_headed() -> bool:
-    """The browser is visible unless HEADLESS=true (or 1/yes) is set."""
-    return os.environ.get("HEADLESS", "").strip().lower() not in ("1", "true", "yes")
+    """The browser is visible unless HEADLESS=true is set."""
+    return os.environ.get("HEADLESS", "").lower() != "true"
 
 
 def get_tjob_name() -> str:

@@ -1,7 +1,7 @@
 """Tests for app.core.security: create_access_token and get_current_user."""
 import pytest
 from datetime import timedelta
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 import jwt
 from fastapi import HTTPException

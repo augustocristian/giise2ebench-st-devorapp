@@ -22,8 +22,8 @@ public class SideMenuPage : BasePage
 
     public async Task<SideMenuPage> OpenAsync()
     {
-        await Hamburger.ClickAsync();
-        await Drawer.WaitForAsync();
+        await ClickAsync(Hamburger);
+        await Waiter.WaitForSideMenuDrawerAsync();
         return this;
     }
 
@@ -32,14 +32,14 @@ public class SideMenuPage : BasePage
     /// <summary>Clicks a menu entry: home, recommend, favorites, saved, history or ratings.</summary>
     public async Task<SideMenuPage> GoToAsync(string entry)
     {
-        await Page.Locator(TestId.SideMenu(entry)).ClickAsync();
+        await ClickAsync(ByTestId($"side-menu-{entry}"));
         return this;
     }
 
     /// <summary>Clicks the theme button: "light" or "dark".</summary>
     public async Task<SideMenuPage> ClickThemeAsync(string theme)
     {
-        await ByTestId($"theme-{theme}").ClickAsync();
+        await ClickAsync(ByTestId($"theme-{theme}"));
         return this;
     }
 
@@ -50,7 +50,7 @@ public class SideMenuPage : BasePage
     /// <summary>Clicks the font-size button: "S", "M" or "L".</summary>
     public async Task<SideMenuPage> ClickFontSizeAsync(string size)
     {
-        await ByTestId($"font-size-{size.ToLowerInvariant()}").ClickAsync();
+        await ClickAsync(ByTestId($"font-size-{size.ToLowerInvariant()}"));
         return this;
     }
 

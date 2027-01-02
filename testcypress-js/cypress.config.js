@@ -34,6 +34,8 @@ module.exports = defineConfig({
     supportFile: "cypress/support/e2e.js",
     retries: { runMode: 1, openMode: 0 },
     video: false,
+    // Same 20 s as the Waiter of the other suites.
+    defaultCommandTimeout: 20000,
     setupNodeEvents(on, config) {
       if (process.env.CI) on("after:spec", writeJunit);
       return config;

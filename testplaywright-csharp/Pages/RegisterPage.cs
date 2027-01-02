@@ -1,5 +1,4 @@
 using Microsoft.Playwright;
-using static Microsoft.Playwright.Assertions;
 
 namespace DevorApp.E2ETests.Pages;
 
@@ -21,6 +20,7 @@ public class RegisterPage : BasePage
     private ILocator SubmitBtn => ByTestId("register-submit");
     private ILocator BackBtn => ByTestId("register-back");
 
+    private ILocator Step1 => ByTestId("register-step1");
     private ILocator StepLabel => ByTestId("register-step-label");
     private ILocator StepError => ByTestId("register-step-error");
     private ILocator ErrorMsg => ByTestId("register-message-error");
@@ -35,87 +35,87 @@ public class RegisterPage : BasePage
 
     public static Task<RegisterPage> CreateAsync(IPage page) => InitAsync(new RegisterPage(page));
 
-    protected override Task WaitReadyAsync() => Email.WaitForAsync();
+    protected override Task WaitReadyAsync() => Waiter.WaitForRegisterPageAsync();
 
     public async Task<RegisterPage> EnterEmailAsync(string email)
     {
-        await Email.FillAsync(email);
+        await FillAsync(Email, email);
         return this;
     }
 
     public async Task<RegisterPage> EnterUsernameAsync(string username)
     {
-        await Username.FillAsync(username);
+        await FillAsync(Username, username);
         return this;
     }
 
     public async Task<RegisterPage> EnterPasswordAsync(string password)
     {
-        await Password.FillAsync(password);
+        await FillAsync(Password, password);
         return this;
     }
 
     public async Task<RegisterPage> EnterFirstNameAsync(string firstName)
     {
-        await FirstName.FillAsync(firstName);
+        await FillAsync(FirstName, firstName);
         return this;
     }
 
     public async Task<RegisterPage> EnterLastNameAsync(string lastName)
     {
-        await LastName.FillAsync(lastName);
+        await FillAsync(LastName, lastName);
         return this;
     }
 
     public async Task<RegisterPage> ClickContinueAsync()
     {
-        await ContinueBtn.ClickAsync();
+        await ClickAsync(ContinueBtn);
         return this;
     }
 
     public async Task<RegisterPage> ClickUseGpsAsync()
     {
-        await GpsBtn.ClickAsync();
+        await ClickAsync(GpsBtn);
         return this;
     }
 
     /// <summary>Types a location without picking it from the autocomplete dropdown.</summary>
     public async Task<RegisterPage> EnterLocationAsync(string location)
     {
-        await Location.FillAsync(location);
+        await FillAsync(Location, location);
         return this;
     }
 
     public async Task<RegisterPage> ClickSubmitAsync()
     {
-        await SubmitBtn.ClickAsync();
+        await ClickAsync(SubmitBtn);
         return this;
     }
 
     public async Task<RegisterPage> ClickBackAsync()
     {
-        await BackBtn.ClickAsync();
+        await ClickAsync(BackBtn);
         return this;
     }
 
     public async Task<RegisterPage> WaitForStep2Async()
     {
-        await Expect(StepLabel).ToContainTextAsync("Paso 2 de 2");
+        await Waiter.WaitUntilAsync(IsOnStep2Async, "Register page did not advance to step 2");
         return this;
     }
 
     /// <summary>Step 1 validation banner, or else the API / step 2 error message.</summary>
     public async Task<string> GetErrorMessageAsync()
     {
-        var step = await TextOrEmptyAsync(StepError);
-        return step.Length == 0 ? await TextOrEmptyAsync(ErrorMsg) : step;
+        var step = await TextOfAsync(StepError);
+        return step.Length == 0 ? await TextOfAsync(ErrorMsg) : step;
     }
 
-    public Task<string> GetEmailErrorAsync() => TextOrEmptyAsync(EmailError);
-    public Task<string> GetUsernameErrorAsync() => TextOrEmptyAsync(UserError);
-    public async Task<bool> IsOnStep1Async() => (await TextOrEmptyAsync(StepLabel)).Contains("Paso 1 de 2");
-    public async Task<bool> IsOnStep2Async() => (await TextOrEmptyAsync(StepLabel)).Contains("Paso 2 de 2");
-    public Task<bool> IsVerifyEmailVisibleAsync() => VerifyMsg.IsVisibleAsync();
-    public Task<string> GetDetectedLocationTextAsync() => TextOrEmptyAsync(LocName);
-    public Task<bool> IsLoadedAsync() => Email.IsVisibleAsync();
+    public Task<string> GetEmailErrorAsync() => TextOfAsync(EmailError);
+    public Task<string> GetUsernameErrorAsync() => TextOfAsync(UserError);
+    public async Task<bool> IsOnStep1Async() => (await TextOfAsync(StepLabel)).Contains("Paso 1 de 2");
+    public async Task<bool> IsOnStep2Async() => (await TextOfAsync(StepLabel)).Contains("Paso 2 de 2");
+    public Task<bool> IsVerifyEmailVisibleAsync() => IsVisibleAsync(VerifyMsg);
+    public Task<string> GetDetectedLocationTextAsync() => TextOfAsync(LocName);
+    public Task<bool> IsLoadedAsync() => IsVisibleAsync(Step1);
 }

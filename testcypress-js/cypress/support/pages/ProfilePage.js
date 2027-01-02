@@ -1,128 +1,165 @@
-import { TID } from "../testids";
-import { installGoogleAutocompleteMock } from "../commands/mocks";
+import BasePage from "./BasePage";
+import { TID, TestId } from "../testids";
+import { Click } from "../utils/Click";
+import { Waiter } from "../utils/Waiter";
 
 const P = TID.profile;
+const TOAST_SUCCESS = TestId.of(TID.shared.toastSuccess);
+const TOAST_ERROR = TestId.of(TID.shared.toastError);
 
 // Each profile section is a card with its own edit / submit / cancel buttons.
-class ProfilePage {
-  /** The autocomplete mock is only needed by the location card. */
-  visit({ withAutocompleteMock = false } = {}) {
-    cy.visit("/profile", withAutocompleteMock ? { onBeforeLoad: installGoogleAutocompleteMock } : {});
-    cy.tid(P.cardPersonal).should("be.visible");
-    cy.tid(P.headerEmail).should("not.be.empty");
+class ProfilePage extends BasePage {
+  constructor() {
+    super();
+    Waiter.waitForProfilePage();
+  }
+
+  /** Text of a card: personal, location, email, security or danger. */
+  getCardText(card) {
+    return this.textOf(TestId.of(`profile-card-${card}`));
+  }
+
+  #clickId(id) {
+    this.click(TestId.of(id));
     return this;
   }
 
-  expectCardText(cardId, text) {
-    cy.tid(cardId).should("contain.text", text);
-    return this;
-  }
-
-  expectCardNotText(cardId, text) {
-    cy.tid(cardId).should("not.contain.text", text);
+  #fillId(id, value) {
+    this.fill(TestId.of(id), value);
     return this;
   }
 
   // Personal info
   editPersonalInfo() {
-    cy.tid(P.personalEdit).click();
-    return this;
-  }
-
-  fillPersonalInfo(firstName, lastName) {
-    cy.tid(P.personalFirstName).fill(firstName);
-    cy.tid(P.personalLastName).fill(lastName);
-    return this;
+    return this.#clickId(P.personalEdit);
   }
 
   savePersonalInfo() {
-    cy.tid(P.personalSave).click();
-    return this;
+    return this.#clickId(P.personalSave);
   }
 
   cancelPersonalInfo() {
-    cy.tid(P.personalCancel).click();
-    return this;
+    return this.#clickId(P.personalCancel);
+  }
+
+  fillFirstName(value) {
+    return this.#fillId(P.personalFirstName, value);
+  }
+
+  fillLastName(value) {
+    return this.#fillId(P.personalLastName, value);
   }
 
   // Location
   editLocation() {
-    cy.tid(P.locationEdit).click();
-    return this;
-  }
-
-  typeLocation(text) {
-    cy.tid(P.locationInput).fill(text);
-    return this;
+    return this.#clickId(P.locationEdit);
   }
 
   saveLocation() {
-    cy.tid(P.locationSave).click();
-    return this;
+    return this.#clickId(P.locationSave);
   }
 
-  // Email
+  fillLocation(value) {
+    return this.#fillId(P.locationInput, value);
+  }
+
+  // Email change
   openEmailChange() {
-    cy.tid(P.emailEdit).click();
-    return this;
+    return this.#clickId(P.emailEdit);
   }
 
-  /** Fills and submits the email form. */
-  changeEmail(newEmail, password) {
-    cy.tid(P.emailInput).fill(newEmail);
-    cy.tid(P.emailPassword).fill(password);
-    cy.tid(P.emailSubmit).click();
-    return this;
+  fillNewEmail(email) {
+    return this.#fillId(P.emailInput, email);
   }
 
-  // Password
+  fillEmailPassword(password) {
+    return this.#fillId(P.emailPassword, password);
+  }
+
+  submitEmailChange() {
+    return this.#clickId(P.emailSubmit);
+  }
+
+  newEmailInput() {
+    return cy.get(TestId.of(P.emailInput));
+  }
+
+  emailPasswordInput() {
+    return cy.get(TestId.of(P.emailPassword));
+  }
+
+  // Password change
   openPasswordChange() {
-    cy.tid(P.securityEdit).click();
-    return this;
+    return this.#clickId(P.securityEdit);
   }
 
-  /** Fills and submits the password form. */
-  changePassword(current, next, confirm = next) {
-    cy.tid(P.securityCurrent).fill(current);
-    cy.tid(P.securityNew).fill(next);
-    cy.tid(P.securityConfirm).fill(confirm);
-    cy.tid(P.securitySubmit).click();
-    return this;
+  submitPasswordChange() {
+    return this.#clickId(P.securitySubmit);
+  }
+
+  currentPasswordInput() {
+    return cy.get(TestId.of(P.securityCurrent));
+  }
+
+  newPasswordInput() {
+    return cy.get(TestId.of(P.securityNew));
+  }
+
+  fillPasswordChange(current, newPassword, confirm) {
+    this.#fillId(P.securityCurrent, current);
+    this.#fillId(P.securityNew, newPassword);
+    return this.#fillId(P.securityConfirm, confirm);
   }
 
   // Account deletion
   openDeleteAccount() {
-    cy.tid(P.dangerOpen).click();
-    return this;
+    return this.#clickId(P.dangerOpen);
   }
 
   fillDeleteConfirm(text) {
-    cy.tid(P.dangerConfirmInput).fill(text);
-    return this;
+    return this.#fillId(P.dangerConfirmInput, text);
   }
 
   submitDeleteAccount() {
-    cy.tid(P.dangerSubmit).click();
-    return this;
+    return this.#clickId(P.dangerSubmit);
   }
 
-  expectDeleteEnabled(enabled) {
-    cy.tid(P.dangerSubmit).should(enabled ? "be.enabled" : "be.disabled");
-    return this;
+  isDeleteButtonEnabled() {
+    return cy.isEnabled(TestId.of(P.dangerSubmit));
   }
 
   // Toasts
-  expectToast(type, text) {
-    cy.tid(TID.shared.toast(type)).should("be.visible");
-    if (text) cy.tid(TID.shared.toast(type)).should("contain.text", text);
-    return this;
+  hasSuccessToast() {
+    return this.isVisible(TOAST_SUCCESS);
   }
 
-  /** Clicking a toast dismisses it, so the next scenario of the same test only sees its own toast. */
-  dismissToast(type) {
-    cy.tid(TID.shared.toast(type)).last().click();
-    // A dismissed toast keeps its element while it animates out (class "removing"); only a live one counts.
-    cy.get(`[data-testid="${TID.shared.toast(type)}"]:not(.removing)`).should("not.exist");
+  getSuccessToastText() {
+    return cy.lastTextOf(TOAST_SUCCESS);
+  }
+
+  hasErrorToast() {
+    return this.isVisible(TOAST_ERROR);
+  }
+
+  getErrorToastText() {
+    return cy.lastTextOf(TOAST_ERROR);
+  }
+
+  /** Returns once the toast is gone. */
+  dismissSuccessToast() {
+    return this.#dismissLast(TOAST_SUCCESS);
+  }
+
+  dismissErrorToast() {
+    return this.#dismissLast(TOAST_ERROR);
+  }
+
+  #dismissLast(selector) {
+    cy.countOf(selector).then((count) => {
+      if (count > 0) Click.element(cy.get(selector).last());
+    });
+    // The click alone does not close the toast: wait until it expires
+    Waiter.waitUntil((doc) => Cypress.$(doc).find(selector).length === 0, "Toast did not disappear");
     return this;
   }
 }

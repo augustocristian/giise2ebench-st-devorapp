@@ -27,14 +27,14 @@ public class TestLogin : BaseLoggedClass
     }
 
     [OneTimeTearDown]
-    public async Task CleanupTestUser() => await TeardownTestUserAsync();
+    public async Task CleanupTestUser() => await TearDownTestUserAsync();
 
     /// <summary>S7 — valid credentials redirect the user to /home.</summary>
     [Test]
     [Description("Valid credentials redirect the user to the home page (S7)")]
     public async Task TestSuccessfulLogin()
     {
-        await GoToLoginAsync();
+        await ClearSessionAndLoginAsync();
         var loginPage = await LoginPage.CreateAsync(Page);
         await loginPage.EnterIdentifierAsync(TestEmail!);
         await loginPage.EnterPasswordAsync(Password);
@@ -45,11 +45,11 @@ public class TestLogin : BaseLoggedClass
 
     /// <summary>BASE, S3–S6, S8 — empty fields and wrong password are rejected with an error.</summary>
     [Test]
-    [Description("Empty fields (BASE, S3–S6) and wrong password (S8) trigger validation errors")]
+    [Description("Empty fields (BASE, S3-S6) and wrong password (S8) trigger validation errors")]
     public async Task TestLoginValidationErrors()
     {
         // 1. BASE: existing email, empty password
-        await GoToLoginAsync();
+        await ClearSessionAndLoginAsync();
         var page = await LoginPage.CreateAsync(Page);
         await page.EnterIdentifierAsync(TestEmail!);
         await page.EnterPasswordAsync("");
@@ -57,7 +57,7 @@ public class TestLogin : BaseLoggedClass
         Assert.That(await page.HasErrorMessageAsync(), Is.True, "Error message must show for empty password (BASE)");
 
         // 2. S3: non-existing email, empty password
-        await GoToLoginAsync();
+        await ClearSessionAndLoginAsync();
         page = await LoginPage.CreateAsync(Page);
         await page.EnterIdentifierAsync("nonexistent@devorapp.test");
         await page.EnterPasswordAsync("");
@@ -66,7 +66,7 @@ public class TestLogin : BaseLoggedClass
             "Error message must show for non-existing email and empty password (S3)");
 
         // 3. S4: existing username, empty password
-        await GoToLoginAsync();
+        await ClearSessionAndLoginAsync();
         page = await LoginPage.CreateAsync(Page);
         await page.EnterIdentifierAsync(TestUsername!);
         await page.EnterPasswordAsync("");
@@ -75,7 +75,7 @@ public class TestLogin : BaseLoggedClass
             "Error message must show for existing username and empty password (S4)");
 
         // 4. S5: non-existing username, empty password
-        await GoToLoginAsync();
+        await ClearSessionAndLoginAsync();
         page = await LoginPage.CreateAsync(Page);
         await page.EnterIdentifierAsync("nonexistentuser");
         await page.EnterPasswordAsync("");
@@ -84,7 +84,7 @@ public class TestLogin : BaseLoggedClass
             "Error message must show for non-existing username and empty password (S5)");
 
         // 5. S6: both fields empty
-        await GoToLoginAsync();
+        await ClearSessionAndLoginAsync();
         page = await LoginPage.CreateAsync(Page);
         await page.EnterIdentifierAsync("");
         await page.EnterPasswordAsync("");
@@ -92,7 +92,7 @@ public class TestLogin : BaseLoggedClass
         Assert.That(await page.HasErrorMessageAsync(), Is.True, "Error message must show when both fields are empty (S6)");
 
         // 6. S8: correct identifier, wrong password
-        await GoToLoginAsync();
+        await ClearSessionAndLoginAsync();
         page = await LoginPage.CreateAsync(Page);
         await page.EnterIdentifierAsync(TestEmail!);
         await page.EnterPasswordAsync("WrongPassword99!");

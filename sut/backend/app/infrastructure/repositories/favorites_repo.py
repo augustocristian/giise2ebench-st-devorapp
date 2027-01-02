@@ -1,4 +1,3 @@
-from datetime import datetime, timezone
 from typing import List, Optional
 
 from sqlalchemy.orm import Session
@@ -36,10 +35,10 @@ def delete_list(db: Session, list_id: int, user_id: str) -> bool:
     favorites_list = get_list_by_id(db, list_id, user_id)
     if not favorites_list:
         return False
-    
+
     # Delete favorites tied to the list
     db.query(Favorite).filter(Favorite.list_id == list_id).delete(synchronize_session=False)
-    
+
     # Delete the list
     db.delete(favorites_list)
     db.commit()
@@ -83,7 +82,7 @@ def get_favorite_by_place(db: Session, list_id: int, place_id: str) -> Optional[
     restaurant = restaurant_repo.get_restaurant_by_place_id(db, place_id)
     if not restaurant:
         return None
-        
+
     return db.query(Favorite).filter(
         Favorite.list_id == list_id,
         Favorite.restaurant_id == restaurant.id
@@ -93,7 +92,7 @@ def get_favorite_by_place(db: Session, list_id: int, place_id: str) -> Optional[
 def add_favorite(db: Session, list_id: int, place_id: str) -> Favorite:
     """Add a restaurant to a favorites list."""
     restaurant_id = restaurant_repo.get_or_create_restaurant(db, place_id)
-    
+
     fav = Favorite(
         list_id=list_id,
         restaurant_id=restaurant_id,

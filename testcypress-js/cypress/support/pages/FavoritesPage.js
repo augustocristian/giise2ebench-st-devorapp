@@ -1,43 +1,61 @@
-import { TID } from "../testids";
-import SideMenuPage from "./SideMenuPage";
+import BasePage from "./BasePage";
+import { TID, TestId } from "../testids";
+import { Click } from "../utils/Click";
+import { Waiter } from "../utils/Waiter";
 
-class FavoritesPage {
-  openFromMenu() {
-    new SideMenuPage().open();
-    cy.tid(TID.sideMenu.favorites).click();
-    cy.tid(TID.favorites.loading).should("not.exist");
+const F = TID.favorites;
+const LIST_CARDS = TestId.of(F.listCard);
+const LIST_NAME = TestId.of(F.listName);
+const LIST_OPEN = TestId.of(F.listOpen);
+const RESTAURANT_CARDS = TestId.of(TID.shared.restaurantCard);
+const EMPTY_LISTS = TestId.of(F.empty);
+const EMPTY_DETAIL = TestId.of(F.detailEmpty);
+const SEARCH_INPUT = TestId.of(F.search);
+const LOADING = TestId.of(F.loading);
+const DETAIL_LOADING = TestId.of(F.detailLoading);
+
+class FavoritesPage extends BasePage {
+  constructor() {
+    super();
+    Waiter.waitForFavoritesPage();
+    cy.get(LOADING).should("not.exist");
+  }
+
+  getListCount() {
+    return cy.countOf(LIST_CARDS);
+  }
+
+  openListAt(index) {
+    return this.#openList(cy.get(LIST_CARDS).eq(index));
+  }
+
+  /** Opens the list whose name contains `name` (case-insensitive). */
+  openListByName(name) {
+    const matches = (i, card) => Cypress.$(card).find(LIST_NAME).text().toLowerCase().includes(name.toLowerCase());
+    return this.#openList(cy.get(LIST_CARDS).filter(matches).first());
+  }
+
+  #openList(card) {
+    Click.element(card.find(LIST_OPEN));
+    Waiter.waitForVisible(SEARCH_INPUT, "Search input in list detail did not appear");
+    cy.get(DETAIL_LOADING).should("not.exist");
     return this;
   }
 
-  expectListCount(count) {
-    cy.tid(TID.favorites.listCard).should(count === 0 ? "not.exist" : "have.length", count);
-    return this;
+  getRestaurantCount() {
+    return cy.countOf(RESTAURANT_CARDS);
   }
 
-  expectEmptyState() {
-    cy.tid(TID.favorites.empty).should("be.visible");
-    return this;
+  isEmptyStateVisible() {
+    return this.isVisible(EMPTY_LISTS);
   }
 
-  openList(name) {
-    cy.contains(`[data-testid="${TID.favorites.listCard}"]`, name).click();
-    cy.tid(TID.favorites.search).should("be.visible");
-    cy.tid(TID.favorites.detailLoading).should("not.exist");
-    return this;
-  }
-
-  expectRestaurantCount(count) {
-    cy.tid(TID.shared.restaurantCard).should(count === 0 ? "not.exist" : "have.length", count);
-    return this;
-  }
-
-  expectDetailEmpty() {
-    cy.tid(TID.favorites.detailEmpty).should("be.visible");
-    return this;
+  isDetailEmptyStateVisible() {
+    return this.isVisible(EMPTY_DETAIL);
   }
 
   searchWithin(text) {
-    cy.tid(TID.favorites.search).fill(text);
+    this.fill(SEARCH_INPUT, text);
     return this;
   }
 }

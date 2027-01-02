@@ -18,21 +18,21 @@ public class ProfilePage : BasePage
 
     public static Task<ProfilePage> CreateAsync(IPage page) => InitAsync(new ProfilePage(page));
 
-    protected override Task WaitReadyAsync() => Page.Locator(TestId.ProfileCard("personal")).WaitForAsync();
+    protected override Task WaitReadyAsync() => Waiter.WaitForProfilePageAsync();
 
     /// <summary>Full text of a card: personal, location, email, security or danger.</summary>
     public async Task<string> GetCardTextAsync(string card) =>
-        await Page.Locator(TestId.ProfileCard(card)).TextContentAsync() ?? "";
+        await ByTestId($"profile-card-{card}").TextContentAsync() ?? "";
 
     private async Task<ProfilePage> ClickIdAsync(string id)
     {
-        await ByTestId(id).ClickAsync();
+        await ClickAsync(ByTestId(id));
         return this;
     }
 
     private async Task<ProfilePage> FillIdAsync(string id, string value)
     {
-        await ByTestId(id).FillAsync(value);
+        await FillAsync(ByTestId(id), value);
         return this;
     }
 
@@ -76,15 +76,12 @@ public class ProfilePage : BasePage
     public Task<bool> IsDeleteButtonEnabledAsync() => ByTestId("profile-danger-submit").IsEnabledAsync();
 
     // Toasts
-    public Task<bool> HasSuccessToastAsync() => ToastSuccess.First.IsVisibleAsync();
+    public Task<bool> HasSuccessToastAsync() => IsVisibleAsync(ToastSuccess);
     public Task<string> GetSuccessToastTextAsync() => LastTextAsync(ToastSuccess);
-    public Task<bool> HasErrorToastAsync() => ToastError.First.IsVisibleAsync();
+    public Task<bool> HasErrorToastAsync() => IsVisibleAsync(ToastError);
     public Task<string> GetErrorToastTextAsync() => LastTextAsync(ToastError);
     public Task<ProfilePage> DismissSuccessToastAsync() => DismissLastAsync(ToastSuccess);
     public Task<ProfilePage> DismissErrorToastAsync() => DismissLastAsync(ToastError);
-
-    /// <summary>Waits for a toast of the given type: success or error.</summary>
-    public Task WaitForToastAsync(string type) => Page.Locator(TestId.Toast(type)).First.WaitForAsync();
 
     private static async Task<string> LastTextAsync(ILocator locator)
     {
@@ -95,7 +92,9 @@ public class ProfilePage : BasePage
     private async Task<ProfilePage> DismissLastAsync(ILocator locator)
     {
         var count = await locator.CountAsync();
-        if (count > 0) await locator.Nth(count - 1).ClickAsync();
+        if (count > 0) await ClickAsync(locator.Nth(count - 1));
+        // The click alone does not close the toast: wait until it expires
+        await WaitHiddenAsync(locator, "Toast did not disappear");
         return this;
     }
 }

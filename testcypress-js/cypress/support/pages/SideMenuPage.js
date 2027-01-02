@@ -1,43 +1,53 @@
-import { TID } from "../testids";
+import BasePage from "./BasePage";
+import { TID, TestId } from "../testids";
+import { Waiter } from "../utils/Waiter";
 
 const M = TID.sideMenu;
+const HAMBURGER = TestId.of(M.open);
+const DRAWER = TestId.of(M.drawer);
+const HTML_TAG = "html";
 
-class SideMenuPage {
+class SideMenuPage extends BasePage {
   open() {
-    cy.tid(M.open).click();
-    cy.tid(M.drawer).should("be.visible");
+    this.click(HAMBURGER);
+    Waiter.waitForSideMenuDrawer();
     return this;
   }
 
-  selectTheme(name) {
-    cy.tid(M.theme(name)).click();
+  isOpen() {
+    return this.isVisible(DRAWER);
+  }
+
+  /** `entry`: home, recommend, favorites, saved, history or ratings. */
+  goTo(entry) {
+    this.click(TestId.of(M.entry(entry)));
     return this;
   }
 
-  selectFontSize(size) {
-    cy.tid(M.fontSize(size)).click();
+  clickTheme(theme) {
+    this.click(TestId.of(M.theme(theme)));
     return this;
   }
 
-  expectLightTheme() {
-    cy.get("html").should("have.attr", "data-theme", "light");
+  isThemeActive(theme) {
+    return cy.hasClassOf(TestId.of(M.theme(theme)), "active");
+  }
+
+  getHtmlDataTheme() {
+    return cy.attrOf(HTML_TAG, "data-theme");
+  }
+
+  clickFontSize(size) {
+    this.click(TestId.of(M.fontSize(size)));
     return this;
   }
 
-  /** The dark theme is the default: it removes `data-theme` from <html>. */
-  expectDarkTheme() {
-    cy.get("html").should("not.have.attr", "data-theme");
-    return this;
+  isFontSizeActive(size) {
+    return cy.hasClassOf(TestId.of(M.fontSize(size)), "active");
   }
 
-  expectHtmlFontSize(size) {
-    cy.get("html").should("have.attr", "data-font-size", size);
-    return this;
-  }
-
-  expectFontSizeActive(size) {
-    cy.tid(M.fontSize(size)).should("have.class", "active");
-    return this;
+  getHtmlDataFontSize() {
+    return cy.attrOf(HTML_TAG, "data-font-size");
   }
 }
 

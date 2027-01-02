@@ -1,5 +1,4 @@
 """Tests for app.services.saved_for_later_service."""
-import pytest
 from unittest.mock import patch, MagicMock
 from app.services import saved_for_later_service
 from app.models.entities.saved_for_later import SavedForLater

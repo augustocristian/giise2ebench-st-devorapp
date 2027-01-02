@@ -16,8 +16,8 @@ public class HomePage : BasePage
 
     protected override async Task WaitReadyAsync()
     {
-        await Page.WaitForURLAsync(url => url.Contains("/home"));
-        await TopBar.WaitForAsync();
+        await Waiter.WaitForHomePageAsync();
+        await Waiter.WaitForTopBarAsync();
     }
 
     public Task<bool> IsTopBarVisibleAsync() => TopBar.IsVisibleAsync();

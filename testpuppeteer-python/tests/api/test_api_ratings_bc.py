@@ -71,7 +71,7 @@ class TestApiRatingsBC(BaseApiClass):
 
     def test_s10_mid_hygiene_low_service(self):
         """S10 - quality=5, price=5, hygiene=3, service=1 stored correctly."""
-        val = self.create_rating(f"bc_s10_{self.unique()}", 5, 5, 3, 1, "Service could be better")
+        val = self.create_rating(f"bc_s10_{self.unique()}", 5, 5, 3, 1, "Trato mejorable")
 
         assert val["hygiene"] == 3, "hygiene=3"
         assert val["service"] == 1, "service=1"
@@ -91,7 +91,7 @@ class TestApiRatingsBC(BaseApiClass):
         place_id = f"bc_del_{self.unique()}"
         self.create_rating(place_id, 4, 3, 5, 4, "A delete test")
 
-        delete_status = self.delete(self.restaurants_url(f"/{place_id}/rating"))
+        delete_status = self.delete(self.restaurant_url(f"/{place_id}/rating"))
         assert delete_status == 204, "DELETE must return HTTP 204"
 
         all_ratings = self.get_items(self.ratings_url(""))

@@ -32,7 +32,7 @@ class TestApiProfileBC extends BaseApiClass {
     }
 
     @AfterAll
-    static void authTeardown() throws IOException {
+    static void authTeardown() {
         deleteTestUser();
     }
 

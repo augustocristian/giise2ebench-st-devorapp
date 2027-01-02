@@ -1,83 +1,64 @@
-import { TID } from "../testids";
-import SideMenuPage from "./SideMenuPage";
+import BasePage from "./BasePage";
+import { TID, TestId } from "../testids";
+import { Click } from "../utils/Click";
+import { Waiter } from "../utils/Waiter";
 
-const RATING_ASPECTS = ["quality", "price", "hygiene", "service"];
+const H = TID.history;
+const GROUP_TITLES = TestId.of(H.groupTitle);
+const GROUP_HEADERS = TestId.of(H.groupHeader);
+const CARDS = TestId.of(TID.shared.restaurantCard);
+const CARD_NAME = TestId.of(TID.shared.restaurantCardName);
+const CARD_MENU = TestId.of(H.cardMenu);
+const SEARCH_INPUT = TestId.of(H.search);
+const LOADING = TestId.of(H.loading);
 
 // Entries are grouped by month; only the most recent group starts expanded.
-class HistoryPage {
-  openFromMenu() {
-    new SideMenuPage().open();
-    cy.tid(TID.sideMenu.history).click();
-    return this.waitForLoad();
+class HistoryPage extends BasePage {
+  constructor() {
+    super();
+    Waiter.waitForHistoryPage();
+    cy.get(LOADING).should("not.exist");
   }
 
-  visit() {
-    cy.visit("/history");
-    return this.waitForLoad();
+  getGroupCount() {
+    return cy.countOf(GROUP_TITLES);
   }
 
-  waitForLoad() {
-    cy.tid(TID.history.loading).should("not.exist");
+  getGroupTitleAt(index) {
+    return cy.get(GROUP_TITLES).eq(index).invoke("text");
+  }
+
+  isGroupVisible(text) {
+    return cy.isPresent(`${GROUP_TITLES}:contains("${text}")`);
+  }
+
+  /** Expands/collapses the group whose header contains `monthText` (e.g. "JUNIO 2026"). */
+  toggleGroup(monthText) {
+    Click.element(cy.contains(GROUP_HEADERS, monthText));
     return this;
   }
 
-  expectGroupCount(count) {
-    cy.tid(TID.history.groupTitle).should(count === 0 ? "not.exist" : "have.length", count);
+  getCardCount() {
+    return cy.countOf(CARDS);
+  }
+
+  getCardNameAt(index) {
+    return cy.get(CARDS).eq(index).find(CARD_NAME).invoke("text");
+  }
+
+  openCardMenu(index) {
+    Click.element(cy.get(CARDS).eq(index).find(CARD_MENU));
     return this;
   }
 
-  /** Expands/collapses the group whose title contains `title` (e.g. "JUNIO 2026"). */
-  toggleGroup(title) {
-    cy.contains(`[data-testid="${TID.history.groupHeader}"]`, title).click();
-    return this;
-  }
-
-  expectCardCount(count) {
-    cy.tid(TID.shared.restaurantCard).should(count === 0 ? "not.exist" : "have.length", count);
-    return this;
-  }
-
-  expectCardName(index, name) {
-    cy.tid(TID.shared.restaurantCard).eq(index).tid(TID.shared.restaurantCardName).should("have.text", name);
+  /** `action`: details, rechoose, favorite, rate or delete. */
+  chooseMenuAction(action) {
+    this.click(TestId.of(`history-menu-${action}`));
     return this;
   }
 
   search(query) {
-    cy.tid(TID.history.search).fill(query);
-    return this;
-  }
-
-  // ── Rating modal (opened from a card's ⋮ menu) ────────────────────────────
-
-  openRatingModal(cardIndex = 0) {
-    cy.tid(TID.shared.restaurantCard).eq(cardIndex).tid(TID.history.cardMenu).click();
-    cy.tid(TID.history.menuRate).click();
-    cy.tid(TID.rating.modal).should("be.visible");
-    return this;
-  }
-
-  /** `scores`: { quality, price, hygiene, service }, each 0..5 (0 = leave unrated). */
-  fillRating(scores, comment) {
-    RATING_ASPECTS.forEach((aspect) => {
-      if (scores[aspect] > 0) cy.tid(TID.rating.star(aspect, scores[aspect])).click();
-    });
-    if (comment) cy.tid(TID.rating.comment).fill(comment);
-    return this;
-  }
-
-  expectRatingSubmitEnabled() {
-    cy.tid(TID.rating.submit).should("be.enabled");
-    return this;
-  }
-
-  expectRatingSubmitDisabled() {
-    cy.tid(TID.rating.submit).should("be.disabled");
-    return this;
-  }
-
-  submitRating() {
-    cy.tid(TID.rating.submit).click();
-    cy.tid(TID.rating.modal).should("not.exist");
+    this.fill(SEARCH_INPUT, query);
     return this;
   }
 }

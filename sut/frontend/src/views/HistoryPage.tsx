@@ -371,6 +371,10 @@ const HistoryPage: React.FC = () => {
     const [selectedEntryForFav, setSelectedEntryForFav] = useState<HistoryEntry | null>(null);
     const [isCreatingList, setIsCreatingList] = useState(false);
     const [newListName, setNewListName] = useState('Mis Favoritos');
+    const newListInput = useRef<HTMLInputElement>(null);
+    useEffect(() => {
+        if (isCreatingList) newListInput.current?.focus();
+    }, [isCreatingList]);
     const [modalLoading, setModalLoading] = useState(false);
     const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
 
@@ -747,10 +751,11 @@ const HistoryPage: React.FC = () => {
                         {isCreatingList ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', animation: 'fadeIn 0.2s ease' }}>
                                 <div style={{ background: 'var(--surface-2)', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)' }}>
-                                    <label style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', marginBottom: '0.5rem', display: 'block' }}>Nombre de la nueva lista</label>
+                                    <label htmlFor="new-list-name" style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', marginBottom: '0.5rem', display: 'block' }}>Nombre de la nueva lista</label>
                                     <input
                                         type="text"
-                                        autoFocus
+                                        id="new-list-name"
+                                        ref={newListInput}
                                         value={newListName}
                                         onChange={(e) => setNewListName(e.target.value)}
                                         data-testid="history-fav-new-list-name"

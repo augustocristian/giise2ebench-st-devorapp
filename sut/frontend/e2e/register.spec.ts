@@ -34,7 +34,7 @@ test.describe('User registration tests - condensed', () => {
       // Mock geolocation (navigator.geolocation is read-only, hence defineProperty)
       Object.defineProperty(navigator, 'geolocation', {
         value: {
-          getCurrentPosition: (success: Function) => {
+          getCurrentPosition: (success: (position: { coords: { latitude: number; longitude: number } }) => void) => {
             success({
               coords: {
                 latitude: 40.416775,

@@ -26,12 +26,12 @@ class GooglePlacesClient:
         return None
 
 
-    async def search_places(self, text_query: str, location_bias: Optional[Dict] = None, 
-                             price_levels: Optional[List[str]] = None, 
-                             open_now: bool = False, 
+    async def search_places(self, text_query: str, location_bias: Optional[Dict] = None,
+                             price_levels: Optional[List[str]] = None,
+                             open_now: bool = False,
                              page_token: Optional[str] = None,
                              max_results: int = 20) -> Dict[str, Any]:
-        
+
         headers = {
             "Content-Type": "application/json",
             "X-Goog-Api-Key": self.api_key,
@@ -58,7 +58,7 @@ class GooglePlacesClient:
             if resp.status_code != 200:
                 print(f"Google API Error: {resp.text}")
                 return {"places": [], "next_page_token": None}
-            
+
             data = resp.json()
             return {
                 "places": data.get("places", []),

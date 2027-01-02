@@ -812,7 +812,7 @@ const RestaurantRecommendationPage: React.FC = () => {
 
                             {/* Location Settings */}
                             <div style={{ background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', overflow: 'hidden', marginBottom: '2.5rem', display: 'flex', flexDirection: 'column' }}>
-                                <label style={{ padding: '16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
+                                <label aria-label={`Usar ubicación preferida: ${preferredLocation || "Desconocida"}`} style={{ padding: '16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>
                                     <input
                                         type="radio"
                                         name="locationMode"

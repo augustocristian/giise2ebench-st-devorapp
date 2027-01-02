@@ -1,6 +1,5 @@
 using Microsoft.Playwright;
 using DevorApp.E2ETests.Common;
-using static Microsoft.Playwright.Assertions;
 
 namespace DevorApp.E2ETests.Pages;
 
@@ -17,11 +16,14 @@ public class RecommendPage : BasePage
     private ILocator LocOtherInput => ByTestId("recommend-location-input");
     private ILocator NoPriceCheck => ByTestId("recommend-include-no-price");
     private ILocator OpenNowCheck => ByTestId("recommend-open-now");
-    private ILocator PreferredName => ByTestId("recommend-preferred-location-name");
 
     private ILocator ResultCards => ByTestId("recommend-result-card");
     private ILocator ResultsTitle => ByTestId("recommend-results-title");
     private ILocator ErrorMsg => ByTestId("recommend-error");
+
+    // A finished search either collapses the form (no submit button left) or shows an error
+    private ILocator SearchSettled => Page.Locator(
+        "[data-testid='recommend-form']:not(:has([data-testid='recommend-submit'])), [data-testid='recommend-error']");
 
     private RecommendPage(IPage page) : base(page)
     {
@@ -29,31 +31,25 @@ public class RecommendPage : BasePage
 
     public static Task<RecommendPage> CreateAsync(IPage page) => InitAsync(new RecommendPage(page));
 
-    protected override async Task WaitReadyAsync()
-    {
-        await SearchBtn.WaitForAsync();
-        await PreferredName.WaitForAsync();
-        // The label shows "Desconocida" until the user's preferred location has loaded
-        await Expect(PreferredName).Not.ToContainTextAsync("Desconocida");
-    }
+    protected override Task WaitReadyAsync() => Waiter.WaitForRecommendPageAsync();
 
     /// <summary>Types <paramref name="query"/> in the cuisine input and picks the dropdown option for
     /// <paramref name="tagId"/> (id from the frontend tags.json, e.g. mexican_restaurant).</summary>
     public async Task<RecommendPage> AddCategoryAsync(string query, string tagId)
     {
-        await CategoryInput.ClickAsync();
-        await CategoryInput.FillAsync(query);
+        await ClickAsync(CategoryInput);
+        await FillAsync(CategoryInput, query);
 
-        var option = Page.Locator(TestId.CuisineOption(tagId));
-        await option.WaitForAsync();
-        await option.ClickAsync();
+        var option = TestId.Of($"cuisine-option-{tagId}");
+        await Waiter.WaitForVisibleAsync(option, $"Cuisine option '{tagId}' did not appear");
+        await ClickAsync(Page.Locator(option));
         return this;
     }
 
     /// <param name="level">1 (cheapest) to 4.</param>
     public async Task<RecommendPage> ClickPriceAsync(int level)
     {
-        await Page.Locator(TestId.Price(level)).ClickAsync();
+        await ClickAsync(Page.Locator(TestId.OfIndexed("price", level)));
         return this;
     }
 
@@ -71,21 +67,23 @@ public class RecommendPage : BasePage
 
     public async Task<RecommendPage> SelectPreferredLocationAsync()
     {
-        await LocPrefRadio.ClickAsync();
+        await ClickAsync(LocPrefRadio);
         return this;
     }
 
     /// <summary>Selects the "other location" option and types a location.</summary>
     public async Task<RecommendPage> SelectOtherLocationAsync(string location)
     {
-        await LocOtherRadio.ClickAsync();
-        await LocOtherInput.FillAsync(location);
+        await ClickAsync(LocOtherRadio);
+        await FillAsync(LocOtherInput, location);
         return this;
     }
 
+    /// <summary>Submits and waits until the search has finished, with results or with an error.</summary>
     public async Task<RecommendPage> SearchAsync()
     {
-        await SearchBtn.ClickAsync();
+        await ClickAsync(SearchBtn);
+        await Waiter.WaitUntilAsync(async () => await SearchSettled.CountAsync() > 0, "Search did not finish");
         return this;
     }
 
@@ -93,10 +91,7 @@ public class RecommendPage : BasePage
 
     public Task<bool> IsResultsTitleVisibleAsync() => ResultsTitle.IsVisibleAsync();
 
-    public Task<string> GetErrorMessageAsync() => TextOrEmptyAsync(ErrorMsg);
+    public Task<string> GetErrorMessageAsync() => TextOfAsync(ErrorMsg);
 
     public Task<bool> HasErrorMessageAsync() => ErrorMsg.IsVisibleAsync();
-
-    /// <summary>Waits until exactly <paramref name="count"/> result cards are rendered.</summary>
-    public Task WaitForResultCountAsync(int count) => Expect(ResultCards).ToHaveCountAsync(count);
 }

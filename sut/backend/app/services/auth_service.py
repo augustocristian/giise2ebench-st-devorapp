@@ -16,15 +16,14 @@ from app.infrastructure.repositories.usuario_repo import (
     send_password_reset_email,
     get_user_by_email,
     update_user_profile,
-    update_user_email,
     update_user_password,
     delete_user_profile,
     delete_user_auth,
     send_email_change_verification,
 )
 from app.models.dtos.auth_dto import (
-    RegisterRequest, ProfileUpdateRequest, EmailUpdateRequest, 
-    PasswordUpdateRequest, LoginRequest
+    RegisterRequest, ProfileUpdateRequest, EmailUpdateRequest,
+    PasswordUpdateRequest
 )
 from sqlalchemy.orm import Session
 from app.models.entities.favorite_lists import FavoriteList
@@ -121,9 +120,9 @@ def register(data: RegisterRequest) -> Usuario:
         last_name=data.last_name,
         location=data.location,
     )
-    
+
     send_verification_email(data.email, data.password)
-    
+
     return user
 
 def check_email_verification(email: str) -> bool:
@@ -141,10 +140,10 @@ def request_password_reset(email: str) -> None:
 
 def update_profile(uid: str, data: ProfileUpdateRequest) -> Usuario:
     # No password is required to update the profile
-    
+
     # 2. Update in Firestore
     update_user_profile(uid, data.first_name, data.last_name, data.location)
-    
+
     # 3. Return the updated user
     return get_user_by_uid(uid)
 
@@ -155,27 +154,27 @@ def update_email(uid: str, current_email: str, data: EmailUpdateRequest) -> None
             status_code=422,
             detail="El nuevo email no tiene un formato válido",
         )
-    
+
     # 2. Check whether the new email is already registered
     if get_user_by_email(data.new_email) is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Este correo electrónico ya está en uso por otra cuenta",
         )
-    
+
     # 3. Check whether it is a Google user
     try:
         user_record = fb_auth.get_user(uid)
         is_google_user = any(p.provider_id == 'google.com' for p in user_record.provider_data)
     except Exception:
         is_google_user = False
-        
+
     if is_google_user:
         raise HTTPException(
             status_code=422,
             detail="Los usuarios registrados con Google no pueden cambiar su correo electrónico. Tu correo está vinculado a tu cuenta de Google."
         )
-    
+
     # 4. Verify the current password
     verified_uid = verify_password_and_get_uid(current_email, data.password)
     if verified_uid != uid:
@@ -183,7 +182,7 @@ def update_email(uid: str, current_email: str, data: EmailUpdateRequest) -> None
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Contraseña actual incorrecta",
         )
-    
+
     # 5. Send the verification email for the email change
     success = send_email_change_verification(current_email, data.password, data.new_email)
     if not success:
@@ -199,7 +198,7 @@ def update_password(uid: str, email: str, data: PasswordUpdateRequest) -> None:
             status_code=422,
             detail="La nueva contraseña debe tener al menos 8 caracteres, una letra y un número",
         )
-    
+
     # 2. Verify the current password
     verified_uid = verify_password_and_get_uid(email, data.old_password)
     if verified_uid != uid:
@@ -207,7 +206,7 @@ def update_password(uid: str, email: str, data: PasswordUpdateRequest) -> None:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Contraseña actual incorrecta",
         )
-    
+
     # 3. Update the password in Firebase Auth
     try:
         update_user_password(uid, data.new_password)
@@ -221,7 +220,7 @@ def update_password(uid: str, email: str, data: PasswordUpdateRequest) -> None:
 def delete_account(uid: str, db: Session) -> None:
     # Identity confirmation is done in the frontend ("CONFIRMAR" field).
     # The user is already authenticated via the session cookie.
-    
+
     # 2. Delete data from the relational database (SQL)
     try:
         # Deletions are cascaded where applicable, but we do them explicitly to be safe
@@ -269,14 +268,14 @@ def login_with_google(token: str) -> dict:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token de Google inválido"
         )
-    
+
     email = idinfo.get('email')
     if not email:
         raise HTTPException(status_code=422, detail="El token de Google no contiene email")
-        
+
     first_name = idinfo.get('given_name', '')
     last_name = idinfo.get('family_name', '')
-    
+
     try:
         user_record = fb_auth.get_user_by_email(email)
         # Exists in Firebase Auth
@@ -284,7 +283,7 @@ def login_with_google(token: str) -> dict:
         if not user:
             # Rare case: exists in Auth but not in Firestore
             raise HTTPException(status_code=404, detail="Perfil no encontrado")
-            
+
         access_token = create_access_token(
             data={"sub": user_record.uid},
             expires_delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
@@ -312,11 +311,11 @@ def register_with_google(token: str, username: str, location: str = "") -> tuple
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token de Google inválido"
         )
-    
+
     email = idinfo.get('email')
     if not email:
         raise HTTPException(status_code=422, detail="El token de Google no contiene email")
-        
+
     first_name = idinfo.get('given_name', '')
     last_name = idinfo.get('family_name', '')
 
@@ -325,13 +324,13 @@ def register_with_google(token: str, username: str, location: str = "") -> tuple
             status_code=422,
             detail="El username debe tener entre 3 y 30 caracteres"
         )
-    
+
     if get_uid_by_username(username) is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Ese username ya está en uso"
         )
-    
+
     try:
         user_record = fb_auth.create_user(
             email=email,
@@ -343,9 +342,9 @@ def register_with_google(token: str, username: str, location: str = "") -> tuple
             status_code=status.HTTP_409_CONFLICT,
             detail="El email ya está registrado"
         )
-        
+
     uid = user_record.uid
-    
+
     db_fs = get_firestore_client()
     db_fs.collection("users").document(uid).set({
         "username": username,
@@ -354,9 +353,9 @@ def register_with_google(token: str, username: str, location: str = "") -> tuple
         "location": location,
         "is_google": True,
     })
-    
+
     user = get_user_by_uid(uid)
-    
+
     access_token = create_access_token(
         data={"sub": uid},
         expires_delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),

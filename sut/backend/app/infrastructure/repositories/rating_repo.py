@@ -2,14 +2,13 @@ from sqlalchemy.orm import Session
 from typing import List, Optional, Set, Tuple
 from app.models.entities.rating import Rating
 from app.models.entities.rating_like import RatingLike
-from app.models.entities.restaurant import Restaurant
 from app.models.dtos.rating_dto import RatingUpsert
 from app.infrastructure.repositories import restaurant_repo
 
 def create_or_update_review(db: Session, user_id: str, place_id: str, data: RatingUpsert) -> Tuple[Rating, bool]:
     """Upsert the user's review of a restaurant. Return (review, created)."""
     restaurant_id = restaurant_repo.get_or_create_restaurant(db, place_id)
-    
+
     review = db.query(Rating).filter(
         Rating.user_id == user_id,
         Rating.restaurant_id == restaurant_id
@@ -34,7 +33,7 @@ def create_or_update_review(db: Session, user_id: str, place_id: str, data: Rati
             likes=0,
         )
         db.add(review)
-    
+
     db.commit()
     db.refresh(review)
     return review, created
@@ -54,7 +53,7 @@ def get_user_review_by_place_id(db: Session, user_id: str, place_id: str) -> Rat
     restaurant = restaurant_repo.get_restaurant_by_place_id(db, place_id)
     if not restaurant:
         return None
-        
+
     return db.query(Rating).filter(
         Rating.user_id == user_id,
         Rating.restaurant_id == restaurant.id
@@ -64,12 +63,12 @@ def delete_review(db: Session, user_id: str, place_id: str) -> bool:
     restaurant = restaurant_repo.get_restaurant_by_place_id(db, place_id)
     if not restaurant:
         return False
-        
+
     review = db.query(Rating).filter(
         Rating.user_id == user_id,
         Rating.restaurant_id == restaurant.id
     ).first()
-    
+
     if review:
         db.delete(review)
         db.commit()

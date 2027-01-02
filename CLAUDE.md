@@ -103,10 +103,11 @@ testcypress-js/
     └── support/
         ├── e2e.js             # global beforeEach (session clearing), uncaught-exception handling
         ├── commands/          # api.js, auth.js, mocks.js — custom Cypress commands
-        └── pages/              # 8 Page Object classes (class-based, fluent, mirrors testselenium-java's POM)
+        ├── pages/              # Page Object Model — BasePage + 8 page classes (class-based, fluent, mirrors testselenium-java's POM)
+        └── utils/              # Waiter and Click, mirroring the Selenium ones
 ```
 
-Run with npm: `npm run cypress:open` (interactive), `npm run cypress:run` (full, headless), `npm run cypress:run:e2e` / `npm run cypress:run:api` (subsets), `npm test` (waits for the SUT via `scripts/wait-for-sut.js`, then runs everything). See the design differences (no `Waiter`/`Click`/`BasePage` equivalents needed — Cypress's built-in retry-ability supersedes them; network mocking uses `cy.intercept()` instead of a `window.fetch` monkey-patch).
+Run with npm: `npm run cypress:open` (interactive), `npm run cypress:run` (full, headless), `npm run cypress:run:e2e` / `npm run cypress:run:api` (subsets), `npm test` (waits for the SUT via `scripts/wait-for-sut.js`, then runs everything). Selenium (Java) is the reference (see Conventions); network mocking uses `cy.intercept()` instead of a `window.fetch` monkey-patch.
 
 ### `docs/`
 
@@ -169,6 +170,7 @@ npm test
 
 ## Conventions and things worth knowing
 
+- **Selenium (Java) is the reference**: the other suites mirror its locators, `Waiter` (same names, conditions and 20 s timeout), `Click`, `BasePage`, method names and test names. Change Java first, then the ports. Cypress differs where it must: `should` retries instead of the 500 ms polling, and its click on a cuisine option also submits the search. In the three ports, dismissing a toast also waits until it is gone: clicking it does not close it.
 - **Firebase**: the backend's Firebase Admin integration is a lazy singleton (`sut/backend/app/infrastructure/firebase/firebase_admin.py`) and is mocked in backend unit tests; both E2E suites hit the *real* backend (and therefore real Firebase-backed auth) unless a specific test explicitly mocks network calls via `cy.intercept()` (Cypress) or a `window.fetch` override (Selenium/Java).
 - **Google Maps / Google Identity mocking**: both suites inject mock implementations of `window.google.maps.places.Autocomplete` (location autocomplete) and, for login, `window.google.accounts.oauth2` (Google Identity Services) before the relevant page mounts, since the app depends on these external SDKs. See `testcypress-js`'s `support/commands/mocks.js` or `testselenium-java`'s `BaseLoggedClass#injectAutocompleteMock`.
 - **Test-user lifecycle**: both suites create real users via `POST /api/register` against the live backend and delete them via `DELETE /api/profile` in teardown — there is no seeded/fixture database state to reset between runs.

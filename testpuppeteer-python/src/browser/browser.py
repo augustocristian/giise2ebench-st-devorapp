@@ -9,7 +9,7 @@ from src.browser.errors import BrowserError
 log = logging.getLogger(__name__)
 
 WaitState = Literal["visible", "hidden", "attached", "detached"]
-DEFAULT_TIMEOUT_MS = 10_000
+DEFAULT_TIMEOUT_MS = 20_000
 NAVIGATION_TIMEOUT_MS = 30_000
 
 Chain = tuple[tuple[str, int | None], ...]

@@ -5,15 +5,16 @@ from typing import Self
 
 from src.browser import Locator, TestId
 from src.pages.base_page import BasePage
+from src.utils.click import Click
 
 
 class ProfilePage(BasePage):
     async def _wait_ready(self) -> None:
-        await self.locator(TestId.profile_card("personal")).wait_for("visible")
+        await self.waiter.wait_for_profile_page()
 
-    async def card_text(self, card: str) -> str:
+    async def get_card_text(self, card: str) -> str:
         """Full text of a card: personal, location, email, security or danger."""
-        return await self.locator(TestId.profile_card(card)).text()
+        return await self.locator(TestId.of(f"profile-card-{card}")).text()
 
     async def _click_id(self, test_id: str) -> Self:
         await self.click(TestId.of(test_id))
@@ -105,39 +106,33 @@ class ProfilePage(BasePage):
 
     # Toasts
     async def has_success_toast(self) -> bool:
-        return await self.locator(TestId.toast("success")).first().is_visible()
+        return await self.is_visible(TestId.of("toast-success"))
 
-    async def success_toast_text(self) -> str:
-        return await self._last_text(self.locator(TestId.toast("success")))
+    async def get_success_toast_text(self) -> str:
+        """Text of the latest success toast, or an empty string."""
+        return await self._last_text(self.locator(TestId.of("toast-success")))
 
     async def has_error_toast(self) -> bool:
-        return await self.locator(TestId.toast("error")).first().is_visible()
+        return await self.is_visible(TestId.of("toast-error"))
 
-    async def error_toast_text(self) -> str:
-        return await self._last_text(self.locator(TestId.toast("error")))
+    async def get_error_toast_text(self) -> str:
+        """Text of the latest error toast, or an empty string."""
+        return await self._last_text(self.locator(TestId.of("toast-error")))
 
     async def dismiss_success_toast(self) -> Self:
-        return await self._dismiss_last(self.locator(TestId.toast("success")))
+        """Returns once the toast is gone."""
+        return await self._dismiss_last(TestId.of("toast-success"))
 
     async def dismiss_error_toast(self) -> Self:
-        return await self._dismiss_last(self.locator(TestId.toast("error")))
-
-    async def wait_for_toast(self, toast_type: str) -> None:
-        """Waits for a toast of the given type: success or error."""
-        await self.locator(TestId.toast(toast_type)).first().wait_for("visible")
+        return await self._dismiss_last(TestId.of("toast-error"))
 
     async def _last_text(self, toasts: Locator) -> str:
         return "" if await toasts.count() == 0 else await toasts.last().text()
 
-    async def _dismiss_last(self, toasts: Locator) -> Self:
-        """Clicks the newest toast and waits until it is gone, so the next
-        ``wait_for_toast`` cannot match the one just dismissed."""
-        before = await toasts.count()
-        if before > 0:
-            await toasts.last().click()
-
-            async def removed() -> bool:
-                return await toasts.count() < before
-
-            await self.wait_until(removed, "the toast to disappear")
+    async def _dismiss_last(self, selector: str) -> Self:
+        """Clicks the latest toast and waits until none is left: the click alone does not close it."""
+        toasts = self.locator(selector)
+        if await toasts.count() > 0:
+            await Click.element(self.waiter, toasts.last())
+        await self.wait_hidden(selector, "Toast did not disappear")
         return self

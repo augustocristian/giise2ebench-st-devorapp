@@ -21,12 +21,12 @@ class TestSideMenu(BaseLoggedClass):
 
     @classmethod
     def teardown_class(cls) -> None:
-        cls.teardown_test_user()
+        cls.tear_down_test_user()
         super().teardown_class()
 
     async def _login_and_open_menu(self) -> SideMenuPage:
         """Logs in, lands on /home and opens the side menu."""
-        await self.go_to_login()
+        await self.clear_session_and_login()
         login = await LoginPage.create(self.page)
         await login.enter_identifier(self.test_email)
         await login.enter_password(self.test_password)
@@ -41,14 +41,14 @@ class TestSideMenu(BaseLoggedClass):
 
         assert await menu.is_theme_active("light"), "BASE: 'light' button must have the active class after clicking"
         assert not await menu.is_theme_active("dark"), "BASE: 'dark' button must not be active when 'light' is selected"
-        assert await menu.html_data_theme() == "light", "BASE: <html> element must have data-theme='light'"
+        assert await menu.get_html_data_theme() == "light", "BASE: <html> element must have data-theme='light'"
         assert await menu.is_font_size_active("M"), "BASE: M font size must be active by default"
 
         await menu.click_theme("dark")
 
         assert await menu.is_theme_active("dark"), "S2: 'dark' button must have the active class after clicking"
         assert not await menu.is_theme_active("light"), "S2: 'light' button must not be active"
-        assert await menu.html_data_theme() == "", "S2: dark mode must have no data-theme attribute on <html>"
+        assert await menu.get_html_data_theme() == "", "S2: dark mode must have no data-theme attribute on <html>"
 
     async def test_font_size_selection(self):
         """S3 and S4 - font sizes S and L are applied with the light theme."""
@@ -56,13 +56,13 @@ class TestSideMenu(BaseLoggedClass):
         await menu.click_theme("light")
 
         await menu.click_font_size("S")
-        assert await menu.html_data_theme() == "light", "S3: data-theme must be 'light'"
+        assert await menu.get_html_data_theme() == "light", "S3: data-theme must be 'light'"
         assert await menu.is_font_size_active("S"), "S3: 'S' font size button must be active"
         assert not await menu.is_font_size_active("M"), "S3: 'M' font size button must not be active"
-        assert await menu.html_data_font_size() == "S", "S3: data-font-size must be 'S'"
+        assert await menu.get_html_data_font_size() == "S", "S3: data-font-size must be 'S'"
 
         await menu.click_font_size("L")
-        assert await menu.html_data_theme() == "light", "S4: data-theme must still be 'light'"
+        assert await menu.get_html_data_theme() == "light", "S4: data-theme must still be 'light'"
         assert await menu.is_font_size_active("L"), "S4: 'L' font size button must be active"
         assert not await menu.is_font_size_active("M"), "S4: 'M' font size button must not be active"
-        assert await menu.html_data_font_size() == "L", "S4: data-font-size must be 'L'"
+        assert await menu.get_html_data_font_size() == "L", "S4: data-font-size must be 'L'"

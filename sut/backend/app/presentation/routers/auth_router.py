@@ -72,7 +72,7 @@ def login(login_data: LoginRequest, response: Response):
 )
 def register(data: RegisterRequest, db: Annotated[Session, Depends(get_db)]):
     user = auth_service.register(data)
-    
+
     from app.infrastructure.repositories.usuario_repo import get_uid_by_username
     uid = get_uid_by_username(user.username)
     if uid:
@@ -95,16 +95,16 @@ def register(data: RegisterRequest, db: Annotated[Session, Depends(get_db)]):
 )
 def login_with_google(data: GoogleLoginRequest, response: Response):
     result = auth_service.login_with_google(data.token)
-    
+
     if result.get("require_username"):
         response.status_code = status.HTTP_202_ACCEPTED
         return {
-            "require_username": True, 
-            "email": result.get("email"), 
-            "first_name": result.get("first_name"), 
+            "require_username": True,
+            "email": result.get("email"),
+            "first_name": result.get("first_name"),
             "last_name": result.get("last_name")
         }
-    
+
     user = result["user"]
     access_token = result["access_token"]
     _set_auth_cookie(response, access_token)
@@ -121,7 +121,7 @@ def login_with_google(data: GoogleLoginRequest, response: Response):
 )
 def register_with_google(data: GoogleRegisterRequest, db: Annotated[Session, Depends(get_db)], response: Response):
     user, access_token = auth_service.register_with_google(data.token, data.username, data.location)
-    
+
     from app.infrastructure.repositories.usuario_repo import get_uid_by_username
     uid = get_uid_by_username(user.username)
     if uid:
@@ -187,7 +187,7 @@ def check_availability(email: str = "", username: str = ""):
         username_taken = get_uid_by_username(username) is not None
 
     return {"email_taken": email_taken, "username_taken": username_taken}
-    
+
 @router.patch("/profile")
 def update_profile(
     data: ProfileUpdateRequest,

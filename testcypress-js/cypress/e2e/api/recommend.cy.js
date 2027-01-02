@@ -2,7 +2,7 @@
 import { api } from "../../support/commands/api";
 import { useTestUser } from "../../support/commands/users";
 
-describe("API - Recommend - Base-Choice", () => {
+describe("TestApiRecommendBC", () => {
   const user = useTestUser("recapi");
   const BOTH_CATEGORIES = ["mexican_restaurant", "italian_restaurant"];
   const BOTH_PRICES = ["PRICE_LEVEL_MODERATE", "PRICE_LEVEL_EXPENSIVE"];
@@ -16,31 +16,31 @@ describe("API - Recommend - Base-Choice", () => {
     });
   }
 
-  it("BASE - categories, prices and location returns 200 with a results array", () => {
+  it("BASE — search with categories, prices and location returns HTTP 200 with results array", () => {
     assertAccepted({ categories: BOTH_CATEGORIES, prices: BOTH_PRICES });
   });
 
-  it("S2 - empty categories returns 200 with a results array", () => {
+  it("S2 — empty categories list is accepted and returns HTTP 200", () => {
     assertAccepted({ categories: [] });
   });
 
-  it("S4 - empty prices returns 200 with a results array", () => {
+  it("S4 — empty prices list is accepted and returns HTTP 200", () => {
     assertAccepted({ prices: [] });
   });
 
-  it("S6 - include_unconfirmed_price=false returns 200 with a results array", () => {
+  it("S6 — include_unconfirmed_price=false returns HTTP 200", () => {
     assertAccepted({ categories: BOTH_CATEGORIES, prices: BOTH_PRICES, include_unconfirmed_price: false });
   });
 
-  it("S7 - open_now=false returns 200 with a results array", () => {
+  it("S7 — open_now=false is accepted and returns HTTP 200", () => {
     assertAccepted({ open_now: false });
   });
 
-  it("S8 - alternative location returns 200 with a results array", () => {
+  it("S8 — alternative location is accepted and returns HTTP 200", () => {
     assertAccepted({ categories: BOTH_CATEGORIES, prices: BOTH_PRICES, location: "Barcelona, España" });
   });
 
-  it("S10 - a search matching nothing is not a server error (200, or 422 for an unknown location)", () => {
+  it("S10 — search returning 0 results returns HTTP 200 with empty results array", () => {
     api.recommendations
       .search({
         categories: ["some_very_obscure_cuisine_type_xyz"],

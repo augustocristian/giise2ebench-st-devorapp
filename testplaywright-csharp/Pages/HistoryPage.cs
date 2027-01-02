@@ -23,8 +23,8 @@ public class HistoryPage : BasePage
 
     protected override async Task WaitReadyAsync()
     {
-        await AnyOf(TestId.Of("history-group-title"), TestId.Of("history-search")).First.WaitForAsync();
-        await WaitHiddenAsync(Loading);
+        await Waiter.WaitForHistoryPageAsync();
+        await WaitHiddenAsync(Loading, "History loading spinner did not disappear");
     }
 
     public Task<int> GetGroupCountAsync() => GroupTitles.CountAsync();
@@ -43,8 +43,8 @@ public class HistoryPage : BasePage
     public async Task<HistoryPage> ToggleGroupAsync(string monthText)
     {
         var header = GroupHeaders.Filter(new LocatorFilterOptions { HasText = monthText });
-        await header.First.WaitForAsync();
-        await header.First.ClickAsync();
+        await Waiter.WaitUntilAsync(async () => await header.CountAsync() > 0, $"Group header not found: {monthText}");
+        await ClickAsync(header.First);
         return this;
     }
 
@@ -54,7 +54,7 @@ public class HistoryPage : BasePage
     {
         var count = await Cards.CountAsync();
         if (index >= count) return "";
-        return await TextOrEmptyAsync(Cards.Nth(index).Locator(TestId.Of("restaurant-card-name")));
+        return await TextOfAsync(Cards.Nth(index).Locator(TestId.Of("restaurant-card-name")));
     }
 
     /// <summary>Opens the three-dot menu of the card at <paramref name="index"/>.</summary>
@@ -62,20 +62,20 @@ public class HistoryPage : BasePage
     {
         var count = await Cards.CountAsync();
         if (index >= count) throw new ElementNotFoundException($"Card at index {index} not found");
-        await Cards.Nth(index).Locator(TestId.Of("history-card-menu")).ClickAsync();
+        await ClickAsync(Cards.Nth(index).Locator(TestId.Of("history-card-menu")));
         return this;
     }
 
     /// <summary>Clicks an entry of the open card menu: details, rechoose, favorite, rate or delete.</summary>
     public async Task<HistoryPage> ChooseMenuActionAsync(string action)
     {
-        await Page.Locator(TestId.HistoryMenu(action)).ClickAsync();
+        await ClickAsync(ByTestId($"history-menu-{action}"));
         return this;
     }
 
     public async Task<HistoryPage> SearchAsync(string query)
     {
-        await SearchInput.FillAsync(query);
+        await FillAsync(SearchInput, query);
         return this;
     }
 }

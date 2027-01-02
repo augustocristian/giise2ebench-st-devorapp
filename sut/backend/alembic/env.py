@@ -31,7 +31,7 @@ import app.models.entities.restaurant
 import app.models.entities.rating
 import app.models.entities.history
 import app.models.entities.saved_for_later
-import app.models.entities.rating_like
+import app.models.entities.rating_like  # noqa: F401 (registers the model)
 
 target_metadata = Base.metadata
 

@@ -48,9 +48,9 @@ public abstract class BaseApiClass
     protected string AuthUrl(string path) => $"{SutUrl}/api/v1{path}";
     protected string FavoritesUrl(string path) => $"{SutUrl}/api/v1/favorites{path}";
     protected string HistoryUrl(string path) => $"{SutUrl}/api/v1/history{path}";
-    protected string SavedForLaterUrl(string path) => $"{SutUrl}/api/v1/saved-for-later{path}";
+    protected string SavedUrl(string path) => $"{SutUrl}/api/v1/saved-for-later{path}";
     protected string RatingsUrl(string path) => $"{SutUrl}/api/v1/ratings{path}";
-    protected string RestaurantsUrl(string path) => $"{SutUrl}/api/v1/restaurants{path}";
+    protected string RestaurantUrl(string path) => $"{SutUrl}/api/v1/restaurants{path}";
     protected string RecommendationsUrl(string path) => $"{SutUrl}/api/v1/recommendations{path}";
 
     // ── HTTP verbs ───────────────────────────────────────────────────────────
@@ -272,16 +272,16 @@ public abstract class BaseApiClass
     }
 
     /// <summary>Adds a restaurant to saved-for-later and returns the entry id.</summary>
-    protected async Task<int> AddSavedForLaterAsync(string placeId)
+    protected async Task<int> AddSavedAsync(string placeId)
     {
-        var response = await PostJsonObjectAsync(SavedForLaterUrl(""), PlacePayload(placeId));
+        var response = await PostJsonObjectAsync(SavedUrl(""), PlacePayload(placeId));
         return response["id"]!.GetValue<int>();
     }
 
     /// <summary>Creates or replaces the caller's rating via PUT and returns the full result.</summary>
     protected async Task<ApiResult> PutRatingAsync(string placeId, int quality, int price,
         int hygiene, int service, string comment) =>
-        await SendAsync(HttpMethod.Put, RestaurantsUrl($"/{placeId}/rating"),
+        await SendAsync(HttpMethod.Put, RestaurantUrl($"/{placeId}/rating"),
             RatingPayload(quality, price, hygiene, service, comment));
 
     /// <summary>Creates a rating and returns the response object.</summary>

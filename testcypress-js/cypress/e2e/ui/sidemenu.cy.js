@@ -3,31 +3,43 @@
 import { useTestUser } from "../../support/commands/users";
 import SideMenuPage from "../../support/pages/SideMenuPage";
 
-describe("Side Menu", () => {
+describe("TestSideMenu", () => {
   const user = useTestUser("sidemenu");
-  let menu;
-
-  beforeEach(() => {
+  function loginAndOpenMenu() {
     cy.loginAs(user);
-    menu = new SideMenuPage().open();
-  });
+    return new SideMenuPage().open();
+  }
 
   it("BASE and S2 - light theme sets data-theme='light', dark theme removes it; font M active by default", () => {
     // BASE: light theme, default font M
-    menu.selectTheme("light").expectLightTheme();
-    menu.expectFontSizeActive("M");
+    const menu = loginAndOpenMenu().clickTheme("light");
+    menu.isThemeActive("light").should("be.true");
+    menu.isThemeActive("dark").should("be.false");
+    menu.getHtmlDataTheme().should("eq", "light");
+    menu.isFontSizeActive("M").should("be.true");
 
     // S2: dark theme
-    menu.selectTheme("dark").expectDarkTheme();
+    menu.clickTheme("dark");
+    menu.isThemeActive("dark").should("be.true");
+    menu.isThemeActive("light").should("be.false");
+    menu.getHtmlDataTheme().should("eq", "");
   });
 
   it("S3 and S4 - font sizes S and L are applied with the light theme", () => {
-    menu.selectTheme("light");
+    const menu = loginAndOpenMenu().clickTheme("light");
 
     // S3: font S
-    menu.selectFontSize("S").expectHtmlFontSize("S").expectFontSizeActive("S");
+    menu.clickFontSize("S");
+    menu.getHtmlDataTheme().should("eq", "light");
+    menu.isFontSizeActive("S").should("be.true");
+    menu.isFontSizeActive("M").should("be.false");
+    menu.getHtmlDataFontSize().should("eq", "S");
 
     // S4: font L
-    menu.selectFontSize("L").expectHtmlFontSize("L").expectFontSizeActive("L");
+    menu.clickFontSize("L");
+    menu.getHtmlDataTheme().should("eq", "light");
+    menu.isFontSizeActive("L").should("be.true");
+    menu.isFontSizeActive("M").should("be.false");
+    menu.getHtmlDataFontSize().should("eq", "L");
   });
 });

@@ -73,7 +73,7 @@ class TestApiHistoryBC(BaseApiClass):
 
     # Case 3: accessed_at populated
 
-    def test_case3_accessed_at(self):
+    def test_case3_access_date(self):
         """Case 3 - each history entry has a non-null accessed_at field."""
         self.add_history(PLACE_B)
 

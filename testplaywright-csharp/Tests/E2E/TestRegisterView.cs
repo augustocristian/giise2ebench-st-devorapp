@@ -1,7 +1,6 @@
 using DevorApp.E2ETests.Common;
 using DevorApp.E2ETests.Pages;
 using NUnit.Framework;
-using static Microsoft.Playwright.Assertions;
 
 namespace DevorApp.E2ETests.Tests.E2E;
 
@@ -29,7 +28,7 @@ public class TestRegisterView : BaseLoggedClass
     }
 
     [OneTimeTearDown]
-    public async Task CleanupTestUser() => await TeardownTestUserAsync();
+    public async Task CleanupTestUser() => await TearDownTestUserAsync();
 
     private static async Task FillStep1Async(RegisterPage reg, string email, string username,
         string password, string firstName, string lastName)
@@ -41,11 +40,12 @@ public class TestRegisterView : BaseLoggedClass
         await reg.EnterLastNameAsync(lastName);
     }
 
-    private async Task<string> GetErrorMessageWithWaitAsync(RegisterPage reg)
+    private Task<string> GetErrorMessageWithWaitAsync(RegisterPage reg) => GetTextWithWaitAsync(reg.GetErrorMessageAsync);
+
+    private async Task<string> GetTextWithWaitAsync(Func<Task<string>> getter)
     {
-        await Expect(Page.Locator(TestId.Of("register-step-error")).Or(Page.Locator(TestId.Of("register-message-error"))))
-            .Not.ToBeEmptyAsync();
-        return await reg.GetErrorMessageAsync();
+        await Waiter.WaitUntilAsync(async () => (await getter()).Length > 0, "No error message", 5);
+        return await getter();
     }
 
     [Test]
@@ -72,7 +72,7 @@ public class TestRegisterView : BaseLoggedClass
         await TriggerAutocompletePlaceChangedAsync();
         await reg.ClickSubmitAsync();
 
-        await Expect(Page.Locator(TestId.Of("register-verify-title"))).ToBeVisibleAsync();
+        await Waiter.WaitForVisibleAsync(TestId.Of("register-verify-title"), "Verification screen not shown", 10);
         Assert.That(await reg.IsVerifyEmailVisibleAsync(), Is.True, "Verification screen must be shown");
     }
 
@@ -107,7 +107,7 @@ public class TestRegisterView : BaseLoggedClass
         reg = await RegisterPage.CreateAsync(Page);
         await FillStep1Async(reg, TestEmail!, validUsername, BasePassword, BaseFirstName, BaseLastName);
         await reg.ClickContinueAsync();
-        await Expect(Page.Locator(TestId.Of("register-email-error"))).Not.ToBeEmptyAsync();
+        await GetTextWithWaitAsync(reg.GetEmailErrorAsync);
         Assert.That(await reg.GetEmailErrorAsync(), Does.Contain("registrado"), "S3: email in use error");
 
         // S5: empty username
@@ -124,7 +124,7 @@ public class TestRegisterView : BaseLoggedClass
         reg = await RegisterPage.CreateAsync(Page);
         await FillStep1Async(reg, validEmail, TestUsername!, BasePassword, BaseFirstName, BaseLastName);
         await reg.ClickContinueAsync();
-        await Expect(Page.Locator(TestId.Of("register-username-error"))).Not.ToBeEmptyAsync();
+        await GetTextWithWaitAsync(reg.GetUsernameErrorAsync);
         Assert.That(await reg.GetUsernameErrorAsync(), Does.Contain("uso"), "S6: username in use error");
 
         // S7: empty first name
@@ -248,7 +248,7 @@ public class TestRegisterView : BaseLoggedClass
         await TriggerAutocompletePlaceChangedAsync();
         await reg.ClickSubmitAsync();
 
-        await Expect(Page.Locator(TestId.Of("register-verify-title"))).ToBeVisibleAsync();
+        await Waiter.WaitForVisibleAsync(TestId.Of("register-verify-title"), "Verification screen not shown", 10);
         Assert.That(await reg.IsVerifyEmailVisibleAsync(), Is.True, "S11: verification screen must be shown");
     }
 }

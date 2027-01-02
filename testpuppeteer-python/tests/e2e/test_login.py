@@ -22,11 +22,11 @@ class TestLogin(BaseLoggedClass):
 
     @classmethod
     def teardown_class(cls) -> None:
-        cls.teardown_test_user()
+        cls.tear_down_test_user()
         super().teardown_class()
 
     async def _open_login(self) -> LoginPage:
-        await self.go_to_login()
+        await self.clear_session_and_login()
         return await LoginPage.create(self.page)
 
     async def _fail_login(self, identifier: str, password: str) -> LoginPage:
@@ -42,7 +42,7 @@ class TestLogin(BaseLoggedClass):
         await login.enter_password(PASSWORD)
         home = await login.submit_login()
 
-        assert "/home" in await home.current_url(), "After login the URL must contain /home (S7)"
+        assert "/home" in await home.get_current_url(), "After login the URL must contain /home (S7)"
 
     async def test_login_validation_errors(self):
         """BASE, S3-S6, S8 - empty fields and a wrong password are rejected with an error."""

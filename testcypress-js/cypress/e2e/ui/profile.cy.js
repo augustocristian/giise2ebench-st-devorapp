@@ -1,13 +1,12 @@
 // Profile page: personal info, location, email change, password change and account deletion (BASE, S2-S17).
 // Same three tests as the Selenium, Playwright and Puppeteer suites (TestProfileView).
 import ProfilePage from "../../support/pages/ProfilePage";
-import { TID } from "../../support/testids";
+import { Waiter } from "../../support/utils/Waiter";
+import { installGoogleAutocompleteMock } from "../../support/commands/mocks";
 import { newUser } from "../../support/data/users";
 import { useTestUser } from "../../support/commands/users";
 
-const P = TID.profile;
-
-describe("Profile", () => {
+describe("TestProfileView", () => {
   // An account that already exists, used as the "email already in use" case (S6).
   const other = useTestUser("profother");
 
@@ -15,10 +14,9 @@ describe("Profile", () => {
   const user = {};
   // A second account for the password section of the second test.
   let passUser;
-  let profile;
 
   beforeEach(() => {
-    Object.assign(user, newUser("prof"));
+    Object.assign(user, newUser("prof", { first_name: "UITester", last_name: "Test" }));
     cy.createUser(user);
   });
 
@@ -30,86 +28,119 @@ describe("Profile", () => {
     }
   });
 
+  /** Logs in and opens /profile; the autocomplete mock is only needed by the location card. */
+  function loginAndGoToProfile(account, options) {
+    cy.loginAs(account);
+    cy.visit("/profile", options);
+    const page = new ProfilePage();
+    page.getCardText("personal").should("contain", "UITester");
+    return page;
+  }
+
   it("BASE, S2, S3, S4 - profile loads and personal info and location can be managed", () => {
-    cy.loginAs(user);
-    profile = new ProfilePage().visit({ withAutocompleteMock: true });
+    const page = loginAndGoToProfile(user, { onBeforeLoad: installGoogleAutocompleteMock });
 
     // BASE: data is present
-    profile
-      .expectCardText(P.cardPersonal, user.first_name)
-      .expectCardText(P.cardPersonal, user.last_name)
-      .expectCardText(P.cardLocation, user.location);
+    page.getCardText("personal").should("contain", user.first_name).and("contain", user.last_name);
+    page.getCardText("location").should("contain", user.location);
 
     // Cancelling the edit restores the original values
-    profile.editPersonalInfo().fillPersonalInfo("JuanModificado", "PérezModificado").cancelPersonalInfo();
-    profile.expectCardText(P.cardPersonal, user.first_name).expectCardNotText(P.cardPersonal, "JuanModificado");
+    page.editPersonalInfo().fillFirstName("JuanModificado").fillLastName("PérezModificado").cancelPersonalInfo();
+    page.getCardText("personal").should("contain", user.first_name).and("not.contain", "JuanModificado");
 
     // S2 and S3: save updated first and last name
-    profile.editPersonalInfo().fillPersonalInfo("Juan", "Pérez").savePersonalInfo();
-    profile.expectToast("success").dismissToast("success");
-    profile.expectCardText(P.cardPersonal, "Juan").expectCardText(P.cardPersonal, "Pérez");
+    page.editPersonalInfo().fillFirstName("Juan").fillLastName("Pérez").savePersonalInfo();
+    Waiter.waitForToast("success");
+    page.hasSuccessToast().should("be.true");
+    page.dismissSuccessToast();
+    page.getCardText("personal").should("contain", "Juan").and("contain", "Pérez");
 
     // BASE: manually typed location (not picked from autocomplete) -> inline error
-    profile.editLocation().typeLocation("aifgauif").saveLocation();
-    profile.expectCardText(P.cardLocation, "Debes seleccionar una ubicación válida");
+    page.editLocation().fillLocation("aifgauif").saveLocation();
+    page.getCardText("location").should("contain", "Debes seleccionar una ubicación válida");
 
     // S4: location picked from autocomplete
-    profile.typeLocation("Barcelona, España");
+    page.fillLocation("Barcelona, España");
     cy.triggerAutocompletePlaceChanged();
-    profile.saveLocation();
-    profile.expectToast("success");
-    profile.expectCardText(P.cardLocation, "Barcelona, España");
+    page.saveLocation();
+    Waiter.waitForToast("success");
+    page.hasSuccessToast().should("be.true");
+    Waiter.waitUntil(
+      (doc) => Cypress.$(doc).find("[data-testid='profile-card-location']").text().includes("Barcelona, España"),
+      "New location not shown",
+      10000,
+    );
   });
 
   it("S5 to S16 - email and password change validation and happy paths", () => {
     // Email section
-    cy.loginAs(user);
-    profile = new ProfilePage().visit().openEmailChange();
+    let page = loginAndGoToProfile(user);
+    page.openEmailChange();
 
     // S7 and S9: required attributes
-    cy.tid(P.emailInput).should("have.attr", "required");
-    cy.tid(P.emailPassword).should("have.attr", "required");
+    page.newEmailInput().should("have.attr", "required");
+    page.emailPasswordInput().should("have.attr", "required");
+
+    const changeEmail = (email, password) => page.fillNewEmail(email).fillEmailPassword(password).submitEmailChange();
+    const expectErrorToast = (message) => {
+      Waiter.waitForToast("error");
+      page.hasErrorToast().should((visible) => expect(visible, message).to.be.true);
+      page.dismissErrorToast();
+    };
 
     // S5: invalid email format (HTML5 validation)
-    profile.changeEmail("invalidemail", user.password);
-    cy.tid(P.emailInput).then(($input) => expect($input[0].checkValidity()).to.be.false);
+    changeEmail("invalidemail", user.password);
+    page.newEmailInput().then(($input) => expect($input[0].checkValidity()).to.be.false);
 
     // S8: wrong password
-    profile.changeEmail(newUser("newmail").email, "WrongPassword!").expectToast("error").dismissToast("error");
+    changeEmail(`nuevo${Date.now()}@correo.com`, "WrongPassword!");
+    expectErrorToast("S8: wrong password");
 
     // S6: email already in use
-    profile.changeEmail(other.email, user.password).expectToast("error").dismissToast("error");
+    changeEmail(other.email, user.password);
+    expectErrorToast("S6: email in use");
 
     // Happy path: successful email change asks for confirmation and keeps the current email
-    profile.changeEmail(newUser("newmail").email, user.password).expectToast("success", "confirmación");
-    profile.expectCardText(P.cardEmail, user.email);
+    changeEmail(newUser("newmail").email, user.password);
+    Waiter.waitForToast("success");
+    page.getSuccessToastText().should("contain", "confirmación");
+    page.getCardText("email").should("contain", user.email);
 
     // Password section (second account)
-    passUser = newUser("profpass");
+    passUser = newUser("profpass", { first_name: "UITester", last_name: "Test" });
     cy.createUser(passUser);
-    cy.clearAppSession();
-    cy.loginAs(passUser);
-    profile = new ProfilePage().visit().openPasswordChange();
+    page = loginAndGoToProfile(passUser);
+    page.openPasswordChange();
 
     // S11 and S12: required attributes
-    cy.tid(P.securityCurrent).should("have.attr", "required");
-    cy.tid(P.securityNew).should("have.attr", "required");
+    page.currentPasswordInput().should("have.attr", "required");
+    page.newPasswordInput().should("have.attr", "required");
+
+    const changePassword = (current, next) => page.fillPasswordChange(current, next, next).submitPasswordChange();
 
     // S13: password too short (7 chars)
-    profile.changePassword(passUser.password, "Short1!").expectToast("error", "8 caracteres").dismissToast("error");
+    changePassword(passUser.password, "Short1!");
+    Waiter.waitForToast("error");
+    page.getErrorToastText().should("contain", "8 caracteres");
+    page.dismissErrorToast();
 
     // S15: no numbers in the new password
-    profile.changePassword(passUser.password, "OnlyLettersPassword").expectToast("error").dismissToast("error");
+    changePassword(passUser.password, "OnlyLettersPassword");
+    expectErrorToast("S15: no numbers");
 
     // S16: no letters in the new password
-    profile.changePassword(passUser.password, "1234567890").expectToast("error").dismissToast("error");
+    changePassword(passUser.password, "1234567890");
+    expectErrorToast("S16: no letters");
 
     // S10: wrong old password
-    profile.changePassword("WrongPassword!", "NewPassword123!").expectToast("error").dismissToast("error");
+    changePassword("WrongPassword!", "NewPassword123!");
+    expectErrorToast("S10: wrong old password");
 
     // S14: successful password change (17-char new password)
     const newPassword = "NewPassword12345!";
-    profile.changePassword(passUser.password, newPassword).expectToast("success");
+    changePassword(passUser.password, newPassword);
+    Waiter.waitForToast("success");
+    page.hasSuccessToast().should("be.true");
     // Deferred: the cleanup needs the new password only after the change.
     cy.then(() => {
       passUser.password = newPassword;
@@ -117,14 +148,16 @@ describe("Profile", () => {
   });
 
   it("S17 - account deletion after the confirmation check", () => {
-    cy.loginAs(user);
-    profile = new ProfilePage().visit().openDeleteAccount();
+    const page = loginAndGoToProfile(user);
+    page.openDeleteAccount();
 
-    profile.expectDeleteEnabled(false);
-    profile.fillDeleteConfirm("NO_CONFIRMAR").expectDeleteEnabled(false);
-    profile.fillDeleteConfirm("CONFIRMAR").expectDeleteEnabled(true);
+    page.isDeleteButtonEnabled().should("be.false");
+    page.fillDeleteConfirm("NO_CONFIRMAR").isDeleteButtonEnabled().should("be.false");
+    page.fillDeleteConfirm("CONFIRMAR").isDeleteButtonEnabled().should("be.true");
 
-    profile.submitDeleteAccount().expectToast("success");
-    cy.url().should("include", "/login");
+    page.submitDeleteAccount();
+    Waiter.waitForToast("success");
+    page.hasSuccessToast().should("be.true");
+    cy.url({ timeout: 5000 }).should("include", "/login");
   });
 });

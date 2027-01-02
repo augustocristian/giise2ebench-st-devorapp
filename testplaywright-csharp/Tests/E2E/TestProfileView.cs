@@ -1,7 +1,6 @@
 using DevorApp.E2ETests.Common;
 using DevorApp.E2ETests.Pages;
 using NUnit.Framework;
-using static Microsoft.Playwright.Assertions;
 
 namespace DevorApp.E2ETests.Tests.E2E;
 
@@ -26,21 +25,24 @@ public class TestProfileView : BaseLoggedClass
     }
 
     [OneTimeTearDown]
-    public async Task CleanupTestUser() => await TeardownTestUserAsync();
+    public async Task CleanupTestUser() => await TearDownTestUserAsync();
 
     /// <summary>Logs in and navigates to /profile.</summary>
     private async Task<ProfilePage> LoginAndGoToProfileAsync(string email, string password)
     {
-        await GoToLoginAsync();
+        await ClearSessionAndLoginAsync();
         var loginPage = await LoginPage.CreateAsync(Page);
         await loginPage.EnterIdentifierAsync(email);
         await loginPage.EnterPasswordAsync(password);
         await loginPage.SubmitLoginAsync();
         await Page.GotoAsync($"{SutUrl}/profile");
         var page = await ProfilePage.CreateAsync(Page);
-        await Expect(Page.Locator(TestId.ProfileCard("personal"))).ToContainTextAsync("UITester");
+        await WaitForCardTextAsync(page, "personal", "UITester", "Profile did not load");
         return page;
     }
+
+    private Task WaitForCardTextAsync(ProfilePage page, string card, string text, string errorMessage, int seconds = 20) =>
+        Waiter.WaitUntilAsync(async () => (await page.GetCardTextAsync(card)).Contains(text), errorMessage, seconds);
 
     [Test]
     [Description("BASE, S2, S3, S4 - profile loads and personal info and location can be managed")]
@@ -77,7 +79,7 @@ public class TestProfileView : BaseLoggedClass
         await page.FillFirstNameAsync("Juan");
         await page.FillLastNameAsync("Pérez");
         await page.SavePersonalInfoAsync();
-        await page.WaitForToastAsync("success");
+        await Waiter.WaitForToastAsync("success");
         Assert.That(await page.HasSuccessToastAsync(), Is.True, "S2/S3: success toast must appear");
         await page.DismissSuccessToastAsync();
         personalCardText = await page.GetCardTextAsync("personal");
@@ -88,8 +90,6 @@ public class TestProfileView : BaseLoggedClass
         await page.EditLocationAsync();
         await page.FillLocationAsync("aifgauif");
         await page.SaveLocationAsync();
-        await Expect(Page.Locator(TestId.Of("profile-location-error")))
-            .ToContainTextAsync("Debes seleccionar una ubicación válida");
         Assert.That(await page.GetCardTextAsync("location"), Does.Contain("Debes seleccionar una ubicación válida"),
             "BASE: manual-typed location must show inline error");
 
@@ -97,9 +97,9 @@ public class TestProfileView : BaseLoggedClass
         await page.FillLocationAsync("Barcelona, España");
         await TriggerAutocompletePlaceChangedAsync();
         await page.SaveLocationAsync();
-        await page.WaitForToastAsync("success");
+        await Waiter.WaitForToastAsync("success");
         Assert.That(await page.HasSuccessToastAsync(), Is.True, "S4: success toast must appear after updating location");
-        await Expect(Page.Locator(TestId.ProfileCard("location"))).ToContainTextAsync("Barcelona, España");
+        await WaitForCardTextAsync(page, "location", "Barcelona, España", "New location not shown", 10);
     }
 
     [Test]
@@ -131,10 +131,10 @@ public class TestProfileView : BaseLoggedClass
         Assert.That(isInvalid, Is.True, "S5: HTML5 validity must fail for invalid email format");
 
         // S8: wrong password
-        await page.FillNewEmailAsync($"new{ts}@devorapp.test");
+        await page.FillNewEmailAsync($"nuevo{ts}@correo.com");
         await page.FillEmailPasswordAsync("WrongPassword!");
         await page.SubmitEmailChangeAsync();
-        await page.WaitForToastAsync("error");
+        await Waiter.WaitForToastAsync("error");
         Assert.That(await page.HasErrorToastAsync(), Is.True, "S8: error toast must appear for wrong password");
         await page.DismissErrorToastAsync();
 
@@ -142,7 +142,7 @@ public class TestProfileView : BaseLoggedClass
         await page.FillNewEmailAsync(TestEmail!);
         await page.FillEmailPasswordAsync(emailUserPassword);
         await page.SubmitEmailChangeAsync();
-        await page.WaitForToastAsync("error");
+        await Waiter.WaitForToastAsync("error");
         Assert.That(await page.HasErrorToastAsync(), Is.True, "S6: error toast must appear for email in use");
         await page.DismissErrorToastAsync();
 
@@ -151,7 +151,7 @@ public class TestProfileView : BaseLoggedClass
         await page.FillNewEmailAsync(newEmail);
         await page.FillEmailPasswordAsync(emailUserPassword);
         await page.SubmitEmailChangeAsync();
-        await page.WaitForToastAsync("success");
+        await Waiter.WaitForToastAsync("success");
         Assert.That(await page.HasSuccessToastAsync(), Is.True, "Success toast must appear");
         Assert.That(await page.GetSuccessToastTextAsync(), Does.Contain("confirmación"), "Toast must mention confirmation");
         Assert.That(await page.GetCardTextAsync("email"), Does.Contain(emailUserEmail),
@@ -176,7 +176,7 @@ public class TestProfileView : BaseLoggedClass
         // S13: password too short (7 chars)
         await page.FillPasswordChangeAsync(passUserPassword, "Short1!", "Short1!");
         await page.SubmitPasswordChangeAsync();
-        await page.WaitForToastAsync("error");
+        await Waiter.WaitForToastAsync("error");
         Assert.That(await page.HasErrorToastAsync(), Is.True, "S13: error toast for short password");
         var errorText = await page.GetErrorToastTextAsync();
         Assert.That(errorText.Contains('8') || errorText.ToLowerInvariant().Contains("caracteres"), Is.True,
@@ -186,28 +186,28 @@ public class TestProfileView : BaseLoggedClass
         // S15: no numbers in new password
         await page.FillPasswordChangeAsync(passUserPassword, "OnlyLettersPassword", "OnlyLettersPassword");
         await page.SubmitPasswordChangeAsync();
-        await page.WaitForToastAsync("error");
+        await Waiter.WaitForToastAsync("error");
         Assert.That(await page.HasErrorToastAsync(), Is.True, "S15: error toast for no-number password");
         await page.DismissErrorToastAsync();
 
         // S16: no letters in new password
         await page.FillPasswordChangeAsync(passUserPassword, "1234567890", "1234567890");
         await page.SubmitPasswordChangeAsync();
-        await page.WaitForToastAsync("error");
+        await Waiter.WaitForToastAsync("error");
         Assert.That(await page.HasErrorToastAsync(), Is.True, "S16: error toast for no-letter password");
         await page.DismissErrorToastAsync();
 
         // S10: wrong old password
         await page.FillPasswordChangeAsync("WrongPassword!", "NewPassword123!", "NewPassword123!");
         await page.SubmitPasswordChangeAsync();
-        await page.WaitForToastAsync("error");
+        await Waiter.WaitForToastAsync("error");
         Assert.That(await page.HasErrorToastAsync(), Is.True, "S10: error toast for wrong old password");
         await page.DismissErrorToastAsync();
 
-        // S14: successful password change (16-char new password)
+        // S14: successful password change (17-char new password)
         await page.FillPasswordChangeAsync(passUserPassword, "NewPassword12345!", "NewPassword12345!");
         await page.SubmitPasswordChangeAsync();
-        await page.WaitForToastAsync("success");
+        await Waiter.WaitForToastAsync("success");
         Assert.That(await page.HasSuccessToastAsync(), Is.True, "S14: success toast must appear");
     }
 
@@ -236,10 +236,10 @@ public class TestProfileView : BaseLoggedClass
         Assert.That(await page.IsDeleteButtonEnabledAsync(), Is.True, "Delete button must be enabled with CONFIRMAR");
 
         await page.SubmitDeleteAccountAsync();
-        await page.WaitForToastAsync("success");
+        await Waiter.WaitForToastAsync("success");
 
         Assert.That(await page.HasSuccessToastAsync(), Is.True, "A success toast must appear after account deletion");
-        await Page.WaitForURLAsync(url => url.Contains("/login"));
+        await Waiter.WaitUntilAsync(() => Task.FromResult(Page.Url.Contains("/login")), "No redirect to /login", 5);
         Assert.That(Page.Url, Does.Contain("/login"), "After deletion the user must be redirected to /login");
     }
 }

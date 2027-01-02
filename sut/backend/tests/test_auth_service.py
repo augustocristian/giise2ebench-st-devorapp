@@ -61,9 +61,9 @@ def test_register_invalid_username_length(dummy_register_data):
 @patch("app.services.auth_service.send_verification_email")
 def test_register_success(mock_send_email, mock_create_user, dummy_register_data, dummy_user_entity):
     mock_create_user.return_value = dummy_user_entity
-    
+
     result = register(dummy_register_data)
-    
+
     assert result == dummy_user_entity
     mock_create_user.assert_called_once()
     mock_send_email.assert_called_once_with("test@test.com", "Password1")
@@ -89,7 +89,7 @@ def test_login_email_not_verified(mock_fb_user):
     mock_user_record = MagicMock()
     mock_user_record.email_verified = False
     mock_fb_user.return_value = mock_user_record
-    
+
     with pytest.raises(HTTPException) as exc_info:
         login("test@test.com", "password")
     assert exc_info.value.status_code == 403
@@ -102,7 +102,7 @@ def test_login_wrong_password(mock_verify, mock_fb_user):
     mock_user_record.email_verified = True
     mock_fb_user.return_value = mock_user_record
     mock_verify.return_value = None
-    
+
     with pytest.raises(HTTPException) as exc_info:
         login("test@test.com", "wrongpass")
     assert exc_info.value.status_code == 401
@@ -119,9 +119,9 @@ def test_login_success(mock_create_token, mock_get_user_entity, mock_verify, moc
     mock_verify.return_value = "dummy_id"
     mock_get_user_entity.return_value = dummy_user_entity
     mock_create_token.return_value = "fake_jwt"
-    
+
     user, token = login("test@test.com", "Password1")
-    
+
     assert user == dummy_user_entity
     assert token == "fake_jwt"
 
@@ -132,25 +132,25 @@ def test_check_email_verification_true(mock_fb_user):
     mock_user_record = MagicMock()
     mock_user_record.email_verified = True
     mock_fb_user.return_value = mock_user_record
-    
+
     assert check_email_verification("test@test.com") is True
 
 @patch("app.services.auth_service.get_user_by_email")
 @patch("app.services.auth_service.send_password_reset_email")
 def test_request_password_reset_success(mock_send_email, mock_get_user, dummy_user_entity):
     mock_get_user.return_value = dummy_user_entity
-    
+
     request_password_reset("test@test.com")
-    
+
     mock_send_email.assert_called_once_with("test@test.com")
 
 @patch("app.services.auth_service.get_user_by_email")
 @patch("app.services.auth_service.send_password_reset_email")
 def test_request_password_reset_user_not_found(mock_send_email, mock_get_user):
     mock_get_user.return_value = None
-    
+
     request_password_reset("notfound@test.com")
-    
+
     mock_send_email.assert_not_called()
 
 

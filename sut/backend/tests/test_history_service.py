@@ -1,4 +1,3 @@
-import pytest
 from unittest.mock import patch, MagicMock
 from app.services import history_service
 from app.models.entities.history import History
@@ -11,10 +10,10 @@ def test_get_history(mock_repo):
     mock_repo.get_history_by_user.return_value = [
         History(id=1, user_id="uid1", restaurant=Restaurant(place_id="place1"))
     ]
-    
+
     mock_repo.count_history_by_user.return_value = 41
     result, total = history_service.get_history(db_mock, "uid1", 10, 20)
-    
+
     assert len(result) == 1
     assert result[0].place_id == "place1"
     assert total == 41
@@ -26,9 +25,9 @@ def test_add_to_history(mock_repo):
     mock_repo.add_history_entry.return_value = History(
         id=1, user_id="uid1", restaurant=Restaurant(place_id="place1")
     )
-    
+
     result = history_service.add_to_history(db_mock, "uid1", "place1")
-    
+
     assert result.id == 1
     assert result.place_id == "place1"
     mock_repo.add_history_entry.assert_called_once_with(db_mock, "uid1", "place1")
@@ -37,9 +36,9 @@ def test_add_to_history(mock_repo):
 def test_delete_from_history(mock_repo):
     db_mock = MagicMock()
     mock_repo.delete_history_entry.return_value = True
-    
+
     result = history_service.delete_from_history(db_mock, 1, "uid1")
-    
+
     assert result is True
     mock_repo.delete_history_entry.assert_called_once_with(db_mock, 1, "uid1")
 

@@ -13,7 +13,7 @@ namespace DevorApp.E2ETests.Tests.Api;
 ///   BASE   — GET /api/v1/me returns the registered user's data.
 ///   S2+S3  — PATCH /api/v1/profile updates first_name and last_name.
 ///   S8     — PATCH /api/v1/profile/email with wrong password → HTTP 401.
-///   S10    — PATCH /api/v1/profile/password with wrong current password → HTTP 400.
+///   S10    — PATCH /api/v1/profile/password with wrong current password → HTTP 400 or 401.
 ///   S13    — PATCH /api/v1/profile/password with new password &lt; 8 chars → HTTP 422.
 ///   S14    — PATCH /api/v1/profile/password with valid new password → HTTP 200.
 ///   S17    — DELETE /api/v1/profile removes the account → subsequent GET /api/v1/me → 401.
@@ -47,8 +47,8 @@ public class TestApiProfileBC : BaseApiClass
     [Description("S2+S3 — PATCH /api/v1/profile updates first_name and last_name; GET /api/v1/me reflects them")]
     public async Task TestS2S3_UpdateNameAndSurname()
     {
-        var newFirstName = $"NewFirst{Unique()}";
-        const string newLastName = "NewLast";
+        var newFirstName = $"NewFirstName{Unique()}";
+        const string newLastName = "NewLastName";
 
         var status = await PatchAsync(AuthUrl("/profile"),
             ProfileUpdatePayload(newFirstName, newLastName, "", TestPassword!));
@@ -66,7 +66,7 @@ public class TestApiProfileBC : BaseApiClass
     {
         var payload = new JsonObject
         {
-            ["new_email"] = $"new{Unique()}@devorapp.test",
+            ["new_email"] = $"nuevo{Unique()}@devorapp.test",
             ["password"] = "WrongPassword99!",
         };
 
@@ -82,7 +82,7 @@ public class TestApiProfileBC : BaseApiClass
         var payload = new JsonObject
         {
             ["old_password"] = "WrongCurrent99!",
-            ["new_password"] = "NewPass123!",
+            ["new_password"] = "NuevaPass123!",
         };
 
         var status = await PatchAsync(AuthUrl("/profile/password"), payload);
@@ -110,7 +110,7 @@ public class TestApiProfileBC : BaseApiClass
     [Description("S14 — PATCH /api/v1/profile/password with valid credentials returns HTTP 200")]
     public async Task TestS14_PasswordChangeOk()
     {
-        const string newPass = "NewPassword1234!";
+        const string newPass = "NuevaPassword1234!";
         var payload = new JsonObject { ["old_password"] = TestPassword, ["new_password"] = newPass };
 
         var status = await PatchAsync(AuthUrl("/profile/password"), payload);

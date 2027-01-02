@@ -1,6 +1,6 @@
 import pytest
 from httpx import AsyncClient, ASGITransport
-from unittest.mock import patch, MagicMock, AsyncMock
+from unittest.mock import patch, AsyncMock
 from app.main import app
 from app.models.entities.usuarios import Usuario
 from app.core.security import get_current_user
@@ -25,7 +25,7 @@ def dummy_user():
 async def test_get_lists_endpoint(mock_service, mock_get_uid, dummy_user):
     mock_get_uid.return_value = "test_uid"
     mock_service.get_lists.return_value = [FavoriteList(id=1, user_id="test_uid", name="Fav1")]
-    
+
     app.dependency_overrides[get_current_user] = lambda: dummy_user
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://test") as ac:
@@ -44,7 +44,7 @@ async def test_get_lists_endpoint(mock_service, mock_get_uid, dummy_user):
 async def test_create_list_endpoint_success(mock_service, mock_get_uid, dummy_user):
     mock_get_uid.return_value = "test_uid"
     mock_service.create_list.return_value = FavoriteList(id=1, user_id="test_uid", name="Fav1")
-    
+
     app.dependency_overrides[get_current_user] = lambda: dummy_user
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://test") as ac:
@@ -63,7 +63,7 @@ async def test_create_list_endpoint_success(mock_service, mock_get_uid, dummy_us
 async def test_create_list_endpoint_duplicate(mock_service, mock_get_uid, dummy_user):
     mock_get_uid.return_value = "test_uid"
     mock_service.create_list.side_effect = ConflictError("Ya existe una lista")
-    
+
     app.dependency_overrides[get_current_user] = lambda: dummy_user
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://test") as ac:
@@ -80,7 +80,7 @@ async def test_create_list_endpoint_duplicate(mock_service, mock_get_uid, dummy_
 async def test_delete_list_endpoint_success(mock_service, mock_get_uid, dummy_user):
     mock_get_uid.return_value = "test_uid"
     mock_service.delete_list.return_value = True
-    
+
     app.dependency_overrides[get_current_user] = lambda: dummy_user
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://test") as ac:
@@ -96,7 +96,7 @@ async def test_delete_list_endpoint_success(mock_service, mock_get_uid, dummy_us
 async def test_delete_list_endpoint_not_found(mock_service, mock_get_uid, dummy_user):
     mock_get_uid.return_value = "test_uid"
     mock_service.delete_list.return_value = False
-    
+
     app.dependency_overrides[get_current_user] = lambda: dummy_user
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://test") as ac:
@@ -179,7 +179,7 @@ async def test_add_favorite_endpoint_duplicate(mock_fav_service, mock_get_uid, d
 async def test_delete_favorite_endpoint_success(mock_service, mock_get_uid, dummy_user):
     mock_get_uid.return_value = "test_uid"
     mock_service.delete_favorite.return_value = True
-    
+
     app.dependency_overrides[get_current_user] = lambda: dummy_user
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://test") as ac:

@@ -1,7 +1,7 @@
 """add_icono_to_listas_favoritos
 
 Revision ID: 327df2edf9d9
-Revises: 
+Revises:
 Create Date: 2026-04-17 10:47:48.109470
 
 """

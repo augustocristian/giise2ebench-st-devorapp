@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using DevorApp.E2ETests.Utils;
 using Microsoft.Playwright.NUnit;
 using NUnit.Framework;
 
@@ -16,6 +17,7 @@ public abstract class BaseLoggedClass : PageTest
 {
     protected static IReadOnlyDictionary<string, string> Properties => DevorAppConfig.Properties;
 
+    protected Waiter Waiter { get; private set; } = null!;
     protected string SutUrl { get; private set; } = string.Empty;
     private HttpClient _apiClient = null!;
     private readonly List<(string Email, string Password)> _registeredUsers = new();
@@ -25,7 +27,7 @@ public abstract class BaseLoggedClass : PageTest
     protected string? TestPassword { get; private set; }
 
     [OneTimeSetUp]
-    public void LoggedFixtureSetup()
+    public void SetupAll()
     {
         SutUrl = DevorAppConfig.GetFrontendBaseUrl();
         _apiClient = new HttpClient();
@@ -33,20 +35,21 @@ public abstract class BaseLoggedClass : PageTest
     }
 
     [OneTimeTearDown]
-    public void LoggedFixtureTeardown()
+    public void TearDownAll()
     {
         _apiClient.Dispose();
     }
 
     [SetUp]
-    public void LoggedTestSetup()
+    public void Setup()
     {
         // Same 20 s default as the Selenium suite.
         Page.SetDefaultTimeout(20_000);
+        Waiter = new Waiter(Page);
     }
 
     /// <summary>Navigates to /login (each test already starts with clean storage).</summary>
-    protected async Task GoToLoginAsync() => await Page.GotoAsync($"{SutUrl}/login");
+    protected async Task ClearSessionAndLoginAsync() => await Page.GotoAsync($"{SutUrl}/login");
 
     // ── Test-user helpers ────────────────────────────────────────────────────
 
@@ -66,7 +69,7 @@ public abstract class BaseLoggedClass : PageTest
 
     /// <summary>Registers a username/email/password created during a test
     /// so it is cleaned up automatically in
-    /// <see cref="TeardownTestUserAsync"/>.</summary>
+    /// <see cref="TearDownTestUserAsync"/>.</summary>
     protected void RegisterEmailForCleanup(string email, string password) =>
         _registeredUsers.Add((email, password));
 
@@ -95,7 +98,7 @@ public abstract class BaseLoggedClass : PageTest
     /// the test user created by <see cref="SetupTestUserAsync"/>, as well
     /// as any extra users registered during the test. Call from a subclass
     /// [OneTimeTearDown].</summary>
-    protected async Task TeardownTestUserAsync()
+    protected async Task TearDownTestUserAsync()
     {
         var apiBase = Properties.GetValueOrDefault("LOCALHOST_URL", "http://localhost:8000");
 
@@ -209,8 +212,9 @@ public abstract class BaseLoggedClass : PageTest
     /// callbacks.</summary>
     protected async Task TriggerAutocompletePlaceChangedAsync()
     {
-        await Page.WaitForFunctionAsync(
-            "() => window.mockAutocompleteInstance?.listeners?.['place_changed'] !== undefined");
+        await Waiter.WaitUntilAsync(
+            () => Page.EvaluateAsync<bool>("() => window.mockAutocompleteInstance?.listeners?.['place_changed'] !== undefined"),
+            "Mock Autocomplete 'place_changed' listener not registered", 10);
         await Page.EvaluateAsync(
             "() => window.mockAutocompleteInstance.listeners['place_changed'].forEach((cb) => cb())");
     }

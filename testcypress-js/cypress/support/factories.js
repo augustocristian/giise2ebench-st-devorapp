@@ -26,11 +26,11 @@ export function nthRestaurantStub(n, overrides = {}) {
 
 /** One favorites list; GET /api/v1/favorites/lists returns an array of these. */
 export function favoritesListStub(overrides = {}) {
-  return { id: 1, user_id: "uid", name: "List 1", icon: "Heart", ...overrides };
+  return { id: 1, user_id: "uid", name: "Lista 1", icon: "Heart", ...overrides };
 }
 
 export function favoritesListsStub(count) {
-  return Array.from({ length: count }, (_, i) => favoritesListStub({ id: i + 1, name: `List ${i + 1}` }));
+  return Array.from({ length: count }, (_, i) => favoritesListStub({ id: i + 1, name: `Lista ${i + 1}` }));
 }
 
 /** GET /api/v1/favorites/lists/<id>: the list plus `restaurantCount` restaurants. */

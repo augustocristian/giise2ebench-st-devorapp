@@ -1,6 +1,6 @@
 """Tests for the infrastructure layer: GooglePlacesClient and KerasApiClient."""
 import pytest
-from unittest.mock import patch, MagicMock, AsyncMock
+from unittest.mock import patch, MagicMock
 import httpx
 
 from app.infrastructure.google_places_client import GooglePlacesClient

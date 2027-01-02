@@ -2,8 +2,7 @@ import asyncio
 import os
 import json
 import math
-from typing import List, Dict, Any, Optional, Set
-from datetime import datetime
+from typing import List, Dict, Any
 from sqlalchemy import text
 
 from app.core.config import settings
@@ -61,7 +60,7 @@ class RecommendationService:
             labels = [self._valid_tag_ids.get(cat, cat.replace("_", " ")) for cat in request.categories]
             query_parts.append(" OR ".join(labels))
         query_parts.append(f"restaurantes en {request.location}")
-        
+
         # 2. Geocoding (delegated to infrastructure)
         lat, lng = None, None
         geo_res = await google_places_client.geocode(request.location)
@@ -104,7 +103,7 @@ class RecommendationService:
         user_direct_scores = {row[0]: float(row[1]) for row in res}
         user_direct_price = {row[0]: float(row[2]) for row in res}
         user_favs = {row[0] for row in db.execute(text("SELECT r.place_id FROM favorites f JOIN favorite_lists l ON f.list_id = l.id JOIN restaurants r ON f.restaurant_id = r.id WHERE l.user_id = :uid"), {"uid": user_id}).fetchall()}
-        
+
         res_cf = db.execute(text("SELECT v.user_id, r.place_id, AVG((v.quality+v.price+v.hygiene+v.service)/4.0) FROM ratings v JOIN restaurants r ON v.restaurant_id = r.id WHERE v.user_id != :uid GROUP BY v.user_id, r.place_id"), {"uid": user_id}).fetchall()
         other_users = {}
         for row in res_cf:
@@ -126,7 +125,7 @@ class RecommendationService:
                     p_map = {"PRICE_LEVEL_FREE":0, "PRICE_LEVEL_INEXPENSIVE":1, "PRICE_LEVEL_MODERATE":2, "PRICE_LEVEL_EXPENSIVE":3, "PRICE_LEVEL_VERY_EXPENSIVE":4}
                     return pid, {"types": d.get("types", []), "price_level": p_map.get(d.get("priceLevel"), 2)}
                 return pid, {"types": [], "price_level": 2}
-            
+
             results = await asyncio.gather(*[_f(pid) for pid in missing_ids])
             for pid, info in results:
                 all_info[pid] = info
@@ -147,13 +146,13 @@ class RecommendationService:
     async def _fetch_keras_normalized_scores(self, user_id, user_direct_scores, user_favs, formatted):
         p_map_k = {"PRICE_LEVEL_FREE":0, "PRICE_LEVEL_INEXPENSIVE":0, "PRICE_LEVEL_MODERATE":1, "PRICE_LEVEL_EXPENSIVE":2, "PRICE_LEVEL_VERY_EXPENSIVE":3}
         cands = [{"place_id":r["id"], "price_level":p_map_k.get(r.get("price_level"),1) if isinstance(r.get("price_level"),str) else (r.get("price_level") or 1), "rating":r.get("rating",3.5), "types":r.get("types",[])} for r in formatted]
-        
+
         keras_raw = await keras_api_client.get_predictions({
-            "user_id": user_id, 
-            "avg_rating": sum(user_direct_scores.values())/len(user_direct_scores) if user_direct_scores else 3.5, 
-            "num_val": len(user_direct_scores), 
-            "user_favs": list(user_favs), 
-            "es_finde": 0, "franja": 1, 
+            "user_id": user_id,
+            "avg_rating": sum(user_direct_scores.values())/len(user_direct_scores) if user_direct_scores else 3.5,
+            "num_val": len(user_direct_scores),
+            "user_favs": list(user_favs),
+            "es_finde": 0, "franja": 1,
             "candidates": cands
         })
 
@@ -200,12 +199,12 @@ class RecommendationService:
                 t_avg *= 0.8
             signals.append(t_avg)
             weights.append(0.35)
-        
+
         cf_p = [(sim, other_users[ouid][pid]) for ouid, sim in user_similarities.items() if pid in other_users.get(ouid, {})]
         if cf_p:
             signals.append(sum(s * sc for s, sc in cf_p) / sum(s for s, _ in cf_p))
             weights.append(0.25)
-        
+
         if search_lat and r.get("latitude"):
             signals.append(self._dist_to_score(self._haversine(search_lat, search_lng, r["latitude"], r["longitude"])))
             weights.append(0.05)
@@ -217,7 +216,7 @@ class RecommendationService:
             final *= 0.85
         if pid in user_favs:
             final = min(5.0, final + 0.25)
-        
+
         return final, f"hybrid({len(type_matches)}types)"
 
     async def _sort_recommended(self, formatted: list, user_id: str, search_lat=None, search_lng=None):
@@ -285,7 +284,7 @@ class RecommendationService:
 
     async def _geocode_location(self, location: str):
         """Geocode a text string to coordinates (lat, lng).
-        
+
         Returns:
             Tuple (lat, lng) if geocoding succeeded, otherwise (None, None).
         """

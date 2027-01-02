@@ -23,12 +23,12 @@ public class TestSideMenu : BaseLoggedClass
     }
 
     [OneTimeTearDown]
-    public async Task CleanupTestUser() => await TeardownTestUserAsync();
+    public async Task CleanupTestUser() => await TearDownTestUserAsync();
 
     /// <summary>Logs in, navigates to /home, and opens the side menu.</summary>
     private async Task<SideMenuPage> LoginAndOpenMenuAsync()
     {
-        await GoToLoginAsync();
+        await ClearSessionAndLoginAsync();
         var loginPage = await LoginPage.CreateAsync(Page);
         await loginPage.EnterIdentifierAsync(TestEmail!);
         await loginPage.EnterPasswordAsync(TestPassword!);

@@ -1,7 +1,7 @@
 # data-testid contract
 
 Every element the E2E suites touch has a `data-testid` in `sut/frontend/src`. Constants live in
-`cypress/support/testids.js` (`TID`). Cypress: `cy.tid(id)` / `.tid(id)` (child). Selenium:
+`cypress/support/testids.js` (`TID`). Cypress: `TestId.of(id)`. Selenium:
 `By.cssSelector("[data-testid='<id>']")`. Names are kebab-case `<area>-<element>`; repeated items
 (cards, rows) share one id, pick one by index or by text _inside_ the container.
 

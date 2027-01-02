@@ -25,21 +25,13 @@ _allowed_origins = [
     # For local development without TLS, add http://localhost:5173 to EXTRA_ORIGINS
 ] + _extra_origins
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=_allowed_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi import Request
 
 class DebugMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         if request.method == "OPTIONS" or "/sessions" in request.url.path:
-            print(f"\n--- [DEBUG] NEW REQUEST ---")
+            print("\n--- [DEBUG] NEW REQUEST ---")
             print(f"Method: {request.method}")
             print(f"Path: {request.url.path}")
             print("Headers:")
@@ -49,6 +41,14 @@ class DebugMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 app.add_middleware(DebugMiddleware)
+# Added last so that it is the outermost middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_allowed_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Registrar rutas
 app.include_router(auth_router.router)

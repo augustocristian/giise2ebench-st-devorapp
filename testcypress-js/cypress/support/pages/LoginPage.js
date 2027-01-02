@@ -1,45 +1,57 @@
-import { TID } from "../testids";
+import BasePage from "./BasePage";
+import HomePage from "./HomePage";
+import RegisterPage from "./RegisterPage";
+import { TID, TestId } from "../testids";
+import { Waiter } from "../utils/Waiter";
 
-const L = TID.login;
+const IDENTIFIER = TestId.of(TID.login.identifier);
+const PASSWORD = TestId.of(TID.login.password);
+const SUBMIT = TestId.of(TID.login.submit);
+const GOOGLE_BTN = TestId.of(TID.login.google);
+const REGISTER_LINK = TestId.of(TID.login.registerLink);
+const ERROR_MSG = TestId.of(TID.login.messageError);
 
-class LoginPage {
-  visit() {
-    cy.visit("/login");
-    cy.tid(L.form).should("be.visible");
-    return this;
+class LoginPage extends BasePage {
+  constructor() {
+    super();
+    Waiter.waitForLoginPage();
   }
 
   enterIdentifier(identifier) {
-    cy.tid(L.identifier).fill(identifier);
+    this.fill(IDENTIFIER, identifier);
     return this;
   }
 
   enterPassword(password) {
-    cy.tid(L.password).fill(password);
+    this.fill(PASSWORD, password);
     return this;
   }
 
-  /** Clicks submit without waiting for a particular outcome. */
-  submit() {
-    cy.tid(L.submit).click();
-    return this;
-  }
-
-  /** Submits valid credentials and waits for /home. */
+  /** Submits the form and waits for the home page. */
   submitLogin() {
-    this.submit();
-    cy.url().should("include", "/home");
+    this.click(SUBMIT);
+    return new HomePage();
+  }
+
+  /** Submits the form expecting a failure and waits for the error message. */
+  submitLoginExpectingFailure() {
+    this.click(SUBMIT);
+    Waiter.waitForLoginError();
     return this;
   }
 
-  expectError() {
-    cy.tid(L.messageError).should("be.visible");
-    return this;
+  goToRegister() {
+    this.click(REGISTER_LINK);
+    return new RegisterPage();
   }
 
-  expectOnLogin() {
-    cy.url().should("include", "/login");
-    return this;
+  clickGoogleLogin() {
+    this.click(GOOGLE_BTN);
+    return new HomePage();
+  }
+
+  hasErrorMessage() {
+    return this.isVisible(ERROR_MSG);
   }
 }
 

@@ -56,15 +56,15 @@ def entry(entry_id: int, place_id: str, accessed_at: str, name: str, rating: flo
     }
 
 
-def mock_history(date1: str, date2: str) -> list[dict[str, Any]]:
+def get_mock_history_json(date1: str, date2: str) -> list[dict[str, Any]]:
     return [
-        entry(1, PLACE_A, date1, "Restaurant One", 4.5, 100, "Fake Street 123", "Excellent", True),
-        entry(2, PLACE_B, date2, "Restaurant Two", 4.0, 50, "Evergreen Terrace 742", "Pleasant", False),
+        entry(1, PLACE_A, date1, "Restaurante Uno", 4.5, 100, "Calle Ficticia 123", "Excelente", True),
+        entry(2, PLACE_B, date2, "Restaurante Dos", 4.0, 50, "Avenida Imaginaria 742", "Agradable", False),
     ]
 
 
-def single_mock_entry(date: str) -> list[dict[str, Any]]:
-    return [entry(1, PLACE_A, date, "Restaurant One", 4.5, 100, "Fake Street 123", "Excellent", True)]
+def get_single_mock_entry_json(date: str) -> list[dict[str, Any]]:
+    return [entry(1, PLACE_A, date, "Restaurante Uno", 4.5, 100, "Calle Ficticia 123", "Excelente", True)]
 
 
 class TestHistoryView(BaseLoggedClass):
@@ -76,12 +76,12 @@ class TestHistoryView(BaseLoggedClass):
 
     @classmethod
     def teardown_class(cls) -> None:
-        cls.teardown_test_user()
+        cls.tear_down_test_user()
         super().teardown_class()
 
     async def _login_go_to_history_with_mock(self, entries: list) -> HistoryPage:
-        # Every call starts with a fresh page load (go_to_login), which drops the previous mock.
-        await self.go_to_login()
+        # Every call starts with a fresh page load (clear_session_and_login), which drops the previous mock.
+        await self.clear_session_and_login()
         login = await LoginPage.create(self.page)
         await login.enter_identifier(self.test_email)
         await login.enter_password(self.test_password)
@@ -97,46 +97,46 @@ class TestHistoryView(BaseLoggedClass):
     async def test_base_multiple_entries(self):
         """BASE - the history page shows several month groups and multiple restaurant cards."""
         history = await self._login_go_to_history_with_mock(
-            mock_history("2026-05-15T12:00:00Z", "2026-06-15T12:00:00Z"))
+            get_mock_history_json("2026-05-15T12:00:00Z", "2026-06-15T12:00:00Z"))
 
-        assert await history.group_count() == 2, "There must be 2 groups"
+        assert await history.get_group_count() == 2, "There must be 2 groups"
 
         # JUNIO 2026 starts collapsed; expand it to see both cards.
         await history.toggle_group("JUNIO 2026")
 
-        assert await history.card_count() == 2, "2 restaurant cards must be visible"
+        assert await history.get_card_count() == 2, "2 restaurant cards must be visible"
 
     async def test_empty_and_single_cases(self):
         """S2 empty history, S5 one restaurant, S3 one month with several."""
         # S2: empty history
         history = await self._login_go_to_history_with_mock([])
-        assert await history.group_count() == 0, "S2: there must be 0 groups"
-        assert await history.card_count() == 0, "S2: there must be 0 cards"
+        assert await history.get_group_count() == 0, "S2: there must be 0 groups"
+        assert await history.get_card_count() == 0, "S2: there must be 0 cards"
 
         # S5: exactly 1 restaurant entry
-        history = await self._login_go_to_history_with_mock(single_mock_entry("2026-05-15T12:00:00Z"))
-        assert await history.group_count() == 1, "S5: there must be 1 group"
-        assert await history.card_count() == 1, "S5: there must be 1 card"
+        history = await self._login_go_to_history_with_mock(get_single_mock_entry_json("2026-05-15T12:00:00Z"))
+        assert await history.get_group_count() == 1, "S5: there must be 1 group"
+        assert await history.get_card_count() == 1, "S5: there must be 1 card"
 
         # S3: 1 month with multiple restaurants
         history = await self._login_go_to_history_with_mock(
-            mock_history("2026-05-15T12:00:00Z", "2026-05-20T12:00:00Z"))
-        assert await history.group_count() == 1, "S3: there must be 1 group"
-        assert await history.card_count() == 2, "S3: there must be 2 cards"
+            get_mock_history_json("2026-05-15T12:00:00Z", "2026-05-20T12:00:00Z"))
+        assert await history.get_group_count() == 1, "S3: there must be 1 group"
+        assert await history.get_card_count() == 2, "S3: there must be 2 cards"
 
     async def test_search_filters(self):
         """S6 - searching in the history filters cards; a non-matching term shows 0 cards."""
         history = await self._login_go_to_history_with_mock(
-            mock_history("2026-05-15T12:00:00Z", "2026-06-15T12:00:00Z"))
+            get_mock_history_json("2026-05-15T12:00:00Z", "2026-06-15T12:00:00Z"))
 
         await history.toggle_group("JUNIO 2026")
-        assert await history.card_count() == 2, "There must be 2 cards initially"
+        assert await history.get_card_count() == 2, "There must be 2 cards initially"
 
-        await history.search("One")
-        assert await history.group_count() == 1, "There must be 1 group after searching 'One'"
-        assert await history.card_count() == 1, "There must be 1 card after searching 'One'"
-        assert await history.card_name_at(0) == "Restaurant One", "The visible card must be 'Restaurant One'"
+        await history.search("Uno")
+        assert await history.get_group_count() == 1, "There must be 1 group after searching 'Uno'"
+        assert await history.get_card_count() == 1, "There must be 1 card after searching 'Uno'"
+        assert await history.get_card_name_at(0) == "Restaurante Uno", "The visible card must be 'Restaurante Uno'"
 
-        await history.search("zzz_nothing_xyzzy_no_match")
-        assert await history.group_count() == 0, "There must be 0 groups after a search with no matches"
-        assert await history.card_count() == 0, "There must be 0 cards after a search with no matches"
+        await history.search("zzz_nada_xyzzy_no_match")
+        assert await history.get_group_count() == 0, "There must be 0 groups after a search with no matches"
+        assert await history.get_card_count() == 0, "There must be 0 cards after a search with no matches"

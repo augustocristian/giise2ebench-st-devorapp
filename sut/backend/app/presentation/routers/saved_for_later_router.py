@@ -7,7 +7,7 @@ Endpoints:
   GET    /api/v1/saved-for-later/{entry_id}  - one entry
   DELETE /api/v1/saved-for-later/{entry_id}  - deletes an entry
 """
-from typing import Annotated, List
+from typing import Annotated
 import asyncio
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.security import get_current_user
 from app.infrastructure.database import get_db
-from app.models.dtos.saved_for_later_dto import SavedForLaterCreate, SavedForLaterResponse
+from app.models.dtos.saved_for_later_dto import SavedForLaterCreate
 from app.models.entities.usuarios import Usuario
 from app.services import saved_for_later_service
 from app.services.recommendation_service import recommendation_service

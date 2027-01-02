@@ -82,13 +82,13 @@ class BaseApiClass:
     def history_url(self, path: str) -> str:
         return f"{self.sut_url}{API_PREFIX}/history{path}"
 
-    def saved_for_later_url(self, path: str) -> str:
+    def saved_url(self, path: str) -> str:
         return f"{self.sut_url}{API_PREFIX}/saved-for-later{path}"
 
     def ratings_url(self, path: str) -> str:
         return f"{self.sut_url}{API_PREFIX}/ratings{path}"
 
-    def restaurants_url(self, path: str) -> str:
+    def restaurant_url(self, path: str) -> str:
         return f"{self.sut_url}{API_PREFIX}/restaurants{path}"
 
     def recommendations_url(self, path: str) -> str:
@@ -275,14 +275,14 @@ class BaseApiClass:
         """Adds a history entry and returns its id."""
         return self.post_json_object(self.history_url(""), self.place_payload(place_id))["id"]
 
-    def add_saved_for_later(self, place_id: str) -> int:
+    def add_saved(self, place_id: str) -> int:
         """Saves a restaurant for later and returns the entry id."""
-        return self.post_json_object(self.saved_for_later_url(""), self.place_payload(place_id))["id"]
+        return self.post_json_object(self.saved_url(""), self.place_payload(place_id))["id"]
 
     def put_rating(self, place_id: str, quality: int, price: int,
                    hygiene: int, service: int, comment: str) -> ApiResult:
         """Creates or replaces the user's rating of a restaurant."""
-        return self.put(self.restaurants_url(f"/{place_id}/rating"),
+        return self.put(self.restaurant_url(f"/{place_id}/rating"),
                         self.rating_payload(quality, price, hygiene, service, comment))
 
     def create_rating(self, place_id: str, quality: int, price: int,

@@ -36,11 +36,11 @@ SEARCH_MOCK_JS = """(results) => {
 
 RESULT_S11: dict[str, Any] = {
     "id": "test_place_11",
-    "name": "Restaurant S11",
+    "name": "Restaurante S11",
     "rating": 4.0,
     "user_ratings_total": 10,
     "types": ["restaurant"],
-    "address": "Street 11",
+    "address": "Calle 11",
     "main_photo": None,
     "summary": "S11",
     "open_now": True,
@@ -56,11 +56,11 @@ class TestRecommendView(BaseLoggedClass):
 
     @classmethod
     def teardown_class(cls) -> None:
-        cls.teardown_test_user()
+        cls.tear_down_test_user()
         super().teardown_class()
 
     async def _login_and_go_to_recommend(self) -> RecommendPage:
-        await self.go_to_login()
+        await self.clear_session_and_login()
         login = await LoginPage.create(self.page)
         await login.enter_identifier(self.test_email)
         await login.enter_password(self.test_password)
@@ -70,6 +70,12 @@ class TestRecommendView(BaseLoggedClass):
     async def _open_recommend(self) -> RecommendPage:
         await self.page.goto(f"{self.sut_url}/recommend-restaurants")
         return await RecommendPage.create(self.page)
+
+    async def _wait_for_result_count(self, recommend: RecommendPage, count: int) -> None:
+        async def matches() -> bool:
+            return await recommend.get_result_count() == count
+
+        await self.waiter.wait_until(matches, f"Expected {count} results", 5)
 
     async def test_base_search_with_base_filters_and_alternative_location(self):
         """BASE and S8 - search with base filters, preferred and alternative location."""
@@ -140,7 +146,7 @@ class TestRecommendView(BaseLoggedClass):
         assert not await recommend.has_error_message(), \
             "S5: searching with multiple categories and 1 price must not produce an error"
 
-    async def test_empty_other_location_and_mocked_results(self):
+    async def test_s9_empty_other_location(self):
         """S9 empty other location, S10 zero results, S11 one result."""
         # S9: empty alternative location
         recommend = await self._login_and_go_to_recommend()
@@ -150,7 +156,7 @@ class TestRecommendView(BaseLoggedClass):
 
         assert await recommend.has_error_message(), \
             "Searching without a location when 'other location' is selected must show an error"
-        message = (await recommend.error_message()).lower()
+        message = (await recommend.get_error_message()).lower()
         assert "ubicación" in message or "localiz" in message, "Error message must mention the location"
 
         # S10: 0 results (fetch mock)
@@ -159,8 +165,8 @@ class TestRecommendView(BaseLoggedClass):
         await recommend.select_preferred_location()
         await self.page.evaluate(SEARCH_MOCK_JS, [])
         await recommend.search()
-        await recommend.wait_for_result_count(0)
-        assert await recommend.result_count() == 0, "S10: result count must be 0"
+        await self._wait_for_result_count(recommend, 0)
+        assert await recommend.get_result_count() == 0, "S10: result count must be 0"
 
         # S11: 1 result (fetch mock)
         recommend = await self._open_recommend()
@@ -168,5 +174,5 @@ class TestRecommendView(BaseLoggedClass):
         await recommend.select_preferred_location()
         await self.page.evaluate(SEARCH_MOCK_JS, [RESULT_S11])
         await recommend.search()
-        await recommend.wait_for_result_count(1)
-        assert await recommend.result_count() == 1, "S11: result count must be 1"
+        await self._wait_for_result_count(recommend, 1)
+        assert await recommend.get_result_count() == 1, "S11: result count must be 1"

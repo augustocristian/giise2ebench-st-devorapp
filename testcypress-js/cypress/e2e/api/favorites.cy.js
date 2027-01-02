@@ -3,7 +3,7 @@ import { api } from "../../support/commands/api";
 import { PLACES } from "../../support/data/places";
 import { useTestUser } from "../../support/commands/users";
 
-describe("API - Favorites - Base-Choice", () => {
+describe("TestApiFavoritesBC", () => {
   const user = useTestUser("favapi");
   let listId;
 
@@ -16,27 +16,27 @@ describe("API - Favorites - Base-Choice", () => {
 
   const restaurantIds = () => api.favorites.getList(listId).then((res) => res.body.restaurants.map((r) => r.place_id));
 
-  it("BASE - adding 3 restaurants to a list returns all 3 in the list detail", () => {
-    api.favorites.addRestaurant(listId, PLACES.A);
-    api.favorites.addRestaurant(listId, PLACES.B);
-    api.favorites.addRestaurant(listId, PLACES.C);
+  it("BASE — adding 3 restaurants to a list returns all 3 in the detail endpoint", () => {
+    api.favorites.addFavorite(listId, PLACES.A);
+    api.favorites.addFavorite(listId, PLACES.B);
+    api.favorites.addFavorite(listId, PLACES.C);
 
     restaurantIds().should("have.members", [PLACES.A, PLACES.B, PLACES.C]);
   });
 
-  it("Case 2 - a new list has an empty restaurants array", () => {
+  it("Case 2 — a new list has an empty restaurants array", () => {
     api.favorites.getList(listId).then((res) => {
       expect(res.body.restaurants, "A brand-new list must have no restaurants").to.be.empty;
     });
   });
 
-  it("Case 3 - adding 1 restaurant returns a restaurants array of size 1", () => {
-    api.favorites.addRestaurant(listId, PLACES.A);
+  it("Case 3 — adding 1 restaurant returns a restaurants array of size 1", () => {
+    api.favorites.addFavorite(listId, PLACES.A);
 
     restaurantIds().should("deep.equal", [PLACES.A]);
   });
 
-  it("Case 4 - GET lists includes the created list", () => {
+  it("Case 4 — GET /api/v1/favorites/lists returns a non-empty array with the created list", () => {
     api.favorites.lists().then((res) => {
       expect(
         res.body.map((l) => l.id),
@@ -45,16 +45,16 @@ describe("API - Favorites - Base-Choice", () => {
     });
   });
 
-  it("Case 5 - deleting a restaurant removes only it from the list detail", () => {
-    api.favorites.addRestaurant(listId, PLACES.A).then((res) => {
-      api.favorites.addRestaurant(listId, PLACES.B);
-      api.favorites.removeRestaurant(listId, res.body.id).its("status").should("eq", 204);
+  it("Case 5 — deleting a restaurant removes it from the list detail", () => {
+    api.favorites.addFavorite(listId, PLACES.A).then((res) => {
+      api.favorites.addFavorite(listId, PLACES.B);
+      api.favorites.deleteFavorite(listId, res.body.id).its("status").should("eq", 204);
     });
 
     restaurantIds().should("deep.equal", [PLACES.B]);
   });
 
-  it("Case 6 - deleting a list removes it from the user's lists", () => {
+  it("Case 6 — deleting a list removes it from GET /api/v1/favorites/lists", () => {
     api.favorites.deleteList(listId).its("status").should("eq", 204);
 
     api.favorites.lists().then((res) => {

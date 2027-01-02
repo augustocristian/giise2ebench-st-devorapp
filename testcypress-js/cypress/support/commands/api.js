@@ -35,13 +35,13 @@ export const api = {
     lists: () => request("GET", "/favorites/lists"),
     getList: (listId) => request("GET", `/favorites/lists/${listId}`),
     deleteList: (listId) => request("DELETE", `/favorites/lists/${listId}`),
-    addRestaurant: (listId, placeId) =>
+    addFavorite: (listId, placeId) =>
       request("POST", `/favorites/lists/${listId}/restaurants`, { body: { place_id: placeId } }),
-    removeRestaurant: (listId, favoriteId) => request("DELETE", `/favorites/lists/${listId}/restaurants/${favoriteId}`),
+    deleteFavorite: (listId, favoriteId) => request("DELETE", `/favorites/lists/${listId}/restaurants/${favoriteId}`),
   },
 
   history: {
-    add: (placeId) => request("POST", "/history", { body: { place_id: placeId } }),
+    addHistory: (placeId) => request("POST", "/history", { body: { place_id: placeId } }),
     list: (qs) => request("GET", "/history", { qs }),
     get: (entryId) => request("GET", `/history/${entryId}`),
     popular: (qs) => request("GET", "/history/popular", { qs }),
@@ -49,15 +49,14 @@ export const api = {
   },
 
   savedForLater: {
-    add: (placeId) => request("POST", "/saved-for-later", { body: { place_id: placeId } }),
+    addSaved: (placeId) => request("POST", "/saved-for-later", { body: { place_id: placeId } }),
     list: (qs) => request("GET", "/saved-for-later", { qs }),
-    get: (entryId) => request("GET", `/saved-for-later/${entryId}`),
     remove: (entryId) => request("DELETE", `/saved-for-later/${entryId}`),
   },
 
   ratings: {
     // scores: { quality, price, hygiene, service }. PUT upsert: 201 when created, 200 when replaced.
-    create: (placeId, scores, comment) =>
+    createRating: (placeId, scores, comment) =>
       request("PUT", `/restaurants/${placeId}/rating`, { body: { ...scores, comment } }),
     get: (placeId) => request("GET", `/restaurants/${placeId}/rating`),
     list: (qs) => request("GET", "/ratings", { qs }),

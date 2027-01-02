@@ -1,10 +1,22 @@
-import { TID } from "../testids";
+import BasePage from "./BasePage";
+import { TID, TestId } from "../testids";
+import { Waiter } from "../utils/Waiter";
 
-class HomePage {
-  expectLoaded() {
-    cy.url().should("include", "/home");
-    cy.tid(TID.shared.topbar).should("be.visible");
-    return this;
+const TOP_BAR = TestId.of(TID.shared.topbar);
+
+class HomePage extends BasePage {
+  constructor() {
+    super();
+    Waiter.waitForHomePage();
+    Waiter.waitForTopBar();
+  }
+
+  isTopBarVisible() {
+    return this.isVisible(TOP_BAR);
+  }
+
+  getCurrentUrl() {
+    return cy.url();
   }
 }
 

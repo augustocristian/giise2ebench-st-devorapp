@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
 
 /** API Base-Choice tests for the recommendation search module (see @DisplayName for scenario ids). */
 class TestApiRecommendBC extends BaseApiClass {
@@ -27,7 +26,7 @@ class TestApiRecommendBC extends BaseApiClass {
     }
 
     @AfterAll
-    static void authTeardown() throws IOException {
+    static void authTeardown() {
         deleteTestUser();
     }
 

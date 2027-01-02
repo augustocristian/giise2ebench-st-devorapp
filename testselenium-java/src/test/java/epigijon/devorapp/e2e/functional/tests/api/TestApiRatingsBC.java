@@ -21,7 +21,7 @@ class TestApiRatingsBC extends BaseApiClass {
     }
 
     @AfterAll
-    static void authTeardown() throws IOException {
+    static void authTeardown() {
         deleteTestUser();
     }
 

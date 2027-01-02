@@ -1,5 +1,5 @@
 # ── Stage 1: builder — resolves and installs runtime dependencies into .venv ──
-FROM python:3.12-slim AS builder
+FROM python:3.12.16-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS builder
 
 RUN pip install --no-cache-dir poetry
 
@@ -14,7 +14,7 @@ COPY pyproject.toml poetry.lock* README.md ./
 RUN poetry install --only main --no-root
 
 # ── Stage 2: runtime — just Python, the venv and the source (no poetry/pip cache) ──
-FROM python:3.12-slim
+FROM python:3.12.16-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 
 # Create a non-privileged user and configure workdir
 RUN useradd -u 10001 -m appuser

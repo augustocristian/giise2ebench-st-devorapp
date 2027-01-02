@@ -30,7 +30,7 @@ public class TestFavoritesView : BaseLoggedClass
     }
 
     [OneTimeTearDown]
-    public async Task CleanupTestUser() => await TeardownTestUserAsync();
+    public async Task CleanupTestUser() => await TearDownTestUserAsync();
 
     // The frontend uses fetch, so the list endpoints are mocked by overriding window.fetch
 
@@ -61,7 +61,7 @@ public class TestFavoritesView : BaseLoggedClass
     private async Task RestoreFetchAsync() =>
         await Page.EvaluateAsync("() => { if (window.originalFetch) { window.fetch = window.originalFetch; } }");
 
-    private static JsonArray MockLists(int count)
+    private static JsonArray GetMockListsJson(int count)
     {
         var array = new JsonArray();
         for (var i = 1; i <= count; i++)
@@ -70,17 +70,17 @@ public class TestFavoritesView : BaseLoggedClass
             {
                 ["id"] = i,
                 ["user_id"] = "uid",
-                ["name"] = $"List {i}",
+                ["name"] = $"Lista {i}",
                 ["icon"] = "Heart",
             });
         }
         return array;
     }
 
-    private static JsonObject MockDetail(int listId, string listName, int restaurantCount)
+    private static JsonObject GetMockDetailJson(int listId, string listName, int restaurantCount)
     {
         string[] placeIds = { PlaceA, PlaceB };
-        string[] names = { "Restaurant One", "Restaurant Two" };
+        string[] names = { "Restaurante Uno", "Restaurante Dos" };
 
         var restaurants = new JsonArray();
         for (var i = 0; i < restaurantCount; i++)
@@ -98,7 +98,7 @@ public class TestFavoritesView : BaseLoggedClass
                     ["name"] = name,
                     ["rating"] = 4.5,
                     ["user_ratings_total"] = 100,
-                    ["address"] = $"Fake Street {i + 1}",
+                    ["address"] = $"Calle Ficticia {i + 1}",
                     ["main_photo"] = null,
                     ["types"] = new JsonArray("restaurant"),
                 },
@@ -114,7 +114,7 @@ public class TestFavoritesView : BaseLoggedClass
 
     private async Task<FavoritesPage> LoginGoToFavoritesWithMockAsync(JsonArray lists, JsonObject detail)
     {
-        await GoToLoginAsync();
+        await ClearSessionAndLoginAsync();
         var loginPage = await LoginPage.CreateAsync(Page);
         await loginPage.EnterIdentifierAsync(TestEmail!);
         await loginPage.EnterPasswordAsync(TestPassword!);
@@ -133,12 +133,12 @@ public class TestFavoritesView : BaseLoggedClass
     [Description("BASE - several lists, 0 restaurants, with search")]
     public async Task TestBase_ListSearch()
     {
-        var page = await LoginGoToFavoritesWithMockAsync(MockLists(2), MockDetail(1, "List 1", 0));
+        var page = await LoginGoToFavoritesWithMockAsync(GetMockListsJson(2), GetMockDetailJson(1, "Lista 1", 0));
         try
         {
             Assert.That(await page.GetListCountAsync(), Is.EqualTo(2), "2 lists must be visible");
 
-            await page.OpenListByNameAsync("List 1");
+            await page.OpenListByNameAsync("Lista 1");
             Assert.That(await page.GetRestaurantCountAsync(), Is.EqualTo(0), "The list must be empty");
 
             await page.SearchWithinAsync("pizza");
@@ -167,11 +167,11 @@ public class TestFavoritesView : BaseLoggedClass
         }
 
         // S3: 1 list, 0 restaurants, with search
-        var pageS3 = await LoginGoToFavoritesWithMockAsync(MockLists(1), MockDetail(1, "List 1", 0));
+        var pageS3 = await LoginGoToFavoritesWithMockAsync(GetMockListsJson(1), GetMockDetailJson(1, "Lista 1", 0));
         try
         {
             Assert.That(await pageS3.GetListCountAsync(), Is.EqualTo(1), "S3: there must be 1 list");
-            await pageS3.OpenListByNameAsync("List 1");
+            await pageS3.OpenListByNameAsync("Lista 1");
             await pageS3.SearchWithinAsync("pizza");
             Assert.That(await pageS3.GetRestaurantCountAsync(), Is.EqualTo(0), "S3: the filtered list must be empty");
         }
@@ -181,11 +181,11 @@ public class TestFavoritesView : BaseLoggedClass
         }
 
         // S6: several lists, 0 restaurants, no search
-        var pageS6 = await LoginGoToFavoritesWithMockAsync(MockLists(2), MockDetail(1, "List 1", 0));
+        var pageS6 = await LoginGoToFavoritesWithMockAsync(GetMockListsJson(2), GetMockDetailJson(1, "Lista 1", 0));
         try
         {
             Assert.That(await pageS6.GetListCountAsync(), Is.EqualTo(2), "S6: there must be 2 lists");
-            await pageS6.OpenListByNameAsync("List 1");
+            await pageS6.OpenListByNameAsync("Lista 1");
             Assert.That(await pageS6.IsDetailEmptyStateVisibleAsync(), Is.True, "S6: the empty-list text must be visible");
             Assert.That(await pageS6.GetRestaurantCountAsync(), Is.EqualTo(0), "S6: there must be 0 restaurants");
         }
@@ -200,13 +200,13 @@ public class TestFavoritesView : BaseLoggedClass
     public async Task TestCasesWithRestaurants()
     {
         // S4: several lists, 1 restaurant, with search
-        var pageS4 = await LoginGoToFavoritesWithMockAsync(MockLists(2), MockDetail(1, "List 1", 1));
+        var pageS4 = await LoginGoToFavoritesWithMockAsync(GetMockListsJson(2), GetMockDetailJson(1, "Lista 1", 1));
         try
         {
-            await pageS4.OpenListByNameAsync("List 1");
+            await pageS4.OpenListByNameAsync("Lista 1");
             Assert.That(await pageS4.GetRestaurantCountAsync(), Is.EqualTo(1), "S4: there must be 1 restaurant initially");
 
-            await pageS4.SearchWithinAsync("One");
+            await pageS4.SearchWithinAsync("Uno");
             Assert.That(await pageS4.GetRestaurantCountAsync(), Is.EqualTo(1), "S4: there must still be 1 restaurant");
 
             await pageS4.SearchWithinAsync("zzz_no_match");
@@ -219,15 +219,15 @@ public class TestFavoritesView : BaseLoggedClass
         }
 
         // S5: several lists, several restaurants, with search
-        var pageS5 = await LoginGoToFavoritesWithMockAsync(MockLists(2), MockDetail(1, "List 1", 2));
+        var pageS5 = await LoginGoToFavoritesWithMockAsync(GetMockListsJson(2), GetMockDetailJson(1, "Lista 1", 2));
         try
         {
-            await pageS5.OpenListByNameAsync("List 1");
+            await pageS5.OpenListByNameAsync("Lista 1");
             Assert.That(await pageS5.GetRestaurantCountAsync(), Is.EqualTo(2), "S5: there must be 2 restaurants initially");
 
-            await pageS5.SearchWithinAsync("Two");
+            await pageS5.SearchWithinAsync("Dos");
             Assert.That(await pageS5.GetRestaurantCountAsync(), Is.EqualTo(1),
-                "S5: filtering by 'Two' must leave 1 restaurant");
+                "S5: filtering by 'Dos' must leave 1 restaurant");
 
             await pageS5.SearchWithinAsync("zzz_no_match");
             Assert.That(await pageS5.GetRestaurantCountAsync(), Is.EqualTo(0),

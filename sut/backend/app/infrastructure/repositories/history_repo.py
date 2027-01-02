@@ -40,7 +40,7 @@ def add_history_entry(db: Session, user_id: str, place_id: str) -> History:
     Ensure the restaurant exists in the central table.
     """
     restaurant_id = restaurant_repo.get_or_create_restaurant(db, place_id)
-    
+
     entry = History(
         user_id=user_id,
         restaurant_id=restaurant_id,

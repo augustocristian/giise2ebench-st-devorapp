@@ -8,7 +8,6 @@ from app.infrastructure.repositories import (
     rating_repo, history_repo, saved_for_later_repo, favorites_repo,
 )
 from app.models.dtos.rating_dto import RatingUpsert
-from app.models.entities.rating import Rating
 
 
 @pytest.fixture

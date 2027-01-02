@@ -17,9 +17,16 @@ export function useTestUser(prefix, overrides) {
 /** Registers `user` through the API (no login). */
 Cypress.Commands.add("createUser", (user) => api.auth.register(user));
 
-/** Logs in through the login form and waits for /home. */
+/** Starts from a clean session on /login. */
+Cypress.Commands.add("clearSessionAndLogin", () => {
+  cy.clearAppSession();
+  cy.visit("/login");
+});
+
+/** Logs in through the login form, from a clean session, and waits for /home. */
 Cypress.Commands.add("loginAs", (user) => {
-  new LoginPage().visit().enterIdentifier(user.email).enterPassword(user.password).submitLogin();
+  cy.clearSessionAndLogin();
+  new LoginPage().enterIdentifier(user.email).enterPassword(user.password).submitLogin();
 });
 
 /** Logs in through the API: the session cookie lands in the browser's cookie jar. */

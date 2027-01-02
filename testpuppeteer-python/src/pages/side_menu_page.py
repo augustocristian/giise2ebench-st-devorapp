@@ -11,7 +11,7 @@ class SideMenuPage(BasePage):
 
     async def open(self) -> Self:
         await self.click(self.HAMBURGER)
-        await self.locator(self.DRAWER).wait_for("visible")
+        await self.waiter.wait_for_side_menu_drawer()
         return self
 
     async def is_open(self) -> bool:
@@ -19,7 +19,7 @@ class SideMenuPage(BasePage):
 
     async def go_to(self, entry: str) -> Self:
         """Clicks a menu entry: home, recommend, favorites, saved, history or ratings."""
-        await self.click(TestId.side_menu(entry))
+        await self.click(TestId.of(f"side-menu-{entry}"))
         return self
 
     async def click_theme(self, theme: str) -> Self:
@@ -30,7 +30,7 @@ class SideMenuPage(BasePage):
     async def is_theme_active(self, theme: str) -> bool:
         return await self._is_active(TestId.of(f"theme-{theme}"))
 
-    async def html_data_theme(self) -> str:
+    async def get_html_data_theme(self) -> str:
         return await self._html_attribute("data-theme")
 
     async def click_font_size(self, size: str) -> Self:
@@ -41,12 +41,12 @@ class SideMenuPage(BasePage):
     async def is_font_size_active(self, size: str) -> bool:
         return await self._is_active(TestId.of(f"font-size-{size.lower()}"))
 
-    async def html_data_font_size(self) -> str:
+    async def get_html_data_font_size(self) -> str:
         return await self._html_attribute("data-font-size")
 
     async def _html_attribute(self, name: str) -> str:
         # data-theme and data-font-size live on <html>, which has no test id.
-        value = await self.page.evaluate("(name) => document.documentElement.getAttribute(name)", name)
+        value = await self.locator("html").attribute(name)
         return value or ""
 
     async def _is_active(self, selector: str) -> bool:

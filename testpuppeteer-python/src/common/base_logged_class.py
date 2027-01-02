@@ -5,7 +5,7 @@ A plain pytest class, so async tests and fixtures work natively:
 1. Browser: the session-wide ``browser`` and the per-test ``page`` fixtures
    live in ``conftest.py``; the autouse fixture below exposes the page as
    ``self.page`` (every test gets its own isolated browser context).
-2. Test user: ``setup_test_user`` / ``teardown_test_user`` create and delete a
+2. Test user: ``setup_test_user`` / ``tear_down_test_user`` create and delete a
    real backend user through the API, so a subclass needs only a few lines in
    ``setup_class`` / ``teardown_class``.
 
@@ -18,6 +18,7 @@ import requests
 
 from src.browser import Page
 from src.common.config import get_sut_api_url, get_sut_frontend_url, get_tjob_name, load_properties
+from src.utils.waiter import Waiter
 
 log = logging.getLogger(__name__)
 
@@ -56,15 +57,7 @@ AUTOCOMPLETE_MOCK_JS = """() => {
     lock(window, 'google', mockGoogle);
 }"""
 
-# Polls inside the page, so no Python-side waiting is needed.
-TRIGGER_PLACE_CHANGED_JS = """async () => {
-    const deadline = Date.now() + 10000;
-    while (!window.mockAutocompleteInstance?.listeners?.['place_changed']) {
-        if (Date.now() > deadline) {
-            throw new Error("Mock Autocomplete 'place_changed' listener was never registered");
-        }
-        await new Promise((resolve) => setTimeout(resolve, 50));
-    }
+TRIGGER_PLACE_CHANGED_JS = """() => {
     window.mockAutocompleteInstance.listeners['place_changed'].forEach((cb) => cb());
 }"""
 
@@ -85,6 +78,7 @@ class BaseLoggedClass:
     _extra_users: list[tuple[str, str]] | None = None
 
     page: Page
+    waiter: Waiter
 
     # ── Class-level lifecycle ───────────────────────────────────────────────
 
@@ -109,6 +103,7 @@ class BaseLoggedClass:
     async def _open_app(self, page: Page):
         """Binds the isolated page to ``self.page`` and opens the SUT."""
         self.page = page
+        self.waiter = Waiter(page)
         await page.goto(self.sut_url)
         yield
 
@@ -119,7 +114,7 @@ class BaseLoggedClass:
         await self.page.clear_cookies()
         await self.page.clear_storage()
 
-    async def go_to_login(self) -> None:
+    async def clear_session_and_login(self) -> None:
         """Starts from a clean session and opens /login."""
         await self.clear_session()
         await self.page.goto(self.sut_url + "/login")
@@ -152,7 +147,7 @@ class BaseLoggedClass:
     @classmethod
     def register_email_for_cleanup(cls, email: str, password: str) -> None:
         """Registers a username/email/password created during a test so it
-        is cleaned up automatically in :meth:`teardown_test_user`."""
+        is cleaned up automatically in :meth:`tear_down_test_user`."""
         cls._extra_users.append((email, password))
 
     @classmethod
@@ -178,7 +173,7 @@ class BaseLoggedClass:
         )
 
     @classmethod
-    def teardown_test_user(cls) -> None:
+    def tear_down_test_user(cls) -> None:
         """Logs in and calls DELETE /api/v1/profile to permanently remove the
         test user created by :meth:`setup_test_user`, as well as any extra
         users registered during the test. Call from a subclass
@@ -233,4 +228,9 @@ class BaseLoggedClass:
     async def trigger_autocomplete_place_changed(self) -> None:
         """Waits for the mock Autocomplete instance to register a
         'place_changed' listener, then triggers all its callbacks."""
+        async def has_listener() -> bool:
+            return await self.page.evaluate(
+                "() => window.mockAutocompleteInstance?.listeners?.['place_changed'] !== undefined")
+
+        await self.waiter.wait_until(has_listener, "Mock Autocomplete 'place_changed' listener not registered", 10)
         await self.page.evaluate(TRIGGER_PLACE_CHANGED_JS)

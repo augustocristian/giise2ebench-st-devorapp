@@ -91,7 +91,7 @@ async def test_logout(async_client):
 
     assert response.status_code == 204
     assert response.content == b""
-    
+
     # httpx does not automatically drop the cookie from the local jar when Max-Age=0
     # So we check that the server sends a Set-Cookie header clearing it
     set_cookie_header = response.headers.get("set-cookie")
@@ -104,7 +104,7 @@ async def test_logout(async_client):
 async def test_get_me(async_client, dummy_user_entity):
     from app.main import app
     from app.core.security import get_current_user
-    
+
     # Override the get_current_user dependency in the FastAPI app
     app.dependency_overrides[get_current_user] = lambda: dummy_user_entity
 
@@ -112,7 +112,7 @@ async def test_get_me(async_client, dummy_user_entity):
 
     # Clean up the dependency overrides
     app.dependency_overrides.clear()
-    
+
     assert response.status_code == 200
     assert response.json() == {
         "username": "testuser",

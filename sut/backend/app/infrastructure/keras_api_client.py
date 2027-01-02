@@ -1,5 +1,5 @@
 import httpx
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 from app.core.config import settings
 
 class KerasApiClient:
@@ -13,9 +13,9 @@ class KerasApiClient:
         try:
             async with httpx.AsyncClient() as client:
                 resp = await client.post(
-                    f"{self.base_url}/info", 
-                    headers=self.headers, 
-                    json={"place_ids": place_ids}, 
+                    f"{self.base_url}/info",
+                    headers=self.headers,
+                    json={"place_ids": place_ids},
                     timeout=5.0
                 )
                 if resp.status_code == 200:
@@ -29,9 +29,9 @@ class KerasApiClient:
         try:
             async with httpx.AsyncClient() as client:
                 resp = await client.post(
-                    self.predict_url, 
-                    headers=self.headers, 
-                    json=payload, 
+                    self.predict_url,
+                    headers=self.headers,
+                    json=payload,
                     timeout=15.0
                 )
                 if resp.status_code == 200:

@@ -5,7 +5,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
 import org.apache.http.client.methods.*;
 import org.apache.http.client.utils.URIBuilder;
 import org.apache.http.entity.ContentType;
@@ -20,6 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -52,7 +52,9 @@ public class BaseApiClass {
     public static void setupAll() throws IOException {
         log.info("Starting API test global setup");
         properties = new Properties();
-        properties.load(Files.newInputStream(Paths.get("src/test/resources/test.properties")));
+        try (InputStream input = Files.newInputStream(Paths.get("src/test/resources/test.properties"))) {
+            properties.load(input);
+        }
         tJobName = System.getProperty("TJOB_NAME");
         String envUrl = System.getProperty("SUT_URL") != null
                 ? System.getProperty("SUT_URL")
@@ -266,7 +268,7 @@ public class BaseApiClass {
     /**
      * Deletes the test user account. Must be called from {@code @AfterAll}.
      */
-    protected static void deleteTestUser() throws IOException {
+    protected static void deleteTestUser() {
         if (testEmail == null || testPassword == null) return;
         try {
             URIBuilder builder = new URIBuilder(authUrl_s() + "/profile");

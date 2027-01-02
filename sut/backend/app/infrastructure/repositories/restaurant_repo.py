@@ -8,14 +8,14 @@ def get_or_create_restaurant(db: Session, place_id: str) -> int:
     Uses the INSERT ... ON CONFLICT DO UPDATE pattern so the ID is always returned.
     """
     stmt = insert(Restaurant).values(place_id=place_id)
-    
+
     # So RETURNING id works in PostgreSQL even if the row exists,
     # do a dummy SET instead of DO NOTHING.
     stmt = stmt.on_conflict_do_update(
         index_elements=['place_id'],
         set_={'place_id': place_id}
     ).returning(Restaurant.id)
-    
+
     result = db.execute(stmt)
     db.commit()
     res = result.scalar()

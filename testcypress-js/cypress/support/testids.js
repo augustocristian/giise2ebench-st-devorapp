@@ -181,3 +181,9 @@ export const TID = {
     dangerCancel: "profile-danger-cancel",
   },
 };
+
+/** Selector builders, mirroring common/TestId.java. */
+export const TestId = {
+  of: (id) => `[data-testid='${id}']`,
+  ofIndexed: (prefix, n) => `[data-testid='${prefix}-${n}']`,
+};

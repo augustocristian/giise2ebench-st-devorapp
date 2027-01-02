@@ -1,5 +1,6 @@
 using Microsoft.Playwright;
 using DevorApp.E2ETests.Common;
+using DevorApp.E2ETests.Utils;
 
 namespace DevorApp.E2ETests.Pages;
 
@@ -10,9 +11,12 @@ public abstract class BasePage
 {
     protected readonly IPage Page;
 
+    protected readonly Waiter Waiter;
+
     protected BasePage(IPage page)
     {
         Page = page;
+        Waiter = new Waiter(page);
     }
 
     /// <summary>Page-specific readiness wait. Constructors cannot be async, so each page exposes a
@@ -28,14 +32,16 @@ public abstract class BasePage
     /// <summary>Locator for a <c>data-testid</c> value.</summary>
     protected ILocator ByTestId(string id) => Page.Locator(TestId.Of(id));
 
-    /// <summary>Locator matching any of the given selectors (CSS union).</summary>
-    protected ILocator AnyOf(params string[] selectors) => Page.Locator(string.Join(", ", selectors));
+    protected static Task FillAsync(ILocator locator, string text) => locator.FillAsync(text);
+
+    protected Task ClickAsync(ILocator locator) => Click.ElementAsync(Waiter, locator);
+
+    protected static Task<bool> IsVisibleAsync(ILocator locator) => locator.First.IsVisibleAsync();
 
     /// <summary>Text of the first match, or "" when there is none.</summary>
-    protected static async Task<string> TextOrEmptyAsync(ILocator locator) =>
+    protected static async Task<string> TextOfAsync(ILocator locator) =>
         await locator.CountAsync() == 0 ? "" : (await locator.First.TextContentAsync() ?? "");
 
-    /// <summary>Waits until the locator is hidden or absent.</summary>
-    protected static Task WaitHiddenAsync(ILocator locator) =>
-        locator.First.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Hidden });
+    protected Task WaitHiddenAsync(ILocator locator, string errorMessage) =>
+        Waiter.WaitUntilAsync(async () => !await IsVisibleAsync(locator), errorMessage);
 }

@@ -6,13 +6,10 @@ Since train_pipeline.py is a script that runs all its logic at module level
 all external dependencies must be mocked BEFORE importing it.
 """
 
-import sys
-import json
-import math
 import numpy as np
 import pandas as pd
 import pytest
-from unittest.mock import patch, MagicMock, call
+from unittest.mock import patch, MagicMock
 
 
 # ─────────────────────────────────────────────────────────────────────────────

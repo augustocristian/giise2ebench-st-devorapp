@@ -1,4 +1,3 @@
-import pytest
 from unittest.mock import patch, MagicMock
 from app.services import rating_service
 from app.models.dtos.rating_dto import RatingUpsert

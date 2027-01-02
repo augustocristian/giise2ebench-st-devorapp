@@ -32,7 +32,7 @@ class TestRatingView(BaseLoggedClass):
 
     @classmethod
     def teardown_class(cls) -> None:
-        cls.teardown_test_user()
+        cls.tear_down_test_user()
         super().teardown_class()
 
     @pytest.fixture(autouse=True)
@@ -46,7 +46,7 @@ class TestRatingView(BaseLoggedClass):
         self.api_post(f"{self.api_base}/api/v1/history", {"place_id": PLACE_ID})
 
     async def _login_and_go_to_history(self) -> HistoryPage:
-        await self.go_to_login()
+        await self.clear_session_and_login()
         login = await LoginPage.create(self.page)
         await login.enter_identifier(self.test_email)
         await login.enter_password(self.test_password)
@@ -60,12 +60,12 @@ class TestRatingView(BaseLoggedClass):
     async def _open_rating_modal(self, history: HistoryPage) -> None:
         await history.open_card_menu(0)
         await history.choose_menu_action("rate")
-        await self.page.locator(RATING_MODAL).wait_for("visible")
+        await self.waiter.wait_for_visible(RATING_MODAL, "Rating modal did not open", 10)
 
     async def _select_stars(self, aspect: str, stars: int) -> None:
         if stars <= 0:
             return
-        await self.page.locator(TestId.rating_star(aspect, stars)).click()
+        await self.page.locator(TestId.of_indexed(f"rating-star-{aspect}", stars)).click()
 
     async def _is_submit_enabled(self) -> bool:
         return await self.page.locator(RATING_SUBMIT).is_enabled()
@@ -79,8 +79,12 @@ class TestRatingView(BaseLoggedClass):
 
     async def _submit_rating_and_verify_success(self) -> None:
         await self.page.locator(RATING_SUBMIT).click()
-        await self.page.locator(RATING_MODAL).wait_for("hidden")
-        await self.page.locator(TestId.toast("success")).first().wait_for("visible")
+
+        async def modal_closed() -> bool:
+            return not await self.page.locator(RATING_MODAL).is_visible()
+
+        await self.waiter.wait_until(modal_closed, "Rating modal did not close", 10)
+        await self.waiter.wait_for_toast("success")
 
     async def test_save_full_rating_base(self):
         """BASE - saves a rating with all aspects at maximum and a comment."""
@@ -95,25 +99,25 @@ class TestRatingView(BaseLoggedClass):
         # S2: quality = 0
         history = await self._login_and_go_to_history()
         await self._open_rating_modal(history)
-        await self._fill_ratings(0, 5, 5, 5, "Comment")
+        await self._fill_ratings(0, 5, 5, 5, "Comentario")
         assert not await self._is_submit_enabled(), "S2: submit must be disabled when quality has 0 stars"
 
         # S5: price = 0
         history = await self._reload_history()
         await self._open_rating_modal(history)
-        await self._fill_ratings(5, 0, 5, 5, "Comment")
+        await self._fill_ratings(5, 0, 5, 5, "Comentario")
         assert not await self._is_submit_enabled(), "S5: submit must be disabled when price has 0 stars"
 
         # S8: hygiene = 0
         history = await self._reload_history()
         await self._open_rating_modal(history)
-        await self._fill_ratings(5, 5, 0, 5, "Comment")
+        await self._fill_ratings(5, 5, 0, 5, "Comentario")
         assert not await self._is_submit_enabled(), "S8: submit must be disabled when hygiene has 0 stars"
 
         # S11: service = 0
         history = await self._reload_history()
         await self._open_rating_modal(history)
-        await self._fill_ratings(5, 5, 5, 0, "Comment")
+        await self._fill_ratings(5, 5, 5, 0, "Comentario")
         assert not await self._is_submit_enabled(), "S11: submit must be disabled when service has 0 stars"
 
         # S14: empty comment is accepted
@@ -128,7 +132,7 @@ class TestRatingView(BaseLoggedClass):
         # S3 & S7: quality = 1, price = 3 (rest at the base value 5)
         history = await self._login_and_go_to_history()
         await self._open_rating_modal(history)
-        await self._fill_ratings(1, 3, 5, 5, "Comment")
+        await self._fill_ratings(1, 3, 5, 5, "Comentario")
         assert await self._is_submit_enabled(), "S3/S7: submit must be enabled"
         await self._submit_rating_and_verify_success()
 
@@ -136,7 +140,7 @@ class TestRatingView(BaseLoggedClass):
         self.ensure_history_entry()
         history = await self._reload_history()
         await self._open_rating_modal(history)
-        await self._fill_ratings(3, 1, 5, 5, "Comment")
+        await self._fill_ratings(3, 1, 5, 5, "Comentario")
         assert await self._is_submit_enabled(), "S4/S6: submit must be enabled"
         await self._submit_rating_and_verify_success()
 
@@ -144,7 +148,7 @@ class TestRatingView(BaseLoggedClass):
         self.ensure_history_entry()
         history = await self._reload_history()
         await self._open_rating_modal(history)
-        await self._fill_ratings(5, 5, 1, 3, "Comment")
+        await self._fill_ratings(5, 5, 1, 3, "Comentario")
         assert await self._is_submit_enabled(), "S9/S13: submit must be enabled"
         await self._submit_rating_and_verify_success()
 
@@ -152,6 +156,6 @@ class TestRatingView(BaseLoggedClass):
         self.ensure_history_entry()
         history = await self._reload_history()
         await self._open_rating_modal(history)
-        await self._fill_ratings(5, 5, 3, 1, "Comment")
+        await self._fill_ratings(5, 5, 3, 1, "Comentario")
         assert await self._is_submit_enabled(), "S10/S12: submit must be enabled"
         await self._submit_rating_and_verify_success()

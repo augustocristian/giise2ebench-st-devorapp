@@ -1,6 +1,6 @@
 # Firebase Local Emulator Suite (Auth + Firestore) for dev/E2E.
 # trixie is used because it ships the OpenJDK 21 the Firestore emulator needs.
-FROM node:22-trixie-slim
+FROM node:22.24.0-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         default-jre-headless ca-certificates && \

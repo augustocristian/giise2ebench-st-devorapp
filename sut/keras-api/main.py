@@ -1,6 +1,7 @@
 import os
 import json
 import traceback as tb
+from contextlib import asynccontextmanager
 import aiofiles
 import numpy as np
 import tensorflow as tf
@@ -15,7 +16,21 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # Load .env from the script's folder
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
-app = FastAPI(title="Recommender API", version="1.0")
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # 1. Load the model
+    _load_model_safe()
+
+    # 2. Cargar Mapeos
+    await _load_mappings()
+
+    # 3. Load the places cache
+    await _load_places_cache()
+
+    yield
+
+
+app = FastAPI(title="Recommender API", version="1.0", lifespan=lifespan)
 
 # Read .env values; relative paths resolve from BASE_DIR
 API_KEY_SECRET = os.getenv("API_KEY_RECOMMENDER")
@@ -117,7 +132,7 @@ def _load_model_safe():
         model = tf.keras.models.load_model(MODEL_PATH, compile=False)
         print("✅ Model loaded successfully (compile=False).")
         _sync_tags(model)
-    except Exception as e:
+    except Exception:
         print("💥 Critical error loading the model:")
         tb.print_exc()
 
@@ -146,18 +161,6 @@ async def _load_places_cache():
         print(f"✅ Places cache loaded ({len(places_cache)} entries).")
     except Exception as e:
         print(f"⚠️  Error loading places_cache: {e}")
-
-@app.on_event("startup")
-async def startup_event():
-    # 1. Load the model
-    _load_model_safe()
-
-    # 2. Cargar Mapeos
-    await _load_mappings()
-
-    # 3. Load the places cache
-    await _load_places_cache()
-
 
 def extract_tags_vector(types: List[str]) -> np.ndarray:
     tags_vector = np.zeros(NUM_TAGS, dtype=np.float32)

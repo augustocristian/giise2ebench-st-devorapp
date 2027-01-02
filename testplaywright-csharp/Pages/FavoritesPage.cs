@@ -25,8 +25,8 @@ public class FavoritesPage : BasePage
 
     protected override async Task WaitReadyAsync()
     {
-        await AnyOf(TestId.Of("favorites-list-card"), TestId.Of("favorites-empty")).First.WaitForAsync();
-        await WaitHiddenAsync(Loading);
+        await Waiter.WaitForFavoritesPageAsync();
+        await WaitHiddenAsync(Loading, "Favorites page loading spinner did not disappear");
     }
 
     public Task<int> GetListCountAsync() => ListCards.CountAsync();
@@ -50,9 +50,9 @@ public class FavoritesPage : BasePage
 
     private async Task OpenListAsync(ILocator card)
     {
-        await card.Locator(TestId.Of("favorites-list-open")).ClickAsync();
-        await SearchInput.WaitForAsync();
-        await WaitHiddenAsync(DetailLoading);
+        await ClickAsync(card.Locator(TestId.Of("favorites-list-open")));
+        await Waiter.WaitForVisibleAsync(TestId.Of("favorites-search"), "Search input in list detail did not appear");
+        await WaitHiddenAsync(DetailLoading, "Detail loading spinner did not disappear");
     }
 
     public Task<int> GetRestaurantCountAsync() => RestaurantCards.CountAsync();
